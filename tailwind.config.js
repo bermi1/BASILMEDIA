@@ -28,13 +28,14 @@ export default {
         sun: { DEFAULT: '#F5B942', soft: '#FDE7B0', deep: '#B7791F' },
       },
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        // One clear family: Inter Tight for headings, Inter for text (labels too — no monospace look)
+        display: ['"Inter Tight"', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         card: '0 16px 36px rgba(10,47,92,0.16)',
-        glow: '0 14px 30px rgba(15,110,194,0.35)',
+        glow: '0 8px 20px -8px rgba(15,110,194,0.45)',
       },
       keyframes: {
         marquee: { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } },

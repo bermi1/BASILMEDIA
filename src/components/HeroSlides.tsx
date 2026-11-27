@@ -70,7 +70,7 @@ function HeroVideo({ src, poster, onTime }: { src: string; poster: string; onTim
       <video ref={ref} key={src} aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" style={LETTERBOX[src] ? { transform: `scale(${LETTERBOX[src]})` } : undefined} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" onTimeUpdate={(e) => onTime?.(e.currentTarget.currentTime)} />
       {/* no colour layer on top: the film shows exactly as it was graded */}
       <button type="button" onClick={toggle} aria-pressed={!muted} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-        className="absolute right-2 top-2 z-20 flex h-7 items-center gap-1 rounded-full border border-white/30 bg-black/30 px-2.5 text-[11px] sm:bottom-6 sm:left-6 sm:right-auto sm:top-auto sm:h-10 sm:gap-1.5 sm:px-3.5 sm:text-[13px] font-semibold text-white backdrop-blur-md transition hover:bg-black/50 sm:bottom-6 sm:left-6">
+        className="absolute right-2 top-2 z-20 flex h-7 items-center gap-1 rounded-full border border-white/30 bg-black/30 px-2.5 text-[11px] sm:bottom-8 sm:right-8 sm:left-auto sm:top-auto sm:h-10 sm:gap-1.5 sm:px-3.5 sm:text-[13px] font-semibold text-white backdrop-blur-md transition hover:bg-black/50 sm:bottom-6 sm:left-6">
         {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}{muted ? 'Sound on' : 'Sound off'}
       </button>
     </>

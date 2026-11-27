@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Briefcase, CalendarDays, Camera, ChevronDown, ChevronLeft, ChevronRight, HeartPulse, Lightbulb, Mic, Radio, Sparkles, Star, Users, Video } from 'lucide-react';
+import { ArrowRight, Briefcase, CalendarDays, Camera, ChevronLeft, ChevronRight, HeartPulse, Lightbulb, Mic, Radio, Sparkles, Star, Users, Video } from 'lucide-react';
 import { settingsReady, useRows, useSettings } from '@/hooks/useData';
 import { useSeo } from '@/hooks/useSeo';
 import { useMeasuredShapes } from '@/lib/videoShape';
@@ -77,38 +77,45 @@ export default function Home() {
   return (
     <>
       {/* HERO — the picture/video speaks; few words */}
-      <section className="on-dark relative isolate flex h-[calc(76px+56.25vw)] items-end justify-center overflow-hidden text-center text-white sm:h-auto sm:min-h-[80vh]" style={{ background: 'radial-gradient(ellipse at 15% 20%, rgba(124,192,245,0.35), transparent 50%), radial-gradient(ellipse at 90% 85%, rgba(245,185,66,0.2), transparent 45%), linear-gradient(160deg, #0A2F5C, #061E3D)' }}>
+      <section className="on-dark relative isolate flex h-[calc(76px+56.25vw)] items-end overflow-hidden text-left text-white sm:h-auto sm:min-h-[82vh]" style={{ background: 'radial-gradient(ellipse at 15% 20%, rgba(124,192,245,0.35), transparent 50%), radial-gradient(ellipse at 90% 85%, rgba(245,185,66,0.2), transparent 45%), linear-gradient(160deg, #0A2F5C, #061E3D)' }}>
         <div className="absolute inset-x-0 bottom-0 top-[76px] overflow-hidden sm:top-0"><HeroSlides images={photos} video={s.hero_video_url} onTime={(t) => setHeroWords(t < HERO_WORDS_SECONDS)} /></div>
-        <div className={`absolute inset-x-0 bottom-0 top-[76px] transition-opacity duration-1000 sm:top-0 ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(180deg, rgba(6,30,61,0.35) 0%, rgba(6,30,61,0) 35%, rgba(6,30,61,0.6) 72%, rgba(6,30,61,0.92) 100%)' }} />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={heroWords ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: heroWords ? 0.7 : 1, ease: [0.22, 1, 0.36, 1] }} aria-hidden={!heroWords} style={{ pointerEvents: heroWords ? undefined : 'none' }} className="container-bm relative flex flex-col items-center pb-3 pt-0 sm:pb-16 sm:pt-24">
-          <h1 className="m-0 max-w-[640px] text-[15px] font-bold leading-[1.2] tracking-[-0.01em] sm:text-[clamp(20px,3vw,36px)] sm:leading-[1.15] sm:tracking-[-0.02em]">
+        <div className={`absolute inset-x-0 bottom-0 top-[76px] hidden transition-opacity duration-1000 sm:top-0 sm:block ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(0deg, rgba(4,16,33,0.78) 0%, rgba(4,16,33,0.25) 45%, rgba(4,16,33,0) 70%), linear-gradient(90deg, rgba(4,16,33,0.45) 0%, rgba(4,16,33,0) 60%)' }} />
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={heroWords ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: heroWords ? 0.7 : 1, ease: [0.22, 1, 0.36, 1] }} aria-hidden={!heroWords} style={{ pointerEvents: heroWords ? undefined : 'none' }} className="container-bm relative hidden flex-col items-start pb-16 pt-24 sm:flex lg:pb-20">
+          <h1 className="m-0 max-w-[560px] text-[clamp(28px,3vw,42px)] font-semibold leading-[1.08] tracking-[-0.03em]">
             {settingsReady() && <>{s.tagline} <span className="text-glow">{s.tagline_highlight}</span></>}
           </h1>
-          {s.hero_subtitle && <p className="m-0 mt-3 hidden max-w-[440px] text-base text-basil-frost sm:block">{s.hero_subtitle}</p>}
-          <div className="mt-2 flex flex-wrap justify-center gap-1.5 sm:mt-6 sm:gap-3">
+          {s.hero_subtitle && <p className="m-0 mt-4 max-w-[420px] text-[16px] leading-relaxed text-white/80">{s.hero_subtitle}</p>}
+          <div className="mt-3 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
             <Link to="/#book" className="group flex h-8 items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 text-[12px] font-semibold sm:gap-1.5 text-basil no-underline hover:bg-basil-ice sm:h-12 sm:px-6 sm:text-[15px]">{t('book')}<ArrowRight size={16} className="transition group-hover:translate-x-1" /></Link>
             <Link to="/our-work" className="flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-3.5 text-[12px] font-semibold sm:gap-1.5 text-white no-underline backdrop-blur hover:bg-white/20 hover:text-white sm:h-12 sm:px-6 sm:text-[15px]"><Play size={15} color="#FFFFFF" />{t('viewWork')}</Link>
           </div>
         </motion.div>
-        <a href="#trusted" aria-label="Scroll down" className="absolute bottom-[104px] right-5 hidden h-12 w-12 animate-float items-center justify-center rounded-full border border-white/30 text-white no-underline sm:bottom-8 sm:flex"><ChevronDown size={20} /></a>
       </section>
 
-      {/* TRUSTED BY — two rows of partner logos scrolling in opposite directions (logos or name badges, set in the CMS) */}
+      {/* Phones: the film plays clean above; the words sit in white space beneath it */}
+      <section className="container-bm pb-8 pt-6 sm:hidden">
+        <h1 className="m-0 font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] text-basil-ink">
+          {settingsReady() && <>{s.tagline} <span className="text-basil">{s.tagline_highlight}</span></>}
+        </h1>
+        {s.hero_subtitle && <p className="m-0 mt-3 text-[15px] leading-relaxed text-basil-muted">{s.hero_subtitle}</p>}
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link to="/#book" className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-basil px-5 text-[14px] font-semibold text-white no-underline hover:bg-basil-deep hover:text-white">{t('book')}<ArrowRight size={16} /></Link>
+          <Link to="/our-work" className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-basil-line px-5 text-[14px] font-semibold text-basil-ink no-underline hover:border-basil">{t('viewWork')}</Link>
+        </div>
+      </section>
+
+      {/* TRUSTED BY — one quiet row of partner logos, no boxes (a white strip in dark mode too, so logos keep their colours) */}
       {partners.length > 0 && (
-        <section id="trusted" aria-label="Trusted by" className="border-b border-[#E3EDF8] bg-white py-5 sm:py-7">
-          <div className="container-bm mb-3 font-mono text-[10.5px] tracking-[0.18em] text-basil-muted">TRUSTED BY</div>
-          <div className="flex flex-col gap-3 [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
-            {[partners.filter((_, i) => i % 2 === 0), partners.filter((_, i) => i % 2 === 1)].filter((row) => row.length).map((row, r) => (
-              <div key={r} className="overflow-hidden">
-                <ul className={`m-0 flex w-max list-none items-center gap-3 p-0 hover:[animation-play-state:paused] ${r ? 'animate-marquee-reverse' : 'animate-marquee'}`}>
-                  {[...row, ...row, ...row, ...row].map((p, i) => (
-                    <li key={i} aria-hidden={i >= row.length} className="keep-light flex h-16 shrink-0 items-center justify-center rounded-2xl border border-basil-line bg-white px-5 sm:h-[76px] sm:px-6">
-                      <PartnerMark name={p.name} logo={p.logo_url} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+        <section id="trusted" aria-label="Trusted by" className="keep-light border-b border-[#E3EDF8] bg-white py-8 sm:py-12">
+          <div className="container-bm mb-5 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4A5D78] sm:mb-7">Trusted by</div>
+          <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+            <ul className="m-0 flex w-max list-none items-center gap-12 p-0 hover:[animation-play-state:paused] sm:gap-16 animate-marquee">
+              {[...partners, ...partners].map((p, i) => (
+                <li key={i} aria-hidden={i >= partners.length} className="flex h-12 shrink-0 items-center sm:h-14">
+                  <PartnerMark name={p.name} logo={p.logo_url} />
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}
@@ -303,7 +310,7 @@ function Steps() {
 function PartnerMark({ name, logo }: { name: string; logo: string }) {
   const [failed, setFailed] = useState(false);
   return logo && !failed
-    ? <img src={logo} alt={name} onError={() => setFailed(true)} className="h-11 max-w-[160px] object-contain transition duration-300 sm:h-[54px] md:opacity-70 md:grayscale md:hover:opacity-100 md:hover:grayscale-0" />
+    ? <img src={logo} alt={name} onError={() => setFailed(true)} className="h-9 max-w-[140px] object-contain transition duration-300 sm:h-11 md:opacity-60 md:grayscale md:hover:opacity-100 md:hover:grayscale-0" />
     : <span className="whitespace-nowrap font-display text-[14px] font-bold text-basil-deep sm:text-[15px]">{name}</span>;
 }
 

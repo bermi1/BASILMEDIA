@@ -91,7 +91,6 @@ export function Footer() {
           {msg && <span role="status" className="text-sm text-basil-sky">{msg}</span>}
         </div>
       </div>
-      <div aria-hidden="true" className="outline-word container-bm hidden overflow-hidden whitespace-nowrap font-display text-[clamp(48px,9vw,120px)] font-extrabold leading-[0.85] tracking-[-0.03em] md:block">BASIL MEDIA</div>
       <div className="container-bm flex flex-wrap justify-between gap-x-4 gap-y-2 border-t border-basil-haze/15 py-4 text-[11.5px] sm:text-xs">
         <span>© {new Date().getFullYear()} Basil Media · Dar es Salaam · <span className="text-basil-haze/80">Designed &amp; powered by <b className="text-white">Bermi Techs</b></span></span>
         <span className="flex flex-wrap gap-4">
