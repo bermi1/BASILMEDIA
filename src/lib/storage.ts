@@ -1,9 +1,12 @@
 // Uploads go straight from the browser to storage so the server is never the bottleneck.
-// Driver "supabase": Supabase Storage bucket. Driver "s3": any S3-compatible store
-// (Cloudflare R2, Backblaze B2, MinIO) via a presigned URL from the `storage-presign` function.
+// Driver "vercel-blob" (default): Vercel Blob, the site's photo storage — the browser gets a short-lived
+// upload token from /api/upload (staff only) and sends the file directly; files are served from Vercel's
+// network, so Supabase bandwidth is not used. Driver "supabase": Supabase Storage bucket (old default).
+// Driver "s3": any S3-compatible store (Cloudflare R2, Backblaze B2) via the `storage-presign` function.
+import { upload } from '@vercel/blob/client';
 import { supabase } from './supabase';
 
-const driver = import.meta.env.VITE_STORAGE_DRIVER ?? 'supabase';
+const driver = import.meta.env.VITE_STORAGE_DRIVER ?? 'vercel-blob';
 const bucket = import.meta.env.VITE_STORAGE_BUCKET ?? 'media';
 const publicBase = import.meta.env.VITE_STORAGE_PUBLIC_URL ?? '';
 
@@ -34,8 +37,22 @@ export async function optimiseImage(file: File, maxSide = 2000, quality = 0.85):
 }
 
 export async function uploadFile(original: File, folder: string, onProgress?: (pct: number) => void): Promise<string> {
-  const file = folder.startsWith('galleries') ? original : await optimiseImage(original);
+  // Site pictures: 2000 px WebP. Client gallery photos: 3000 px at high quality — sharp for viewing,
+  // printing and face search, but a fraction of a camera original (keeps storage and bandwidth small).
+  const file = folder.startsWith('galleries') ? await optimiseImage(original, 3000, 0.9) : await optimiseImage(original);
   const path = `${folder}/${safeName(file.name)}`;
+  if (driver === 'vercel-blob') {
+    const { data } = await supabase.auth.getSession();
+    const blob = await upload(path, file, {
+      access: 'public',
+      handleUploadUrl: '/api/upload',
+      clientPayload: JSON.stringify({ token: data.session?.access_token ?? '' }),
+      multipart: file.size > 25 * 1024 * 1024,
+      onUploadProgress: ({ percentage }) => onProgress?.(Math.round(percentage)),
+    });
+    onProgress?.(100);
+    return blob.url;
+  }
   if (driver === 's3') {
     const { data, error } = await supabase.functions.invoke('storage-presign', {
       body: { path, contentType: file.type || 'application/octet-stream' },
