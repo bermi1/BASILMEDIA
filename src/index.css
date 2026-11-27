@@ -70,10 +70,12 @@
 .theme-auto :where(h2, h3, h4, b.font-display, strong.font-display, .font-display:is(.font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black)),
 .pub :where(h2, h3, h4, b.font-display, strong.font-display, .font-display:is(.font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black)) { font-weight: 500; }
 .theme-auto :is(h1, h1.font-display), .pub :is(h1, h1.font-display) { font-weight: 400; letter-spacing: -0.018em; }
-.theme-auto .text-glow, .pub .text-glow { color: inherit; font-style: italic; }
-.theme-auto .kicker { font-size: 12px; font-weight: 500; letter-spacing: 0.14em; color: rgb(var(--bm-muted)); }
-.theme-auto :is(.h-section, h2.h-section, h1.h-section) { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; font-weight: 400; letter-spacing: -0.018em; }
-.theme-auto .lede { font-size: 17px; line-height: 1.65; color: rgb(var(--bm-muted)); max-width: 62ch; }
+/* brand accent: highlighted words in the logo blue, italic; a lighter sky blue on dark surfaces (film, footer) */
+.theme-auto .text-glow, .pub .text-glow { color: #0C71B9; font-style: italic; }
+.theme-auto :is(.on-dark, .bg-basil-night, footer) .text-glow, .pub .on-dark .text-glow { color: #8CCBFA; }
+.theme-auto .kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: #0C71B9; }
+.theme-auto :is(.h-section, h2.h-section, h1.h-section) { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.08; font-weight: 400; letter-spacing: -0.018em; }
+.theme-auto .lede { font-size: 16px; line-height: 1.65; color: rgb(var(--bm-muted)); max-width: 62ch; }
 .theme-auto .section { padding-top: 72px; padding-bottom: 72px; }
 @media (min-width: 640px) { .theme-auto .section { padding-top: 104px; padding-bottom: 104px; } }
 .theme-auto .container-bm { max-width: 1200px; }

@@ -59,7 +59,7 @@ export default function Services() {
       <section className="border-t border-basil-line bg-basil-mist">
         <div className="container-bm section">
           <div className="kicker">How we work</div>
-          <h2 className="h-section m-0 mb-10 mt-3 sm:mb-14">Four steps, no surprises</h2>
+          <h2 className="h-section m-0 mb-10 mt-3 sm:mb-14">Four steps, <span className="text-glow">no surprises</span></h2>
           <ol className="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-4 sm:gap-10">
             {STEPS.map(([title, text], i) => (
               <li key={title} className="border-t border-basil-edge pt-5">

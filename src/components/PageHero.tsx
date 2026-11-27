@@ -8,7 +8,7 @@ export function PageHero({ kicker, title, sub, image, children }: { kicker: stri
     <section className="relative">
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="container-bm pb-10 pt-[112px] sm:pb-14 sm:pt-[168px]">
         <div className="kicker">{kicker}</div>
-        <h1 className="mb-0 mt-4 max-w-[17ch] text-[clamp(40px,5.6vw,76px)] leading-[1.02]">{title}</h1>
+        <h1 className="mb-0 mt-4 max-w-[17ch] text-[clamp(30px,3.8vw,50px)] leading-[1.02]">{title}</h1>
         {sub && <p className="lede m-0 mt-5 sm:mt-6">{sub}</p>}
         {children}
       </motion.div>

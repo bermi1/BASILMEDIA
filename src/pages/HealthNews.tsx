@@ -40,7 +40,7 @@ export default function HealthNews() {
         <div className="container-bm flex flex-wrap items-end gap-8 pb-10 pt-[112px] sm:gap-12 sm:pb-14 sm:pt-[168px]">
           <div className="min-w-0 flex-[1_1_520px]">
             <div className="kicker">Basil Brief · Live from verified newsrooms</div>
-            <h1 className="mb-0 mt-4 max-w-[15ch] text-[clamp(40px,5.6vw,76px)] leading-[1.02]">News that moves <span className="text-glow">Tanzania forward.</span></h1>
+            <h1 className="mb-0 mt-4 max-w-[15ch] text-[clamp(30px,3.8vw,50px)] leading-[1.02]">News that moves <span className="text-glow">Tanzania forward.</span></h1>
             <p className="lede m-0 mt-5 sm:mt-6">Collected automatically through the day from trusted newsrooms: only recent stories, only with their own photo, always credited and linked to the original.</p>
             <div className="mt-8"><Link to="/subscribe" className="btn-primary">Subscribe free</Link></div>
           </div>
@@ -59,14 +59,14 @@ export default function HealthNews() {
         <div className="min-w-0">
           <LiveHealthFeed key={desk} desk={desk} title={cur.title} />
           {desk === 'health' && <div className="mt-10 sm:mt-14"><UpcomingHealthEvents /></div>}
-          {stories.length > 0 && <h2 className="h-section m-0 mb-8 mt-16 sm:mt-24">From Basil Media</h2>}
+          {stories.length > 0 && <h2 className="h-section m-0 mb-8 mt-16 sm:mt-24">From Basil <span className="text-glow">Media</span></h2>}
           {featured && (
             <Reveal>
               <Link to={`/health-news/${featured.id}`} className="group mb-7 grid overflow-hidden rounded-[6px] sm:mb-10 border border-basil-line bg-white text-basil-ink no-underline transition hover:shadow-card hover:text-basil-ink md:grid-cols-2">
                 <Media src={featured.image_url} index={0} overlay={false} className="min-h-[170px] sm:min-h-[240px]" />
                 <div className="flex flex-col gap-2.5 p-4 sm:gap-3 sm:p-8">
                   <div className="kicker">Featured · {featured.tag}</div>
-                  <h2 className="m-0 text-[24px] leading-tight sm:text-[34px]">{featured.title}</h2>
+                  <h2 className="m-0 text-[24px] leading-tight sm:text-[28px]">{featured.title}</h2>
                   <p className="m-0 text-basil-muted">{featured.dek}</p>
                   <div className="mt-auto flex justify-between text-sm text-basil-muted"><span>{fmtDate(featured.published_at)} · {featured.read_minutes} min read</span><span className="text-basil-ink">Read the brief →</span></div>
                 </div>
@@ -94,7 +94,7 @@ export default function HealthNews() {
           {opps.length > 0 && (desk === 'youth' || desk === 'business') && (
           <section aria-labelledby="opp-h" className="mt-12 border-t border-basil-line pt-10 sm:mt-16 sm:pt-12">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-              <div><div className="kicker">OPPORTUNITIES BOARD</div><h2 id="opp-h" className="h-section m-0 mt-3">Jobs, fellowships &amp; calls for abstracts</h2></div>
+              <div><div className="kicker">OPPORTUNITIES BOARD</div><h2 id="opp-h" className="h-section m-0 mt-3">Jobs, fellowships &amp; <span className="text-glow">calls for abstracts</span></h2></div>
               <div role="group" aria-label="Opportunity type" className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 sm:flex-wrap">
                 {['All', 'Job', 'Fellowship', 'Scholarship', 'Call for abstracts'].map((k) => (
                   <button key={k} type="button" aria-pressed={oppKind === k} onClick={() => setOppKind(k)} className={`min-h-[40px] shrink-0 rounded-full px-3.5 text-sm font-semibold ${oppKind === k ? 'chip is-on' : 'chip'}`}>{k}</button>
@@ -130,7 +130,7 @@ export function SubscribeSection({ source = 'health-news', standalone }: { sourc
         <div>
           <div className="kicker">Subscribe · Jiunge</div>
           {standalone
-            ? <h1 className="mb-0 mt-4 max-w-[14ch] text-[clamp(40px,5.2vw,68px)] leading-[1.03]">Health news and events, <span className="text-glow">on your phone.</span></h1>
+            ? <h1 className="mb-0 mt-4 max-w-[14ch] text-[clamp(28px,3.4vw,44px)] leading-[1.03]">Health news and events, <span className="text-glow">on your phone.</span></h1>
             : <h2 className="h-section m-0 mt-3 max-w-[16ch]">Health news and events, <span className="text-glow">on your phone.</span></h2>}
           <p className="lede m-0 mt-5">The week's health news from Tanzania, Africa and the world, upcoming health events, and urgent alerts when they matter.</p>
           <ul className="m-0 mt-8 hidden list-none flex-col gap-3 p-0 text-[15px] sm:flex">
@@ -173,7 +173,7 @@ function NewsStats() {
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-6">
         {tiles.map(([v, l]) => (
           <div key={l}>
-            <span className="block font-display text-[26px] leading-none sm:text-[40px]">{v}</span>
+            <span className="block font-display text-[24px] leading-none sm:text-[32px]">{v}</span>
             <span className="mt-1.5 block text-[11px] leading-tight text-basil-muted sm:text-[13px]">{l}</span>
           </div>
         ))}

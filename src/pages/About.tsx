@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Accent } from '@/components/Accent';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Briefcase, Building2, CalendarCheck, Camera, Clapperboard, Download, Film, GraduationCap, HeartPulse, Lightbulb, Megaphone, Radio, Sparkles } from 'lucide-react';
 import { settingsReady, useRows, useSettings } from '@/hooks/useData';
@@ -48,7 +49,7 @@ export default function About() {
       <section className="container-bm section grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div className="lg:order-2">
           <div className="kicker">Who we are</div>
-          <p className="m-0 mt-5 max-w-[34ch] font-display text-[24px] leading-[1.4] text-basil-ink sm:text-[30px] sm:leading-[1.35]">{INTRO[0]}</p>
+          <p className="m-0 mt-5 max-w-[34ch] font-display text-[24px] leading-[1.4] text-basil-ink sm:text-[24px] sm:leading-[1.35]">{INTRO[0]}</p>
           <p className="lede m-0 mt-6">{INTRO[1]}</p>
         </div>
         <figure className="m-0 lg:order-1">
@@ -63,7 +64,7 @@ export default function About() {
       <section className="border-t border-basil-line bg-basil-mist">
         <div className="container-bm section">
           <div className="kicker">What we do</div>
-          <h2 className="h-section m-0 mt-3">Our services</h2>
+          <h2 className="h-section m-0 mt-3"><Accent>Our services</Accent></h2>
           <ul className="m-0 mt-10 grid list-none grid-cols-1 gap-x-10 p-0 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
             {SERVICES.map(({ icon: Icon, name, line }) => (
               <li key={name} className="flex gap-4 border-t border-basil-edge py-6 sm:block sm:pb-10">
@@ -87,7 +88,7 @@ export default function About() {
         <div className="grid gap-8 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
           <div>
             <div className="kicker">Our focus areas</div>
-            <h2 className="h-section m-0 mt-3 max-w-[14ch]">Where our stories come from</h2>
+            <h2 className="h-section m-0 mt-3 max-w-[14ch]">Where our <span className="text-glow">stories</span> come from</h2>
           </div>
           <ul className="m-0 list-none border-b border-basil-line p-0">
             {FOCUS.map(({ icon: Icon, name }) => (
@@ -130,7 +131,7 @@ export default function About() {
 
       {/* CLOSING LINE — plain words and one button */}
       <section className="container-bm section border-t border-basil-line text-center">
-        <p className="mx-auto m-0 max-w-[22ch] font-display text-[32px] !font-normal leading-[1.15] text-basil-ink sm:text-[48px]">Basil Media — Empowering the next generation <span className="text-glow">through media.</span></p>
+        <p className="mx-auto m-0 max-w-[22ch] font-display text-[26px] !font-normal leading-[1.15] text-basil-ink sm:text-[36px]">Basil Media — Empowering the next generation <span className="text-glow">through media.</span></p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link to="/#book" className="btn-primary">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
           {s.company_profile_url && (

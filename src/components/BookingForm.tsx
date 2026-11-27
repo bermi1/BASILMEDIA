@@ -1,5 +1,6 @@
 // Compact booking card: name + phone, tap a service, write the full inquiry, send.
 import { useState } from 'react';
+import { Accent } from '@/components/Accent';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { submit } from '@/lib/db';
@@ -40,7 +41,7 @@ export function BookingForm({ interest }: { interest?: { title: string; category
     <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
       <div>
         <div className="kicker">Book a session</div>
-        <h2 className="h-section m-0 mt-3 max-w-[14ch]">{t('bookTitle')}</h2>
+        <h2 className="h-section m-0 mt-3 max-w-[14ch]"><Accent>{t('bookTitle')}</Accent></h2>
         <p className="lede m-0 mt-5">{t('bookSub')}</p>
       </div>
       <div>

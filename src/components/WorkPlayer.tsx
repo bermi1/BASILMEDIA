@@ -81,7 +81,7 @@ function Piece({ item, many, onPrev, onNext, onClose }: { item: WorkPiece; many:
       {/* ABOUT IT + BOOK */}
       <aside className="flex flex-col gap-3 text-white">
         <span className="text-[12px] uppercase tracking-[0.14em] text-white/60">{item.sub}</span>
-        <h2 className="m-0 font-display text-[26px] leading-tight sm:text-[32px]">{item.title}</h2>
+        <h2 className="m-0 font-display text-[26px] leading-tight sm:text-[26px]">{item.title}</h2>
         {item.client && <p className="m-0 text-[13px] text-white/60">For {item.client}</p>}
         <p className="m-0 text-[14.5px] leading-relaxed text-white/80">
           {item.desc || (isVideo ? 'Filmed, edited and delivered by the Basil Media crew in Dar es Salaam.' : 'Photographed and delivered by Basil Media as a private online gallery.')}

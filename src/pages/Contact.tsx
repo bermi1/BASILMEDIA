@@ -57,13 +57,13 @@ export default function Contact() {
             {state === 'sent' ? (
               <motion.div key="ok" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} role="status" className="flex flex-col items-center gap-3 py-12 text-center">
                 <CheckCircle2 size={56} className="text-basil" />
-                <h2 className="m-0 text-[30px]">Asante, {f.name.split(' ')[0]}!</h2>
+                <h2 className="m-0 text-[24px]">Asante, {f.name.split(' ')[0]}!</h2>
                 <p className="m-0 max-w-xs text-basil-muted">We have your message about “{topic}”. Expect a {reply === 'call' ? 'call' : reply === 'email' ? 'reply by email' : 'WhatsApp message'} within one working day.</p>
                 <button type="button" onClick={() => (setState('idle'), setF({ name: '', contact: '', message: '' }))} className="btn-outline mt-2">Send another message</button>
               </motion.div>
             ) : (
               <motion.form key="form" exit={{ opacity: 0 }} onSubmit={(e) => (e.preventDefault(), send())} noValidate className="flex flex-col gap-4">
-                <div><h2 className="m-0 text-[28px] sm:text-[32px]">{t('sendMessage')}</h2><p className="m-0 mt-1 text-[14px] text-basil-muted">Takes under a minute.</p></div>
+                <div><h2 className="m-0 text-[28px] sm:text-[26px]">{t('sendMessage')}</h2><p className="m-0 mt-1 text-[14px] text-basil-muted">Takes under a minute.</p></div>
                 <div>
                   <div className="mb-2 text-[13px] font-medium text-basil-ink">What’s it about?</div>
                   <div role="group" aria-label="Topic" className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">
@@ -93,7 +93,7 @@ export default function Contact() {
       <section>
         <div className="container-bm pb-10 pt-[112px] sm:pb-14 sm:pt-[168px]">
           <div className="kicker">{t('contact')} · Karibu</div>
-          <h1 className="mb-0 mt-4 max-w-[15ch] text-[clamp(40px,5.6vw,76px)] leading-[1.02]">Let’s talk about <span className="text-glow">your next moment.</span></h1>
+          <h1 className="mb-0 mt-4 max-w-[15ch] text-[clamp(30px,3.8vw,50px)] leading-[1.02]">Let’s talk about <span className="text-glow">your next moment.</span></h1>
           <p className="lede m-0 mt-5 flex items-center gap-2 sm:mt-6"><Clock size={16} strokeWidth={1.6} />{s.office_hours || 'We reply within one working day.'}</p>
         </div>
         <div className="container-bm"><div className="h-px bg-basil-line" /></div>

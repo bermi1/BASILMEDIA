@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Accent } from '@/components/Accent';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Briefcase, CalendarDays, Camera, ChevronLeft, ChevronRight, HeartPulse, Lightbulb, Mic, Radio, Sparkles, Star, Users, Video } from 'lucide-react';
@@ -31,7 +32,7 @@ const PILLARS = [['Health', HeartPulse], ['Innovation', Lightbulb], ['Youth', Us
 function Head({ kicker, title, to, link, dark }: { kicker: string; title: string; to?: string; link?: string; dark?: boolean }) {
   return (
     <Reveal className="mb-8 flex items-end justify-between gap-4 sm:mb-12">
-      <div className="min-w-0"><div className={`kicker ${dark ? '!text-white/60' : ''}`}>{kicker}</div><h2 className={`h-section m-0 mt-3 ${dark ? 'text-white' : ''}`}>{title}</h2></div>
+      <div className="min-w-0"><div className={`kicker ${dark ? '!text-white/60' : ''}`}>{kicker}</div><h2 className={`h-section m-0 mt-3 ${dark ? 'text-white' : ''}`}><Accent>{title}</Accent></h2></div>
       {to && <Link to={to} className="link-quiet shrink-0 !text-[14px] sm:!text-[15px]">{link}<ArrowRight size={15} strokeWidth={1.6} /></Link>}
     </Reveal>
   );
@@ -115,7 +116,7 @@ export default function Home() {
         <Reveal className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
           <div>
             <div className="kicker">Who we are</div>
-            <h2 className="h-section m-0 mt-3 max-w-[20ch]">{s.home_about_title}</h2>
+            <h2 className="h-section m-0 mt-3 max-w-[20ch]"><Accent>{s.home_about_title}</Accent></h2>
             <p className="lede m-0 mt-5">{s.home_about_text}</p>
             <ul className="m-0 mt-7 flex list-none flex-wrap items-center gap-x-5 gap-y-2 p-0 text-[14px] text-basil-ink">
               {PILLARS.map(([label, Icon]) => <li key={label} className="flex items-center gap-2"><Icon size={16} strokeWidth={1.5} className="text-basil-muted" />{label}</li>)}
@@ -174,7 +175,7 @@ export default function Home() {
           {/* How we work */}
           <div className="mt-16 border-t border-basil-line pt-10 sm:mt-20 sm:pt-12">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div><div className="kicker">How we work</div><h3 className="m-0 mt-3 text-[26px] !font-normal leading-tight sm:text-[30px]">Four steps, no surprises</h3></div>
+              <div><div className="kicker">How we work</div><h3 className="m-0 mt-3 text-[26px] !font-normal leading-tight sm:text-[24px]">Four steps, no surprises</h3></div>
               <Link to="/#book" className="btn-primary">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
             </div>
             <Steps />
