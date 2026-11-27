@@ -104,14 +104,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TRUSTED BY — one quiet row of partner logos, no boxes (a white strip in dark mode too, so logos keep their colours) */}
+      {/* TRUSTED BY — partner logos, still and centred, no boxes (a white strip in dark mode too, so logos keep their colours) */}
       {partners.length > 0 && (
         <section id="trusted" aria-label="Trusted by" className="keep-light border-b border-[#E3EDF8] bg-white py-8 sm:py-12">
           <div className="container-bm mb-5 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4A5D78] sm:mb-7">Trusted by</div>
-          <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-            <ul className="m-0 flex w-max list-none items-center gap-12 p-0 hover:[animation-play-state:paused] sm:gap-16 animate-marquee">
-              {[...partners, ...partners].map((p, i) => (
-                <li key={i} aria-hidden={i >= partners.length} className="flex h-12 shrink-0 items-center sm:h-14">
+          <div className="container-bm">
+            <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-6 p-0 sm:gap-x-14">
+              {partners.map((p, i) => (
+                <li key={i} className="flex h-10 shrink-0 items-center sm:h-12">
                   <PartnerMark name={p.name} logo={p.logo_url} />
                 </li>
               ))}
@@ -136,41 +136,30 @@ export default function Home() {
             </div>
           </div>
           {settingsReady() && s.about_image_url && (
-            <div className="relative rounded-[28px] p-[1.5px] shadow-[0_30px_80px_-20px_rgba(15,110,194,0.45)]" style={{ background: 'linear-gradient(135deg, #7CC0F5, #0F6EC2 45%, #F5B942)' }}>
-              <img src={s.about_image_url} alt="Basil Media studio" className="aspect-[16/10] w-full rounded-[26px] object-cover" />
-              <span className="absolute -bottom-3 left-5 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-basil-deep shadow-card"><span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />Studio · Upanga, Dar es Salaam</span>
+            <div className="relative">
+              <img src={s.about_image_url} alt="Basil Media studio" className="aspect-[16/10] w-full rounded-2xl object-cover" />
+              <span className="absolute -bottom-3 left-5 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-basil-deep shadow-card"><span className="h-1.5 w-1.5 rounded-full bg-basil" />Studio · Upanga, Dar es Salaam</span>
             </div>
           )}
         </Reveal>
         </div>
       </section>
 
-      {/* A WORD FROM OUR CEO */}
-      <section className="container-bm section">
-        <Reveal>
-          <figure className="on-dark relative m-0 overflow-hidden rounded-[24px] bg-gradient-to-br from-basil-deep to-basil-night p-5 text-white sm:p-8">
-            <div aria-hidden="true" className="aurora -right-16 -top-16 h-64 w-64 bg-basil" />
-            <div className="relative grid items-center gap-5 sm:grid-cols-[auto_1fr] sm:gap-8">
-              <div className="flex items-center gap-4 sm:flex-col sm:items-start">
-                {/* Founder photo: a clean rectangular portrait card */}
-                {!settingsReady() ? <span className="aspect-[4/5] w-24 shrink-0 rounded-2xl bg-white/10 sm:w-36" /> : s.ceo_photo_url
-                  ? <img src={s.ceo_photo_url} alt={s.ceo_name} className="aspect-[4/5] w-24 shrink-0 rounded-2xl object-cover object-top shadow-[0_18px_40px_-14px_rgba(0,0,0,0.6)] ring-1 ring-white/15 sm:w-36" />
-                  : <span className="flex aspect-[4/5] w-24 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15 sm:w-36"><img src="/logo-reverse.svg" alt="" className="h-12 w-12 sm:h-16 sm:w-16" /></span>}
-                <figcaption className="leading-tight">
-                  <span className="block font-mono text-[10.5px] tracking-[0.18em] text-basil-haze">A WORD FROM OUR CEO</span>
-                  <b className="mt-1 block font-display text-lg sm:text-xl">{s.ceo_name || 'Emmanuel Basil'}</b>
-                  <span className="text-sm text-basil-haze">{s.ceo_title || 'Founder & CEO, Basil Media'}</span>
-                </figcaption>
-              </div>
-              <div>
-              <blockquote className={`m-0 text-[14.5px] leading-relaxed text-white/90 sm:text-[17px] sm:leading-[1.6] ${more ? '' : 'line-clamp-5 sm:line-clamp-none'}`}>
-                <span aria-hidden="true" className="mr-1 font-display text-4xl leading-none text-basil-sky">“</span>{(s.ceo_message || CEO_MESSAGE).replace(/”[^”]*$/, (tail) => (s.ceo_name && tail.includes(s.ceo_name.split(' ')[0]) ? '”' : tail))}
-              </blockquote>
-              {!more && <button type="button" onClick={() => setMore(true)} className="mt-2 border-0 bg-transparent p-0 text-[13px] font-semibold text-basil-sky sm:hidden">Read more</button>}
-              </div>
-            </div>
-          </figure>
-        </Reveal>
+      {/* A WORD FROM OUR CEO — an open quote on white, no box */}
+      <section className="container-bm section border-t border-basil-line">
+        <figure className="mx-auto m-0 grid max-w-[880px] items-start gap-6 sm:grid-cols-[150px_1fr] sm:gap-12">
+          {!settingsReady() ? <span className="aspect-[4/5] w-28 rounded-2xl bg-basil-mist sm:w-full" /> : s.ceo_photo_url
+            ? <img src={s.ceo_photo_url} alt={s.ceo_name} className="aspect-[4/5] w-28 rounded-2xl object-cover object-top sm:w-full" />
+            : <span className="flex aspect-[4/5] w-28 items-center justify-center rounded-2xl bg-basil-mist sm:w-full"><img src="/logo.svg" alt="" className="h-12 w-12" /></span>}
+          <div>
+            <div className="kicker">A word from our CEO</div>
+            <blockquote className={`m-0 mt-3 font-display text-[18px] font-normal leading-[1.55] tracking-[-0.01em] text-basil-ink sm:text-[21px] ${more ? '' : 'line-clamp-6 sm:line-clamp-none'}`}>
+              “{(s.ceo_message || CEO_MESSAGE).replace(/^“/, '').replace(/”[^”]*$/, (tail) => (s.ceo_name && tail.includes(s.ceo_name.split(' ')[0]) ? '' : tail)).replace(/”$/, '')}”
+            </blockquote>
+            {!more && <button type="button" onClick={() => setMore(true)} className="mt-2 border-0 bg-transparent p-0 text-[14px] font-medium text-basil sm:hidden">Read more</button>}
+            <figcaption className="mt-5 text-[14px] text-basil-muted"><b className="font-semibold text-basil-ink">{s.ceo_name || 'Emmanuel Basil'}</b> · {s.ceo_title || 'Founder & CEO, Basil Media'}</figcaption>
+          </div>
+        </figure>
       </section>
 
       {/* WORK AT A GLANCE — an interactive showcase */}
@@ -217,7 +206,7 @@ export default function Home() {
           <div className="snap-row sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible lg:grid-cols-4">
             {testimonials.map((x) => (
               <figure key={x.id} className="m-0 flex w-[72vw] max-w-[300px] shrink-0 snap-start flex-col rounded-[18px] border border-basil-line bg-white p-4 sm:w-auto sm:max-w-none sm:p-5">
-                <div className="flex gap-0.5 text-sun-deep" aria-label={`${x.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={13} fill={i < x.rating ? 'currentColor' : 'none'} />)}</div>
+                <div className="flex gap-0.5 text-basil-muted/60" aria-label={`${x.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={13} fill={i < x.rating ? 'currentColor' : 'none'} />)}</div>
                 <blockquote className="mx-0 my-2 line-clamp-4 text-[13px] leading-snug sm:text-[14px] sm:leading-relaxed">“{x.quote}”</blockquote>
                 <figcaption className="mt-auto text-[12.5px] font-bold text-basil-muted sm:text-sm">{x.company}</figcaption>
               </figure>
@@ -226,18 +215,16 @@ export default function Home() {
         </section>
       )}
 
-      <section id="book" className="container-bm scroll-mt-24 pb-12 sm:pb-20">
+      <section id="book" className="container-bm section scroll-mt-24 border-t border-basil-line">
         <Reveal><BookingForm /></Reveal>
       </section>
     </>
   );
 }
 
-/** Services as one sliding row: moves on by one card every few seconds, loops, pauses when touched or hovered,
- *  swipes with a finger. A thin bar shows where you are in the row. */
+/** Services as one row you can swipe (or move with the arrows). It stays still on its own — calm. */
 function ServiceCarousel({ services }: { services: { id: string; slug: string; title: string; short: string; icon: string }[] }) {
   const row = useRef<HTMLDivElement>(null);
-  const [hold, setHold] = useState(false);
   const [pos, setPos] = useState(0); // 0..1 across the row
   const step = (d: number) => {
     const el = row.current;
@@ -247,19 +234,14 @@ function ServiceCarousel({ services }: { services: { id: string; slug: string; t
     const next = d > 0 && el.scrollLeft >= end - 4 ? 0 : d < 0 && el.scrollLeft <= 4 ? end : el.scrollLeft + d * (card + 12);
     el.scrollTo({ left: next, behavior: 'smooth' });
   };
-  useEffect(() => {
-    if (hold || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => step(1), 3200);
-    return () => clearInterval(t);
-  }, [hold]);
   return (
-    <div onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onTouchStart={() => setHold(true)} onFocus={() => setHold(true)}>
+    <div>
       <div ref={row} onScroll={(e) => { const el = e.currentTarget; setPos(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)); }}
         className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 py-2 sm:mx-0 sm:scroll-px-0 sm:px-0">
         {services.map((x) => {
           const Icon = ICONS[x.icon] ?? Video;
           return (
-            <Link key={x.id} to={`/services#${x.slug}`} data-tilt className="glow-card group flex w-[74vw] max-w-[300px] shrink-0 snap-start items-start gap-3 rounded-[20px] border border-basil-line bg-white/90 p-4 text-basil-ink no-underline backdrop-blur hover:text-basil-ink sm:w-[280px]">
+            <Link key={x.id} to={`/services#${x.slug}`} className="glow-card group flex w-[74vw] max-w-[300px] shrink-0 snap-start items-start gap-3 rounded-[20px] border border-basil-line bg-white/90 p-4 text-basil-ink no-underline backdrop-blur hover:text-basil-ink sm:w-[280px]">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-basil-ice text-basil transition group-hover:bg-basil group-hover:text-white"><Icon size={20} /></span>
               <span className="min-w-0">
                 <b className="block font-display text-[14px] font-semibold leading-tight sm:text-[15px]">{x.title}</b>
@@ -283,23 +265,12 @@ function ServiceCarousel({ services }: { services: { id: string; slug: string; t
 
 /** How we work: the four steps light up one after another; point at (or tap) a step to hold it. */
 function Steps() {
-  const [on, setOn] = useState(0);
-  const [hold, setHold] = useState(false);
-  useEffect(() => {
-    if (hold) return;
-    const t = setInterval(() => setOn((n) => (n + 1) % STEPS.length), 2600);
-    return () => clearInterval(t);
-  }, [hold]);
   return (
-    <ol className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4" onMouseLeave={() => setHold(false)}>
+    <ol className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-4 sm:gap-6">
       {STEPS.map(([title, line], i) => (
-        <li key={title}>
-          <button type="button" onMouseEnter={() => (setOn(i), setHold(true))} onClick={() => (setOn(i), setHold(true))} aria-pressed={on === i}
-            className={`relative flex h-full w-full gap-2.5 overflow-hidden rounded-2xl border-0 p-2.5 text-left transition duration-300 ${on === i ? 'bg-basil-ice' : 'bg-transparent'}`}>
-            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-extrabold transition duration-300 ${on === i ? 'scale-110 bg-basil text-white shadow-glow' : 'bg-basil-ice text-basil'}`}>{i + 1}</span>
-            <span className="min-w-0"><b className="block text-[13px] text-basil-ink">{title}</b><span className="block text-[12px] leading-snug text-basil-muted">{line}</span></span>
-            {on === i && !hold && <motion.span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-basil" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 2.6, ease: 'linear' }} />}
-          </button>
+        <li key={title} className="flex gap-3 sm:block">
+          <span className="font-display text-[13px] font-medium text-basil-muted">0{i + 1}</span>
+          <span className="block min-w-0 sm:mt-2"><b className="block text-[15px] font-semibold text-basil-ink">{title}</b><span className="mt-1 block text-[14px] leading-relaxed text-basil-muted">{line}</span></span>
         </li>
       ))}
     </ol>

@@ -50,11 +50,11 @@ export default function About() {
           {settingsReady()
             ? <img src={s.about_image_url || '/img/team/basil-media-team.webp'} alt="The Basil Media team" className="block h-auto w-full rounded-[24px] shadow-card" />
             : <div className="aspect-[16/10] w-full rounded-[24px] bg-basil-mist" />}
-          <span className="absolute -bottom-3 left-4 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-basil-deep shadow-card"><span className="h-2 w-2 rounded-full bg-emerald-500" />Upanga, Dar es Salaam</span>
+          <span className="absolute -bottom-3 left-4 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-basil-deep shadow-card"><span className="h-1.5 w-1.5 rounded-full bg-basil" />Upanga, Dar es Salaam</span>
         </div>
         <div className="pt-2 lg:pt-0">
           <div className="kicker">WHO WE ARE</div>
-          <p className="m-0 mt-2 font-display text-[18px] font-semibold leading-snug text-basil-ink sm:text-[22px]">{INTRO[0]}</p>
+          <p className="m-0 mt-3 max-w-[60ch] font-display text-[19px] font-normal leading-[1.5] tracking-[-0.01em] text-basil-ink sm:text-[22px]">{INTRO[0]}</p>
           <p className="m-0 mt-3 text-[14.5px] leading-relaxed text-basil-muted sm:text-[15.5px]">{INTRO[1]}</p>
         </div>
       </section>
@@ -75,7 +75,7 @@ export default function About() {
               </li>
             ))}
             <li className="hidden lg:block">
-              <Link to="/#book" className="flex h-full flex-col justify-between gap-3 rounded-[20px] bg-basil p-5 text-white no-underline hover:bg-basil-deep hover:text-white">
+              <Link to="/#book" className="flex h-full flex-col justify-between gap-3 rounded-[20px] border border-dashed border-basil-edge p-5 text-basil-ink no-underline hover:border-basil hover:text-basil-ink">
                 <b className="font-display text-[15px] leading-tight">Have a project in mind?</b>
                 <span className="inline-flex items-center gap-1 text-[13px] font-semibold">Book a session <ArrowRight size={14} /></span>
               </Link>
@@ -97,28 +97,26 @@ export default function About() {
         </ul>
       </section>
 
-      {/* VISION + MISSION */}
-      <section className="container-bm grid gap-3 pb-10 sm:grid-cols-2 sm:gap-4 sm:pb-14">
-        <div className="on-dark relative overflow-hidden rounded-[24px] bg-basil p-5 text-white sm:p-7">
-          <div aria-hidden="true" className="aurora -right-16 -top-16 h-48 w-48 bg-basil-sky" />
-          <div className="relative font-mono text-[11px] tracking-[0.18em] text-basil-frost">OUR VISION</div>
-          <p className="relative mb-0 mt-2 font-display text-[16px] font-semibold leading-snug sm:text-[19px]">{VISION}</p>
+      {/* VISION + MISSION — two quiet cards */}
+      <section className="container-bm grid gap-4 pb-14 sm:grid-cols-2 sm:gap-6 sm:pb-20">
+        <div className="rounded-2xl border border-basil-line p-6 sm:p-8">
+          <div className="kicker">Our vision</div>
+          <p className="m-0 mt-3 text-[17px] leading-relaxed text-basil-ink">{VISION}</p>
         </div>
-        <div className="on-dark relative overflow-hidden rounded-[24px] bg-basil-deep p-5 text-white sm:p-7">
-          <div aria-hidden="true" className="aurora -bottom-16 -left-16 h-48 w-48 bg-sun/50" />
-          <div className="relative font-mono text-[11px] tracking-[0.18em] text-basil-haze">OUR MISSION</div>
-          <p className="relative mb-0 mt-2 font-display text-[16px] font-semibold leading-snug sm:text-[19px]">{MISSION}</p>
+        <div className="rounded-2xl border border-basil-line p-6 sm:p-8">
+          <div className="kicker">Our mission</div>
+          <p className="m-0 mt-3 text-[17px] leading-relaxed text-basil-ink">{MISSION}</p>
         </div>
       </section>
 
       {/* PARTNERS */}
       {partners.length > 0 && (
         <section className="container-bm pb-10 sm:pb-14">
-          <h2 className="m-0 mb-4 text-center text-[20px] font-extrabold sm:text-2xl">{t('partnersWith')}</h2>
+          <div className="kicker mb-8 text-center">{t('partnersWith')}</div>
           {/* Centred, wrapping rows: the last row is balanced instead of leaving empty cells */}
-          <div className="flex flex-wrap justify-center gap-2.5 sm:gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-7 sm:gap-x-14">
             {partners.map((p) => (
-              <span key={p.id} className="keep-light glow-card flex h-20 w-[calc((100%-0.625rem)/2)] items-center justify-center rounded-[16px] border border-basil-line bg-white px-3 text-center text-sm font-bold text-basil-deep sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-4rem)/5)]">
+              <span key={p.id} className="flex h-12 items-center justify-center text-center text-sm font-semibold text-basil-muted">
                 <Logo name={p.name} src={p.logo_url} />
               </span>
             ))}
@@ -126,16 +124,14 @@ export default function About() {
         </section>
       )}
 
-      {/* CLOSING LINE */}
-      <section className="container-bm pb-12 sm:pb-20">
-        <div className="on-dark flex flex-col items-start gap-4 rounded-[24px] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8" style={{ background: 'radial-gradient(circle at 85% 20%, rgba(124,192,245,0.35), transparent 50%), linear-gradient(135deg, #0F6EC2, #0A2F5C)' }}>
-          <p className="m-0 font-display text-[19px] font-bold leading-snug sm:text-[24px]">Basil Media — <span className="text-glow">Empowering the Next Generation Through Media.</span></p>
-          <div className="flex shrink-0 flex-wrap gap-2">
-            <Link to="/#book" className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-semibold text-basil no-underline hover:bg-basil-ice">{t('book')} <ArrowRight size={15} /></Link>
-            {s.company_profile_url && (
-              <a href={s.company_profile_url} target="_blank" rel="noreferrer" download className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/40 px-5 text-[14px] font-semibold text-white no-underline hover:bg-white/10 hover:text-white"><Download size={16} />{t('downloadProfile')}</a>
-            )}
-          </div>
+      {/* CLOSING LINE — plain words and one button */}
+      <section className="container-bm section border-t border-basil-line text-center">
+        <p className="mx-auto m-0 max-w-[640px] font-display text-[22px] font-medium leading-snug tracking-[-0.02em] text-basil-ink sm:text-[28px]">Basil Media — Empowering the next generation through media.</p>
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
+          <Link to="/#book" className="inline-flex h-12 items-center gap-1.5 whitespace-nowrap rounded-full bg-basil px-6 text-[15px] font-semibold text-white no-underline hover:bg-basil-deep hover:text-white">{t('book')} <ArrowRight size={16} /></Link>
+          {s.company_profile_url && (
+            <a href={s.company_profile_url} target="_blank" rel="noreferrer" download className="inline-flex h-12 items-center gap-1.5 whitespace-nowrap rounded-full border border-basil-line px-6 text-[15px] font-semibold text-basil-ink no-underline hover:border-basil"><Download size={16} />{t('downloadProfile')}</a>
+          )}
         </div>
       </section>
     </>
@@ -145,5 +141,5 @@ export default function About() {
 /** Partner logo, or the name if there is no logo or it fails to load. */
 function Logo({ name, src }: { name: string; src: string }) {
   const [bad, setBad] = useState(false);
-  return src && !bad ? <img src={src} alt={name} onError={() => setBad(true)} className="max-h-12 max-w-[140px] object-contain" /> : <>{name}</>;
+  return src && !bad ? <img src={src} alt={name} onError={() => setBad(true)} className="max-h-10 max-w-[130px] object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0" /> : <>{name}</>;
 }

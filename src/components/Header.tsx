@@ -39,7 +39,7 @@ export function Header() {
         <div className="flex items-center gap-1.5">
           <button type="button" onClick={() => setLang(lang === 'en' ? 'sw' : 'en')} aria-label="Switch language" className={`hidden h-10 rounded-full sm:block border-0 px-3 text-[13px] font-bold ${glass ? 'bg-basil-mist text-basil-deep' : 'bg-white/10 text-white'}`}>{lang === 'en' ? 'SW' : 'EN'}</button>
           <Link to="/find-me" className={`hidden h-10 items-center whitespace-nowrap rounded-full px-3 text-[14px] font-medium no-underline xl:flex ${glass ? 'text-basil' : 'text-white'}`}>{t('findPhotos')}</Link>
-          <Link to="/#book" className="flex h-10 items-center whitespace-nowrap rounded-full bg-basil px-4 text-[13.5px] font-semibold text-white no-underline shadow-glow hover:bg-basil-deep hover:text-white sm:px-5 sm:text-[14.5px]"><span className="sm:hidden">Book</span><span className="hidden sm:inline">{t('book')}</span></Link>
+          <Link to="/#book" className="flex h-10 items-center whitespace-nowrap rounded-full bg-basil px-4 text-[13.5px] font-semibold text-white no-underline hover:bg-basil-deep hover:text-white sm:px-5 sm:text-[14.5px]"><span className="sm:hidden">Book</span><span className="hidden sm:inline">{t('book')}</span></Link>
           <button type="button" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className={`flex h-10 w-10 items-center justify-center rounded-full border-0 lg:hidden ${glass ? 'bg-basil-mist text-basil-deep' : 'bg-white/10 text-white'}`}>{open ? <X size={20} /> : <Menu size={20} />}</button>
         </div>
       </div>

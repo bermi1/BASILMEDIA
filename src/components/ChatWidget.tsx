@@ -38,7 +38,7 @@ export function ChatWidget() {
   const scanUrl = scan === 'instagram' ? ig : waUrl;
 
   return (
-    <div className="fixed bottom-[92px] right-3 z-40 md:bottom-6 md:right-6">
+    <div className="fixed bottom-[100px] right-4 z-40 md:bottom-6 md:right-6">
       <AnimatePresence>
         {open && (
           <motion.div role="dialog" aria-label="Chat with Basil Media" initial={{ opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.97 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }} className="absolute bottom-[calc(100%+12px)] right-0 w-[min(320px,calc(100vw-24px))] origin-bottom-right overflow-hidden rounded-[24px] border border-white/60 bg-white/95 shadow-[0_30px_80px_-20px_rgba(10,47,92,0.5)] backdrop-blur-2xl">
@@ -64,9 +64,8 @@ export function ChatWidget() {
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat options' : 'Chat with us'} className="relative flex h-[52px] items-center gap-2 rounded-full border-0 bg-[#25D366] pl-[14px] pr-[14px] text-[14.5px] font-semibold text-white shadow-[0_14px_34px_-6px_rgba(37,211,102,0.65)] md:h-14 md:pr-5">
-        <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-[#25D366]/35 [animation-duration:2.8s]" aria-hidden="true" />
-        {open ? <X size={22} /> : <WhatsApp width={24} height={24} />}
+      <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat options' : 'Chat with us'} className="relative flex h-12 items-center gap-2 rounded-full border border-basil-line bg-white px-3.5 text-[14px] font-medium text-basil-ink shadow-[0_8px_24px_-12px_rgba(11,27,51,0.35)] transition hover:border-basil-edge md:px-4">
+        {open ? <X size={20} /> : <span className="text-[#1FA855]"><WhatsApp width={22} height={22} /></span>}
         <span className="hidden md:inline">{open ? 'Close' : 'Chat with us'}</span>
       </motion.button>
     </div>

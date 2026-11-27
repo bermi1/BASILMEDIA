@@ -45,12 +45,12 @@ export default function Contact() {
   };
 
   const actions = [
-    { label: 'WhatsApp', sub: 'Fastest reply', href: waLink(s.whatsapp || s.phone, 'Hello Basil Media, '), icon: <WhatsApp width={24} height={24} />, cls: 'bg-[#25D366] text-white', ext: true },
-    { label: 'Call us', sub: s.phone, href: `tel:${s.phone.replace(/\s/g, '')}`, icon: <Phone size={22} />, cls: 'bg-basil text-white' },
-    { label: 'Email', sub: s.contact_email, href: `mailto:${s.contact_email}`, icon: <Mail size={22} />, cls: 'bg-basil-deep text-white' },
-    { label: 'Directions', sub: 'Open in Maps', href: directions, icon: <Navigation size={22} />, cls: 'bg-white text-basil ring-1 ring-basil-edge', ext: true },
+    { label: 'WhatsApp', sub: 'Fastest reply', href: waLink(s.whatsapp || s.phone, 'Hello Basil Media, '), icon: <span className="text-[#1FA855]"><WhatsApp width={22} height={22} /></span>, cls: '', ext: true },
+    { label: 'Call us', sub: s.phone, href: `tel:${s.phone.replace(/\s/g, '')}`, icon: <Phone size={20} className="text-basil" />, cls: '' },
+    { label: 'Email', sub: s.contact_email, href: `mailto:${s.contact_email}`, icon: <Mail size={20} className="text-basil" />, cls: '' },
+    { label: 'Directions', sub: 'Open in Maps', href: directions, icon: <Navigation size={20} className="text-basil" />, cls: '', ext: true },
   ];
-  const chip = (on: boolean) => `min-h-[40px] shrink-0 rounded-full px-3.5 text-[13.5px] font-semibold transition ${on ? 'border-0 bg-basil text-white shadow-glow' : 'border border-basil-edge bg-white text-basil-deep'}`;
+  const chip = (on: boolean) => `min-h-[40px] shrink-0 rounded-full px-3.5 text-[13.5px] font-semibold transition ${on ? 'border-0 bg-basil text-white' : 'border border-basil-edge bg-white text-basil-deep'}`;
 
   const form = (
           <AnimatePresence mode="wait">
@@ -102,9 +102,9 @@ export default function Contact() {
         <div className="flex flex-col gap-4 sm:gap-6">
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             {actions.map((a) => (
-              <motion.a whileTap={{ scale: 0.97 }} key={a.label} href={a.href} target={a.ext ? '_blank' : undefined} rel={a.ext ? 'noreferrer' : undefined} className={`flex min-h-[96px] flex-col justify-between rounded-[20px] p-3.5 sm:min-h-[112px] sm:rounded-[22px] sm:p-4 no-underline shadow-[0_14px_30px_rgba(10,47,92,0.14)] transition hover:-translate-y-0.5 ${a.cls}`}>
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20">{a.icon}</span>
-                <span><b className="block font-display text-[15px]">{a.label}</b><span className="block truncate text-[12px] opacity-85">{a.sub}</span></span>
+              <motion.a whileTap={{ scale: 0.97 }} key={a.label} href={a.href} target={a.ext ? '_blank' : undefined} rel={a.ext ? 'noreferrer' : undefined} className={`flex min-h-[96px] flex-col justify-between rounded-[20px] p-3.5 sm:min-h-[112px] sm:rounded-[22px] sm:p-4 no-underline border border-basil-line bg-white text-basil-ink hover:border-basil-edge hover:text-basil-ink transition hover:-translate-y-0.5 ${a.cls}`}>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-basil-ice">{a.icon}</span>
+                <span><b className="block font-display text-[15px]">{a.label}</b><span className="block truncate text-[13px] text-basil-muted">{a.sub}</span></span>
               </motion.a>
             ))}
           </div>

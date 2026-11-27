@@ -86,4 +86,8 @@
   .theme-auto [class~="shadow-card"] { box-shadow: 0 16px 36px rgba(0,0,0,0.35); }
   .theme-auto .glow-card:hover { box-shadow: 0 22px 50px -12px rgba(0,0,0,0.55), 0 0 0 1px rgba(124,192,245,0.18); }
   .theme-auto input::placeholder, .theme-auto textarea::placeholder { color: rgb(160 181 208 / 0.7); }
+  /* Trusted by: no bright white band at night — each logo sits on its own small white tile */
+  .theme-auto #trusted { background: transparent; border-color: rgb(var(--bm-line)); }
+  .theme-auto #trusted div[class~="text-[#4A5D78]"] { color: rgb(var(--bm-muted)); }
+  .theme-auto #trusted li { background: #fff; border-radius: 12px; padding: 6px 12px; height: auto; }
 }

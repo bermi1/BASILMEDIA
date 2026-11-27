@@ -49,19 +49,7 @@ export function Footer() {
 
   return (
     <footer className="relative overflow-hidden bg-basil-night text-basil-haze">
-      <div className="container-bm pt-8 sm:pt-12">
-        <div className="flex flex-col gap-4 rounded-[24px] border border-white/20 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:rounded-[30px] sm:p-8" style={{ background: 'radial-gradient(circle at 85% 20%, rgba(124,192,245,0.35), transparent 50%), linear-gradient(135deg, #0F6EC2, #0A2F5C)' }}>
-          <div className="min-w-0">
-            <div className="font-mono text-[10px] tracking-[0.2em] text-basil-haze">{t('ready')}</div>
-            <div className="mt-1 font-display text-[18px] font-bold leading-[1.15] text-white sm:text-[clamp(21px,2.4vw,28px)]">{t('readyTitle')}</div>
-          </div>
-          <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
-            <Link to="/#book" className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-white px-4 text-[13px] font-bold text-basil no-underline hover:bg-basil-ice">{t('book')}</Link>
-            <a href={waLink(s.whatsapp || s.phone)} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full border border-white/45 px-4 text-[13px] font-bold text-white no-underline hover:bg-white/10 hover:text-white">WhatsApp</a>
-          </div>
-        </div>
-      </div>
-      <div className="container-bm grid grid-cols-2 gap-x-6 gap-y-7 pb-5 pt-8 sm:pt-12 lg:grid-cols-[1.6fr_1fr_1fr_1.6fr] lg:gap-10">
+      <div className="container-bm grid grid-cols-2 gap-x-6 gap-y-8 pb-8 pt-14 sm:pt-20 lg:grid-cols-[1.6fr_1fr_1fr_1.6fr] lg:gap-10">
         <div className="col-span-2 flex flex-col gap-3.5 lg:col-span-1">
           <img src={s.logo_reverse_url && !s.logo_reverse_url.endsWith('/logo-reverse.svg') ? s.logo_reverse_url : '/brand/basil-media-logo-white.svg'} alt="Basil Media — Health Education Innovation" className="h-16 w-auto self-start sm:h-20" />
           <p className="m-0 max-w-[380px] text-[13px] leading-relaxed">{s.footer_about}</p>
@@ -76,7 +64,7 @@ export function Footer() {
         <div className="flex flex-col gap-1.5 text-[13px]">
           <b className="font-display text-white">{t('contact')}</b>
           <a href={`tel:${s.phone.replace(/\s/g, '')}`} className="text-basil-haze no-underline hover:text-white">{s.phone}</a>
-          <a href={`mailto:${s.contact_email}`} className="break-all text-basil-haze no-underline hover:text-white">{s.contact_email}</a>
+          <a href={`mailto:${s.contact_email}`} className="break-words text-basil-haze no-underline hover:text-white">{s.contact_email}</a>
           <span>{s.address}</span>
           {s.office_hours && <span className="text-xs">{s.office_hours}</span>}
         </div>

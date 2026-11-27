@@ -13,11 +13,12 @@ import { PageHero } from '@/components/PageHero';
 import { youtubeThumb } from '@/lib/video';
 
 const ICONS: Record<string, typeof Video> = { video: Video, camera: Camera, mic: Mic, radio: Radio, sparkles: Sparkles, briefcase: Briefcase };
+// Same four steps as the landing page.
 const STEPS = [
-  ['Brief', 'A short call to understand the moment, audience and budget.'],
-  ['Plan', 'Quotation, crew, shot list and schedule — approved by you.'],
-  ['Create', 'Shoot, edit and review rounds in your client portal.'],
-  ['Deliver', 'Final files, galleries and reports, on time.'],
+  ['Brief', 'We listen and agree the plan and budget.'],
+  ['Shoot', 'Our crew films and photographs on location or in studio.'],
+  ['Edit', 'Edit, colour, sound and subtitles in EN / SW.'],
+  ['Deliver', 'Files, gallery and reels on the agreed date.'],
 ];
 
 export default function Services() {
@@ -36,23 +37,17 @@ export default function Services() {
       <PageHero kicker={t('services').toUpperCase()} title={<>One team, from brief <span className="text-glow">to final cut.</span></>} sub="Every service, one crew, one invoice." />
 
       <section className="container-bm section">
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {rows.map((s, i) => {
             const Icon = ICONS[s.icon] ?? Video;
             return (
               <Reveal key={s.id} delay={i * 0.04}>
                 <motion.button whileTap={{ scale: 0.98 }} type="button" id={s.slug} onClick={() => nav(`/services#${s.slug}`, { replace: true })} className="group flex h-full w-full scroll-mt-24 flex-col overflow-hidden rounded-[20px] border border-basil-line bg-white p-0 text-left transition hover:-translate-y-1 hover:border-basil-soft hover:shadow-card sm:rounded-[24px]">
-                  <Media src={s.image_url || youtubeThumb(s.video_url)} index={i} className="aspect-[4/3] w-full sm:aspect-video">
-                    <span className="absolute left-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 text-basil sm:left-4 sm:top-4 sm:h-11 sm:w-11"><Icon size={18} /></span>
-                    {s.video_url && <span className="absolute bottom-2.5 right-2.5 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-basil sm:text-xs">▶ Video</span>}
-                  </Media>
-                  <span className="flex flex-1 flex-col gap-1.5 p-3 sm:gap-2 sm:p-5">
-                    <b className="font-display text-[15px] leading-tight text-basil-ink sm:text-xl">{s.title}</b>
-                    <span className="line-clamp-2 text-[12.5px] leading-snug text-basil-muted sm:text-[15px]">{s.short}</span>
-                    <span className="mt-auto hidden flex-wrap gap-1.5 pt-1 sm:flex">
-                      {s.deliverables.slice(0, 3).map((d) => <span key={d} className="rounded-full bg-basil-ice px-2.5 py-1 text-xs font-medium text-basil-deep">{d}</span>)}
-                    </span>
-                    <span className="mt-auto flex items-center gap-1 pt-1 text-[13px] font-bold text-basil sm:mt-2 sm:text-sm">Details <ArrowRight size={14} /></span>
+                  <span className="flex flex-1 flex-col gap-2 p-5 sm:p-6">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-basil-ice text-basil"><Icon size={19} /></span>
+                    <b className="mt-2 font-display text-[16px] font-semibold leading-tight text-basil-ink sm:text-[18px]">{s.title}</b>
+                    <span className="line-clamp-3 text-[14px] leading-relaxed text-basil-muted">{s.short}</span>
+                    <span className="mt-auto flex items-center gap-1 pt-2 text-[14px] font-medium text-basil">Details <ArrowRight size={14} /></span>
                   </span>
                 </motion.button>
               </Reveal>
@@ -61,16 +56,16 @@ export default function Services() {
         </div>
       </section>
 
-      <section className="bg-basil-mist">
+      <section className="border-t border-basil-line">
         <div className="container-bm section">
-          <div className="kicker">HOW WE WORK</div>
+          <div className="kicker">How we work</div>
           <h2 className="h-section m-0 mb-5 mt-1">Four steps, no surprises</h2>
-          <ol className="m-0 grid list-none grid-cols-2 gap-2.5 p-0 lg:grid-cols-4 sm:gap-4">
+          <ol className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-4">
             {STEPS.map(([title, text], i) => (
-              <li key={title} className="rounded-[20px] bg-white p-4 sm:p-5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-basil font-display text-sm font-extrabold text-white">{i + 1}</span>
-                <b className="mt-2.5 block font-display sm:text-lg">{title}</b>
-                <span className="text-[13px] leading-snug text-basil-muted sm:text-sm">{text}</span>
+              <li key={title}>
+                <span className="font-display text-[13px] font-medium text-basil-muted">0{i + 1}</span>
+                <b className="mt-2 block text-[16px] font-semibold">{title}</b>
+                <span className="mt-1 block text-[14px] leading-relaxed text-basil-muted">{text}</span>
               </li>
             ))}
           </ol>

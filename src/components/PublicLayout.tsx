@@ -6,11 +6,9 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { ChatWidget } from './ChatWidget';
 import { MobileTabBar } from './MobileTabBar';
-import { useCardSpotlight } from './Interactive';
 
 export function PublicLayout() {
   const { pathname, hash } = useLocation();
-  useCardSpotlight();
   useEffect(() => {
     if (hash) {
       const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 80);
