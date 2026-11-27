@@ -79,39 +79,28 @@ export default function Home() {
       {/* HERO — the picture/video speaks; few words */}
       <section className="on-dark relative isolate flex h-[calc(60px+56.25vw)] items-end overflow-hidden bg-[#0B0D10] text-left text-white sm:h-auto sm:min-h-[86vh]">
         <div className="absolute inset-x-0 bottom-0 top-[60px] overflow-hidden sm:top-0"><HeroSlides images={photos} video={s.hero_video_url} onTime={(t) => setHeroWords(t < HERO_WORDS_SECONDS)} /></div>
-        <div className={`absolute inset-x-0 bottom-0 top-[60px] hidden transition-opacity duration-1000 sm:top-0 sm:block ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(0deg, rgba(8,9,11,0.72) 0%, rgba(8,9,11,0.2) 50%, rgba(8,9,11,0) 72%), linear-gradient(180deg, rgba(8,9,11,0.35) 0%, rgba(8,9,11,0) 22%)' }} />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={heroWords ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: heroWords ? 0.7 : 1, ease: [0.22, 1, 0.36, 1] }} aria-hidden={!heroWords} style={{ pointerEvents: heroWords ? undefined : 'none' }} className="container-bm relative hidden flex-col items-start pb-16 pt-28 sm:flex lg:pb-24">
-          <h1 className="m-0 max-w-[15ch] text-[clamp(44px,5vw,72px)] leading-[1.02]">
+        {/* a soft shade only along the bottom edge, under the words */}
+        <div className={`absolute inset-x-0 bottom-0 h-1/2 transition-opacity duration-1000 ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(0deg, rgba(8,9,11,0.7) 0%, rgba(8,9,11,0) 100%)' }} />
+        {/* Words over the film, small and at the bottom, for the first seconds only */}
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={heroWords ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ duration: heroWords ? 0.7 : 1, ease: [0.22, 1, 0.36, 1] }} aria-hidden={!heroWords} style={{ pointerEvents: heroWords ? undefined : 'none' }} className="container-bm relative flex flex-col items-start gap-2 pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-10">
+          <h1 className="m-0 max-w-[30ch] text-[15px] font-normal leading-snug sm:text-[22px]">
             {settingsReady() && <>{s.tagline} <span className="text-glow">{s.tagline_highlight}</span></>}
           </h1>
-          {s.hero_subtitle && <p className="m-0 mt-5 max-w-[46ch] text-[17px] leading-relaxed text-white/80">{s.hero_subtitle}</p>}
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/#book" className="btn-white">{t('book')}<ArrowRight size={16} strokeWidth={1.8} /></Link>
-            <Link to="/our-work" className="btn-ghost"><Play size={14} color="#FFFFFF" />{t('viewWork')}</Link>
+          <div className="flex shrink-0 gap-2">
+            <Link to="/#book" className="inline-flex h-8 items-center gap-1 rounded-full bg-white px-3.5 text-[12px] font-medium text-[#11141A] no-underline hover:bg-white/90 hover:text-[#11141A] sm:h-10 sm:px-5 sm:text-[14px]">{t('book')}<ArrowRight size={14} strokeWidth={1.8} /></Link>
+            <Link to="/our-work" className="inline-flex h-8 items-center gap-1 rounded-full border border-white/40 px-3.5 text-[12px] font-medium text-white no-underline hover:bg-white/10 hover:text-white sm:h-10 sm:px-5 sm:text-[14px]">{t('viewWork')}</Link>
           </div>
         </motion.div>
       </section>
 
-      {/* Phones: the film plays clean above; the words sit in white space beneath it */}
-      <section className="container-bm pb-12 pt-8 sm:hidden">
-        <h1 className="m-0 text-[36px] leading-[1.06] text-basil-ink">
-          {settingsReady() && <>{s.tagline} <span className="text-glow">{s.tagline_highlight}</span></>}
-        </h1>
-        {s.hero_subtitle && <p className="m-0 mt-4 text-[16px] leading-relaxed text-basil-muted">{s.hero_subtitle}</p>}
-        <div className="mt-7 flex flex-wrap gap-2.5">
-          <Link to="/#book" className="btn-primary">{t('book')}<ArrowRight size={16} strokeWidth={1.8} /></Link>
-          <Link to="/our-work" className="btn-outline">{t('viewWork')}</Link>
-        </div>
-      </section>
-
-      {/* TRUSTED BY — partner logos, still and centred, no boxes (a white strip in dark mode too, so logos keep their colours) */}
+      {/* TRUSTED BY — every partner logo, small, in two fixed rows: nothing moves, nothing scattered */}
       {partners.length > 0 && (
-        <section id="trusted" aria-label="Trusted by" className="border-b border-basil-line py-12 sm:py-16">
-          <div className="kicker container-bm mb-8 text-center sm:mb-10">Trusted by</div>
+        <section id="trusted" aria-label="Trusted by" className="border-b border-basil-line py-10 sm:py-14">
+          <div className="kicker container-bm mb-6 text-center sm:mb-8">Trusted by</div>
           <div className="container-bm">
-            <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-8 p-0 sm:gap-x-16">
+            <ul className="m-0 grid list-none items-center gap-x-3 gap-y-5 p-0 sm:gap-x-8 sm:gap-y-8" style={{ gridTemplateColumns: `repeat(${Math.ceil(partners.length / 2)}, minmax(0, 1fr))` }}>
               {partners.map((p, i) => (
-                <li key={i} className="flex h-10 shrink-0 items-center sm:h-12">
+                <li key={i} className="flex h-7 items-center justify-center sm:h-11">
                   <PartnerMark name={p.name} logo={p.logo_url} />
                 </li>
               ))}
@@ -273,8 +262,8 @@ function Steps() {
 function PartnerMark({ name, logo }: { name: string; logo: string }) {
   const [failed, setFailed] = useState(false);
   return logo && !failed
-    ? <img src={logo} alt={name} onError={() => setFailed(true)} className="h-9 max-w-[140px] object-contain transition duration-300 sm:h-11 md:opacity-60 md:grayscale md:hover:opacity-100 md:hover:grayscale-0" />
-    : <span className="whitespace-nowrap font-display text-[16px] text-basil-ink sm:text-[17px]">{name}</span>;
+    ? <img src={logo} alt={name} onError={() => setFailed(true)} className="max-h-full max-w-full object-contain opacity-80 transition duration-300 hover:opacity-100" />
+    : <span className="truncate text-center text-[10px] font-medium text-basil-muted sm:text-[13px]">{name}</span>;
 }
 
 export type GlanceItem = { id: string; title: string; url: string; link?: string; poster: string; sub: string; shape: Orientation; desc?: string; client?: string };

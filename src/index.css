@@ -115,34 +115,6 @@
   .bm-cursor-on input, .bm-cursor-on textarea, .bm-cursor-on select { cursor: text; }
 }
 
-/* ---------- Dark mode (public site only): follows the visitor's phone or computer setting ----------
-   Near-black, neutral surfaces with the logo blue lifted to a soft sky for links. Sections that are dark by
-   design (the film player, the footer) keep their own colours; partner logo tiles and QR codes stay white so
-   logos keep their true colours. */
-@media (prefers-color-scheme: dark) {
-  .theme-auto { color-scheme: dark;
-    --bm-ice: 32 35 41; --bm-mist: 22 24 28; --bm-line: 42 46 53; --bm-edge: 62 67 76;
-    --bm-ink: 236 235 231; --bm-muted: 163 167 175; }
-  body:has(.theme-auto) { background: #0F1114; }
-  .theme-auto :is(.site-header, .site-menu, .tab-bar) { background: #0F1114; }
-  .theme-auto[class~="bg-white"] { background: #0F1114; }
-  .theme-auto :is([class~="bg-white/80"], [class~="bg-white/90"], [class~="bg-white/95"]):not(:is(.on-dark, .bg-basil-night, footer) *):not(.keep-light) { background-color: rgb(22 24 28 / 0.92); }
-  .theme-auto [class~="bg-white"]:not(:is(.on-dark, .bg-basil-night, footer) *):not(.keep-light) { background-color: #16181C; }
-  .theme-auto :is([class~="border-white/60"], [class~="border-white/70"]):not(:is(.on-dark, .bg-basil-night, footer) *) { border-color: rgb(255 255 255 / 0.08); }
-  .theme-auto [class~="bg-[#F3F7FC]"] { background-color: rgb(var(--bm-mist)); }
-  .theme-auto :is([class~="text-basil"], [class~="hover:text-basil"]:hover):not(:is(.on-dark, .bg-basil-night, footer) *) { color: #7CC0F5; }
-  .theme-auto :is([class~="text-basil-deep"], [class~="hover:text-basil-deep"]:hover):not(:is(.on-dark, .bg-basil-night, footer) *) { color: #BFDDF8; }
-  .theme-auto :is([class~="text-[#33465F]"], [class~="text-[#22344F]"]) { color: rgb(var(--bm-ink) / 0.82); }
-  :where(.theme-auto) a { color: #7CC0F5; }
-  :where(.theme-auto) a:hover { color: #BFDDF8; }
-  .theme-auto .link-quiet:hover { color: #7CC0F5; border-color: #7CC0F5; }
-  .theme-auto .btn-primary:hover { background: #2B86DA; }
-  .theme-auto [class~="shadow-card"] { box-shadow: 0 16px 36px rgba(0,0,0,0.35); }
-  .theme-auto input::placeholder, .theme-auto textarea::placeholder { color: rgb(163 167 175 / 0.7); }
-  .theme-auto ::selection { background: rgb(124 192 245 / 0.3); }
-  /* Trusted by: no bright band at night — each logo sits on its own small white tile */
-  .theme-auto #trusted { background: transparent; border-color: rgb(var(--bm-line)); }
-  .theme-auto #trusted div[class~="text-[#4A5D78]"] { color: rgb(var(--bm-muted)); }
-  .theme-auto #trusted li { background: #fff; border-radius: 6px; padding: 6px 12px; height: auto; }
-  .theme-auto #trusted li img { opacity: 1; filter: none; }
-}
+/* Light theme only, for now (the dark theme was removed at the client's request). */
+:root { color-scheme: light; }
+
