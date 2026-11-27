@@ -34,20 +34,20 @@ export default function Services() {
 
   return (
     <>
-      <PageHero kicker={t('services').toUpperCase()} title={<>One team, from brief <span className="text-glow">to final cut.</span></>} sub="Every service, one crew, one invoice." />
+      <PageHero kicker={t('services')} title={<>One team, from brief <span className="text-glow">to final cut.</span></>} sub="Every service, one crew, one invoice." />
 
       <section className="container-bm section">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((s, i) => {
             const Icon = ICONS[s.icon] ?? Video;
             return (
               <Reveal key={s.id} delay={i * 0.04}>
-                <motion.button whileTap={{ scale: 0.98 }} type="button" id={s.slug} onClick={() => nav(`/services#${s.slug}`, { replace: true })} className="group flex h-full w-full scroll-mt-24 flex-col overflow-hidden rounded-[20px] border border-basil-line bg-white p-0 text-left transition hover:-translate-y-1 hover:border-basil-soft hover:shadow-card sm:rounded-[24px]">
-                  <span className="flex flex-1 flex-col gap-2 p-5 sm:p-6">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-basil-ice text-basil"><Icon size={19} /></span>
-                    <b className="mt-2 font-display text-[16px] font-semibold leading-tight text-basil-ink sm:text-[18px]">{s.title}</b>
-                    <span className="line-clamp-3 text-[14px] leading-relaxed text-basil-muted">{s.short}</span>
-                    <span className="mt-auto flex items-center gap-1 pt-2 text-[14px] font-medium text-basil">Details <ArrowRight size={14} /></span>
+                <motion.button whileTap={{ scale: 0.98 }} type="button" id={s.slug} onClick={() => nav(`/services#${s.slug}`, { replace: true })} className="group flex h-full w-full scroll-mt-24 flex-col overflow-hidden rounded-[6px] border border-basil-line bg-white p-0 text-left transition hover:border-basil-edge">
+                  <span className="flex flex-1 flex-col p-6 sm:p-8">
+                    <Icon size={22} strokeWidth={1.4} className="text-basil-ink" />
+                    <b className="mt-6 font-display text-[24px] leading-tight text-basil-ink sm:mt-10">{s.title}</b>
+                    <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-basil-muted">{s.short}</span>
+                    <span className="mt-auto flex items-center gap-1.5 pt-6 text-[14px] text-basil-ink transition group-hover:text-basil">Details <ArrowRight size={14} strokeWidth={1.6} /></span>
                   </span>
                 </motion.button>
               </Reveal>
@@ -56,20 +56,20 @@ export default function Services() {
         </div>
       </section>
 
-      <section className="border-t border-basil-line">
+      <section className="border-t border-basil-line bg-basil-mist">
         <div className="container-bm section">
           <div className="kicker">How we work</div>
-          <h2 className="h-section m-0 mb-5 mt-1">Four steps, no surprises</h2>
-          <ol className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-4">
+          <h2 className="h-section m-0 mb-10 mt-3 sm:mb-14">Four steps, no surprises</h2>
+          <ol className="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-4 sm:gap-10">
             {STEPS.map(([title, text], i) => (
-              <li key={title}>
-                <span className="font-display text-[13px] font-medium text-basil-muted">0{i + 1}</span>
-                <b className="mt-2 block text-[16px] font-semibold">{title}</b>
-                <span className="mt-1 block text-[14px] leading-relaxed text-basil-muted">{text}</span>
+              <li key={title} className="border-t border-basil-edge pt-5">
+                <span className="font-display text-[22px] leading-none text-basil-muted">0{i + 1}</span>
+                <b className="mt-5 block text-[16px] font-medium">{title}</b>
+                <span className="mt-1.5 block text-[15px] leading-relaxed text-basil-muted">{text}</span>
               </li>
             ))}
           </ol>
-          <Link to="/#book" className="btn-primary mt-6 h-12 w-full sm:w-auto">{t('book')}</Link>
+          <Link to="/#book" className="btn-primary mt-12 w-full sm:w-auto">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
         </div>
       </section>
 

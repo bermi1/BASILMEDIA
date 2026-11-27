@@ -84,10 +84,10 @@ export function WorkGrid({ items, max = 8, dark = false }: { items: WorkVideo[];
 export function WatchMore({ dark = false }: { dark?: boolean }) {
   const s = useSettings();
   const ig = isProfileUrl(s.socials?.instagram) ? s.socials.instagram : '', yt = isProfileUrl(s.socials?.youtube) ? s.socials.youtube : '';
-  const cls = `flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-5 text-[14px] font-semibold no-underline transition ${dark ? 'border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white' : 'border border-basil-edge bg-white text-basil-ink hover:border-basil hover:text-basil'}`;
+  const cls = `flex h-11 items-center gap-2 whitespace-nowrap rounded-full px-5 text-[14px] font-medium no-underline transition ${dark ? 'border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white' : 'btn-outline !min-h-[44px]'}`;
   if (!ig && !yt) return null;
   return (
-    <div className="mt-6 flex flex-col items-center gap-3 text-center sm:mt-8">
+    <div className="mt-14 flex flex-col items-center gap-4 border-t border-basil-line pt-10 text-center sm:mt-20">
       <span className={`text-[13px] ${dark ? 'text-basil-haze' : 'text-basil-muted'}`}>Watch more of our work</span>
       <div className="flex flex-wrap justify-center gap-2">
         {ig && <a href={ig} target="_blank" rel="noreferrer" className={cls}><Instagram width={18} height={18} />Instagram</a>}

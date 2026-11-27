@@ -8,7 +8,8 @@ export default {
         // Brand tokens taken from the Basil Media design (logo blue + white). The light-surface tokens (ice, mist,
         // line, edge, ink, muted) are CSS variables so the public site can follow the visitor's dark mode (index.css).
         basil: {
-          DEFAULT: '#0F6EC2',
+          // the accent: #0F6EC2 in the back office, the exact logo blue #0C71B9 on the public site (index.css)
+          DEFAULT: 'rgb(var(--bm-blue) / <alpha-value>)',
           deep: '#0A2F5C',
           night: '#061E3D',
           ice: 'rgb(var(--bm-ice) / <alpha-value>)',
@@ -28,8 +29,9 @@ export default {
         sun: { DEFAULT: '#F5B942', soft: '#FDE7B0', deep: '#B7791F' },
       },
       fontFamily: {
-        // One clear family: Inter Tight for headings, Inter for text (labels too — no monospace look)
-        display: ['"Inter Tight"', 'Inter', 'system-ui', 'sans-serif'],
+        // Headings: Inter Tight in the back office; the public site swaps in Newsreader (an editorial serif) via
+        // --font-display in index.css. Inter for all running text and labels.
+        display: ['var(--font-display)'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['Inter', 'system-ui', 'sans-serif'],
       },

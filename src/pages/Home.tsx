@@ -30,9 +30,9 @@ const PILLARS = [['Health', HeartPulse], ['Innovation', Lightbulb], ['Youth', Us
 
 function Head({ kicker, title, to, link, dark }: { kicker: string; title: string; to?: string; link?: string; dark?: boolean }) {
   return (
-    <Reveal className="mb-5 flex items-end justify-between gap-3 sm:mb-7">
-      <div className="min-w-0"><div className={`kicker ${dark ? '!text-basil-sky' : ''}`}>{kicker}</div><h2 className={`h-section m-0 mt-1 ${dark ? 'text-white' : ''}`}>{title}</h2></div>
-      {to && <Link to={to} className={`flex shrink-0 items-center gap-1 text-sm font-bold no-underline sm:text-base ${dark ? 'text-basil-sky hover:text-white' : ''}`}>{link}<ArrowRight size={16} /></Link>}
+    <Reveal className="mb-8 flex items-end justify-between gap-4 sm:mb-12">
+      <div className="min-w-0"><div className={`kicker ${dark ? '!text-white/60' : ''}`}>{kicker}</div><h2 className={`h-section m-0 mt-3 ${dark ? 'text-white' : ''}`}>{title}</h2></div>
+      {to && <Link to={to} className="link-quiet shrink-0 !text-[14px] sm:!text-[15px]">{link}<ArrowRight size={15} strokeWidth={1.6} /></Link>}
     </Reveal>
   );
 }
@@ -77,39 +77,39 @@ export default function Home() {
   return (
     <>
       {/* HERO — the picture/video speaks; few words */}
-      <section className="on-dark relative isolate flex h-[calc(76px+56.25vw)] items-end overflow-hidden text-left text-white sm:h-auto sm:min-h-[82vh]" style={{ background: 'radial-gradient(ellipse at 15% 20%, rgba(124,192,245,0.35), transparent 50%), radial-gradient(ellipse at 90% 85%, rgba(245,185,66,0.2), transparent 45%), linear-gradient(160deg, #0A2F5C, #061E3D)' }}>
-        <div className="absolute inset-x-0 bottom-0 top-[76px] overflow-hidden sm:top-0"><HeroSlides images={photos} video={s.hero_video_url} onTime={(t) => setHeroWords(t < HERO_WORDS_SECONDS)} /></div>
-        <div className={`absolute inset-x-0 bottom-0 top-[76px] hidden transition-opacity duration-1000 sm:top-0 sm:block ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(0deg, rgba(4,16,33,0.78) 0%, rgba(4,16,33,0.25) 45%, rgba(4,16,33,0) 70%), linear-gradient(90deg, rgba(4,16,33,0.45) 0%, rgba(4,16,33,0) 60%)' }} />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={heroWords ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: heroWords ? 0.7 : 1, ease: [0.22, 1, 0.36, 1] }} aria-hidden={!heroWords} style={{ pointerEvents: heroWords ? undefined : 'none' }} className="container-bm relative hidden flex-col items-start pb-16 pt-24 sm:flex lg:pb-20">
-          <h1 className="m-0 max-w-[560px] text-[clamp(28px,3vw,42px)] font-semibold leading-[1.08] tracking-[-0.03em]">
+      <section className="on-dark relative isolate flex h-[calc(60px+56.25vw)] items-end overflow-hidden bg-[#0B0D10] text-left text-white sm:h-auto sm:min-h-[86vh]">
+        <div className="absolute inset-x-0 bottom-0 top-[60px] overflow-hidden sm:top-0"><HeroSlides images={photos} video={s.hero_video_url} onTime={(t) => setHeroWords(t < HERO_WORDS_SECONDS)} /></div>
+        <div className={`absolute inset-x-0 bottom-0 top-[60px] hidden transition-opacity duration-1000 sm:top-0 sm:block ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(0deg, rgba(8,9,11,0.72) 0%, rgba(8,9,11,0.2) 50%, rgba(8,9,11,0) 72%), linear-gradient(180deg, rgba(8,9,11,0.35) 0%, rgba(8,9,11,0) 22%)' }} />
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={heroWords ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: heroWords ? 0.7 : 1, ease: [0.22, 1, 0.36, 1] }} aria-hidden={!heroWords} style={{ pointerEvents: heroWords ? undefined : 'none' }} className="container-bm relative hidden flex-col items-start pb-16 pt-28 sm:flex lg:pb-24">
+          <h1 className="m-0 max-w-[15ch] text-[clamp(44px,5vw,72px)] leading-[1.02]">
             {settingsReady() && <>{s.tagline} <span className="text-glow">{s.tagline_highlight}</span></>}
           </h1>
-          {s.hero_subtitle && <p className="m-0 mt-4 max-w-[420px] text-[16px] leading-relaxed text-white/80">{s.hero_subtitle}</p>}
-          <div className="mt-3 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
-            <Link to="/#book" className="group flex h-8 items-center gap-1 whitespace-nowrap rounded-full bg-white px-3.5 text-[12px] font-semibold sm:gap-1.5 text-basil no-underline hover:bg-basil-ice sm:h-12 sm:px-6 sm:text-[15px]">{t('book')}<ArrowRight size={16} className="transition group-hover:translate-x-1" /></Link>
-            <Link to="/our-work" className="flex h-8 items-center gap-1 whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-3.5 text-[12px] font-semibold sm:gap-1.5 text-white no-underline backdrop-blur hover:bg-white/20 hover:text-white sm:h-12 sm:px-6 sm:text-[15px]"><Play size={15} color="#FFFFFF" />{t('viewWork')}</Link>
+          {s.hero_subtitle && <p className="m-0 mt-5 max-w-[46ch] text-[17px] leading-relaxed text-white/80">{s.hero_subtitle}</p>}
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link to="/#book" className="btn-white">{t('book')}<ArrowRight size={16} strokeWidth={1.8} /></Link>
+            <Link to="/our-work" className="btn-ghost"><Play size={14} color="#FFFFFF" />{t('viewWork')}</Link>
           </div>
         </motion.div>
       </section>
 
       {/* Phones: the film plays clean above; the words sit in white space beneath it */}
-      <section className="container-bm pb-8 pt-6 sm:hidden">
-        <h1 className="m-0 font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] text-basil-ink">
-          {settingsReady() && <>{s.tagline} <span className="text-basil">{s.tagline_highlight}</span></>}
+      <section className="container-bm pb-12 pt-8 sm:hidden">
+        <h1 className="m-0 text-[36px] leading-[1.06] text-basil-ink">
+          {settingsReady() && <>{s.tagline} <span className="text-glow">{s.tagline_highlight}</span></>}
         </h1>
-        {s.hero_subtitle && <p className="m-0 mt-3 text-[15px] leading-relaxed text-basil-muted">{s.hero_subtitle}</p>}
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link to="/#book" className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-basil px-5 text-[14px] font-semibold text-white no-underline hover:bg-basil-deep hover:text-white">{t('book')}<ArrowRight size={16} /></Link>
-          <Link to="/our-work" className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-basil-line px-5 text-[14px] font-semibold text-basil-ink no-underline hover:border-basil">{t('viewWork')}</Link>
+        {s.hero_subtitle && <p className="m-0 mt-4 text-[16px] leading-relaxed text-basil-muted">{s.hero_subtitle}</p>}
+        <div className="mt-7 flex flex-wrap gap-2.5">
+          <Link to="/#book" className="btn-primary">{t('book')}<ArrowRight size={16} strokeWidth={1.8} /></Link>
+          <Link to="/our-work" className="btn-outline">{t('viewWork')}</Link>
         </div>
       </section>
 
       {/* TRUSTED BY — partner logos, still and centred, no boxes (a white strip in dark mode too, so logos keep their colours) */}
       {partners.length > 0 && (
-        <section id="trusted" aria-label="Trusted by" className="keep-light border-b border-[#E3EDF8] bg-white py-8 sm:py-12">
-          <div className="container-bm mb-5 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4A5D78] sm:mb-7">Trusted by</div>
+        <section id="trusted" aria-label="Trusted by" className="border-b border-basil-line py-12 sm:py-16">
+          <div className="kicker container-bm mb-8 text-center sm:mb-10">Trusted by</div>
           <div className="container-bm">
-            <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-6 p-0 sm:gap-x-14">
+            <ul className="m-0 flex list-none flex-wrap items-center justify-center gap-x-10 gap-y-8 p-0 sm:gap-x-16">
               {partners.map((p, i) => (
                 <li key={i} className="flex h-10 shrink-0 items-center sm:h-12">
                   <PartnerMark name={p.name} logo={p.logo_url} />
@@ -121,25 +121,23 @@ export default function Home() {
       )}
 
       {/* WHO WE ARE */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden="true" className="bg-dots fade-mask absolute inset-0" />
-        <div aria-hidden="true" className="aurora -right-24 top-10 h-72 w-72 bg-basil-sky" />
-        <div className="container-bm section relative">
-        <Reveal className="grid items-center gap-6 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+      <section>
+        <div className="container-bm section">
+        <Reveal className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
           <div>
-            <div className="kicker">WHO WE ARE</div>
-            <h2 className="mb-0 mt-2 font-display text-[clamp(18px,2.2vw,28px)] font-bold leading-[1.2] tracking-[-0.015em]">{s.home_about_title}</h2>
-            <p className="m-0 mt-3 max-w-[560px] text-[14px] leading-relaxed text-basil-muted sm:text-[15.5px]">{s.home_about_text}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              {PILLARS.map(([label, Icon]) => <span key={label} className="flex items-center gap-1.5 rounded-full bg-basil-ice px-3 py-1.5 text-[13px] font-semibold text-basil-deep"><Icon size={16} className="text-basil" />{label}</span>)}
-              <Link to="/about" className="ml-1 flex items-center gap-1 text-sm font-bold no-underline">Our story <ArrowRight size={15} /></Link>
-            </div>
+            <div className="kicker">Who we are</div>
+            <h2 className="h-section m-0 mt-3 max-w-[20ch]">{s.home_about_title}</h2>
+            <p className="lede m-0 mt-5">{s.home_about_text}</p>
+            <ul className="m-0 mt-7 flex list-none flex-wrap items-center gap-x-5 gap-y-2 p-0 text-[14px] text-basil-ink">
+              {PILLARS.map(([label, Icon]) => <li key={label} className="flex items-center gap-2"><Icon size={16} strokeWidth={1.5} className="text-basil-muted" />{label}</li>)}
+            </ul>
+            <Link to="/about" className="link-quiet mt-8">Our story <ArrowRight size={15} strokeWidth={1.6} /></Link>
           </div>
           {settingsReady() && s.about_image_url && (
-            <div className="relative">
-              <img src={s.about_image_url} alt="Basil Media studio" className="aspect-[16/10] w-full rounded-2xl object-cover" />
-              <span className="absolute -bottom-3 left-5 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-basil-deep shadow-card"><span className="h-1.5 w-1.5 rounded-full bg-basil" />Studio · Upanga, Dar es Salaam</span>
-            </div>
+            <figure className="m-0">
+              <img src={s.about_image_url} alt="Basil Media studio" className="aspect-[4/3] w-full rounded-[4px] object-cover" />
+              <figcaption className="mt-3 text-[13px] text-basil-muted">Our studio · Upanga, Dar es Salaam</figcaption>
+            </figure>
           )}
         </Reveal>
         </div>
@@ -147,32 +145,29 @@ export default function Home() {
 
       {/* A WORD FROM OUR CEO — an open quote on white, no box */}
       <section className="container-bm section border-t border-basil-line">
-        <figure className="mx-auto m-0 grid max-w-[880px] items-start gap-6 sm:grid-cols-[150px_1fr] sm:gap-12">
-          {!settingsReady() ? <span className="aspect-[4/5] w-28 rounded-2xl bg-basil-mist sm:w-full" /> : s.ceo_photo_url
-            ? <img src={s.ceo_photo_url} alt={s.ceo_name} className="aspect-[4/5] w-28 rounded-2xl object-cover object-top sm:w-full" />
-            : <span className="flex aspect-[4/5] w-28 items-center justify-center rounded-2xl bg-basil-mist sm:w-full"><img src="/logo.svg" alt="" className="h-12 w-12" /></span>}
+        <figure className="mx-auto m-0 grid max-w-[960px] items-start gap-8 sm:grid-cols-[180px_1fr] sm:gap-16">
+          {!settingsReady() ? <span className="aspect-[4/5] w-28 rounded-[4px] bg-basil-mist sm:w-full" /> : s.ceo_photo_url
+            ? <img src={s.ceo_photo_url} alt={s.ceo_name} className="aspect-[4/5] w-28 rounded-[4px] object-cover object-top sm:w-full" />
+            : <span className="flex aspect-[4/5] w-28 items-center justify-center rounded-[4px] bg-basil-mist sm:w-full"><img src="/logo.svg" alt="" className="h-12 w-12" /></span>}
           <div>
             <div className="kicker">A word from our CEO</div>
-            <blockquote className={`m-0 mt-3 font-display text-[18px] font-normal leading-[1.55] tracking-[-0.01em] text-basil-ink sm:text-[21px] ${more ? '' : 'line-clamp-6 sm:line-clamp-none'}`}>
+            <blockquote className={`m-0 mt-5 font-display text-[21px] !font-normal leading-[1.5] text-basil-ink sm:text-[26px] sm:leading-[1.45] ${more ? '' : 'line-clamp-6 sm:line-clamp-none'}`}>
               “{(s.ceo_message || CEO_MESSAGE).replace(/^“/, '').replace(/”[^”]*$/, (tail) => (s.ceo_name && tail.includes(s.ceo_name.split(' ')[0]) ? '' : tail)).replace(/”$/, '')}”
             </blockquote>
-            {!more && <button type="button" onClick={() => setMore(true)} className="mt-2 border-0 bg-transparent p-0 text-[14px] font-medium text-basil sm:hidden">Read more</button>}
-            <figcaption className="mt-5 text-[14px] text-basil-muted"><b className="font-semibold text-basil-ink">{s.ceo_name || 'Emmanuel Basil'}</b> · {s.ceo_title || 'Founder & CEO, Basil Media'}</figcaption>
+            {!more && <button type="button" onClick={() => setMore(true)} className="link-quiet mt-3 border-x-0 border-t-0 bg-transparent p-0 sm:hidden">Read more</button>}
+            <figcaption className="mt-7 text-[15px] text-basil-muted"><b className="font-medium text-basil-ink">{s.ceo_name || 'Emmanuel Basil'}</b> · {s.ceo_title || 'Founder & CEO, Basil Media'}</figcaption>
           </div>
         </figure>
       </section>
 
       {/* WORK AT A GLANCE — an interactive showcase */}
       {glance.length > 0 && (
-        <section className="section relative overflow-hidden bg-basil-night">
-          <div aria-hidden="true" className="bg-dots-dark fade-mask absolute inset-0" />
-          <div aria-hidden="true" className="aurora -left-20 top-0 h-80 w-80 bg-basil" />
-          <div aria-hidden="true" className="aurora -right-16 bottom-0 h-64 w-64 bg-sun/60 [animation-delay:-4s]" />
-          <div className="container-bm relative">
-            <Head dark kicker="OUR WORK AT A GLANCE" title="Stories we have told" to="/our-work" link="All work" />
-            <div role="tablist" aria-label="Filter work" className="scrollbar-none -mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <section className="section border-t border-basil-line">
+          <div className="container-bm">
+            <Head kicker="Our work at a glance" title="Stories we have told" to="/our-work" link="All work" />
+            <div role="tablist" aria-label="Filter work" className="scrollbar-none -mx-5 mb-6 flex gap-7 overflow-x-auto px-5 sm:mx-0 sm:px-0">
               {cats.map((c) => (
-                <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition ${cat === c ? 'border-0 bg-white text-basil-night shadow-[0_0_24px_rgba(124,192,245,0.55)]' : 'border border-white/20 bg-white/[0.06] text-white/80 backdrop-blur hover:bg-white/15'}`}>{c}</button>
+                <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`shrink-0 whitespace-nowrap border-x-0 border-t-0 border-b bg-transparent px-0 pb-2 pt-0 text-[15px] transition ${cat === c ? 'border-basil-ink text-basil-ink' : 'border-transparent text-basil-muted hover:text-basil-ink'}`}>{c}</button>
               ))}
             </div>
             {/* Player on top; every video (or every photo gallery) in one row beneath it */}
@@ -183,16 +178,15 @@ export default function Home() {
       )}
 
       {/* SERVICES — one sliding row of compact icon cards (no photos), then how we work */}
-      <section className="relative">
-        <div aria-hidden="true" className="bg-dots fade-mask absolute inset-0 opacity-70" />
-        <div className="container-bm section relative">
-          <Head kicker={t('services').toUpperCase()} title={t('servicesTitle')} to="/services" link="All" />
+      <section className="border-t border-basil-line bg-basil-mist">
+        <div className="container-bm section">
+          <Head kicker={t('services')} title={t('servicesTitle')} to="/services" link="All services" />
           <ServiceCarousel services={services} />
           {/* How we work */}
-          <div className="mt-5 rounded-[22px] border border-basil-line bg-white/90 p-4 backdrop-blur sm:mt-6 sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <b className="font-display text-base">How we work</b>
-              <Link to="/#book" className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-basil px-4 text-sm font-bold text-white no-underline hover:bg-basil-deep hover:text-white">{t('book')} <ArrowRight size={15} /></Link>
+          <div className="mt-16 border-t border-basil-line pt-10 sm:mt-20 sm:pt-12">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div><div className="kicker">How we work</div><h3 className="m-0 mt-3 text-[26px] !font-normal leading-tight sm:text-[30px]">Four steps, no surprises</h3></div>
+              <Link to="/#book" className="btn-primary">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
             </div>
             <Steps />
           </div>
@@ -201,23 +195,23 @@ export default function Home() {
 
       {/* WORDS FROM OUR PARTNERS — compact on phones */}
       {testimonials.length > 0 && (
-        <section className="container-bm pb-10 sm:pb-16">
-          <Head kicker="TESTIMONIALS" title={t('partnersWords')} />
-          <div className="snap-row sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible lg:grid-cols-4">
+        <section className="container-bm section">
+          <Head kicker="Testimonials" title={t('partnersWords')} />
+          <div className="snap-row !gap-6 sm:grid sm:grid-cols-2 sm:!gap-10 sm:overflow-visible lg:grid-cols-4">
             {testimonials.map((x) => (
-              <figure key={x.id} className="m-0 flex w-[72vw] max-w-[300px] shrink-0 snap-start flex-col rounded-[18px] border border-basil-line bg-white p-4 sm:w-auto sm:max-w-none sm:p-5">
-                <div className="flex gap-0.5 text-basil-muted/60" aria-label={`${x.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={13} fill={i < x.rating ? 'currentColor' : 'none'} />)}</div>
-                <blockquote className="mx-0 my-2 line-clamp-4 text-[13px] leading-snug sm:text-[14px] sm:leading-relaxed">“{x.quote}”</blockquote>
-                <figcaption className="mt-auto text-[12.5px] font-bold text-basil-muted sm:text-sm">{x.company}</figcaption>
+              <figure key={x.id} className="m-0 flex w-[78vw] max-w-[320px] shrink-0 snap-start flex-col border-t border-basil-ink/80 pt-5 sm:w-auto sm:max-w-none">
+                <div className="flex gap-0.5 text-basil-muted/70" aria-label={`${x.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={12} strokeWidth={1.5} fill={i < x.rating ? 'currentColor' : 'none'} />)}</div>
+                <blockquote className="mx-0 mb-5 mt-4 line-clamp-5 font-display text-[18px] leading-[1.45] text-basil-ink">“{x.quote}”</blockquote>
+                <figcaption className="mt-auto text-[13px] text-basil-muted">{x.company}</figcaption>
               </figure>
             ))}
           </div>
         </section>
       )}
 
-      <section id="book" className="container-bm section scroll-mt-24 border-t border-basil-line">
+      <section id="book" className="section scroll-mt-16 border-t border-basil-line bg-basil-mist"><div className="container-bm">
         <Reveal><BookingForm /></Reveal>
-      </section>
+      </div></section>
     </>
   );
 }
@@ -237,27 +231,25 @@ function ServiceCarousel({ services }: { services: { id: string; slug: string; t
   return (
     <div>
       <div ref={row} onScroll={(e) => { const el = e.currentTarget; setPos(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)); }}
-        className="scrollbar-none -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 py-2 sm:mx-0 sm:scroll-px-0 sm:px-0">
+        className="scrollbar-none -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 py-1 sm:mx-0 sm:scroll-px-0 sm:px-0">
         {services.map((x) => {
           const Icon = ICONS[x.icon] ?? Video;
           return (
-            <Link key={x.id} to={`/services#${x.slug}`} className="glow-card group flex w-[74vw] max-w-[300px] shrink-0 snap-start items-start gap-3 rounded-[20px] border border-basil-line bg-white/90 p-4 text-basil-ink no-underline backdrop-blur hover:text-basil-ink sm:w-[280px]">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-basil-ice text-basil transition group-hover:bg-basil group-hover:text-white"><Icon size={20} /></span>
-              <span className="min-w-0">
-                <b className="block font-display text-[14px] font-semibold leading-tight sm:text-[15px]">{x.title}</b>
-                <span className="mt-1 line-clamp-2 block text-[12.5px] leading-snug text-basil-muted">{x.short}</span>
-                <span className="mt-1.5 inline-flex items-center gap-1 text-[12.5px] font-bold text-basil">Learn more <ArrowRight size={13} className="transition group-hover:translate-x-0.5" /></span>
-              </span>
+            <Link key={x.id} to={`/services#${x.slug}`} className="glow-card group flex w-[76vw] max-w-[300px] shrink-0 snap-start flex-col rounded-[6px] border border-basil-line bg-white p-6 text-basil-ink no-underline hover:text-basil-ink sm:w-[282px]">
+              <Icon size={22} strokeWidth={1.4} className="text-basil-ink" />
+              <b className="mt-8 block font-display text-[22px] leading-tight">{x.title}</b>
+              <span className="mt-2 line-clamp-2 block text-[14.5px] leading-relaxed text-basil-muted">{x.short}</span>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] text-basil-ink transition group-hover:text-basil">Learn more <ArrowRight size={14} strokeWidth={1.6} className="transition group-hover:translate-x-0.5" /></span>
             </Link>
           );
         })}
       </div>
-      <div className="mt-2 flex items-center gap-3">
-        <span className="relative h-1 flex-1 overflow-hidden rounded-full bg-basil-line">
-          <span className="absolute inset-y-0 left-0 w-1/4 rounded-full bg-basil transition-[left] duration-300" style={{ left: `${pos * 75}%` }} />
+      <div className="mt-6 flex items-center gap-4">
+        <span className="relative h-px flex-1 bg-basil-edge">
+          <span className="absolute -top-px left-0 h-[3px] w-1/4 bg-basil-ink transition-[left] duration-300" style={{ left: `${pos * 75}%` }} />
         </span>
-        <button type="button" onClick={() => step(-1)} aria-label="Previous services" className="flex h-8 w-8 items-center justify-center rounded-full border border-basil-line bg-white text-basil-deep transition hover:bg-basil hover:text-white"><ChevronLeft size={15} /></button>
-        <button type="button" onClick={() => step(1)} aria-label="More services" className="flex h-8 w-8 items-center justify-center rounded-full border border-basil-line bg-white text-basil-deep transition hover:bg-basil hover:text-white"><ChevronRight size={15} /></button>
+        <button type="button" onClick={() => step(-1)} aria-label="Previous services" className="flex h-10 w-10 items-center justify-center rounded-full border border-basil-edge bg-transparent text-basil-ink transition hover:border-basil-ink"><ChevronLeft size={16} strokeWidth={1.6} /></button>
+        <button type="button" onClick={() => step(1)} aria-label="More services" className="flex h-10 w-10 items-center justify-center rounded-full border border-basil-edge bg-transparent text-basil-ink transition hover:border-basil-ink"><ChevronRight size={16} strokeWidth={1.6} /></button>
       </div>
     </div>
   );
@@ -266,11 +258,11 @@ function ServiceCarousel({ services }: { services: { id: string; slug: string; t
 /** How we work: the four steps light up one after another; point at (or tap) a step to hold it. */
 function Steps() {
   return (
-    <ol className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-4 sm:gap-6">
+    <ol className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-4 sm:gap-10">
       {STEPS.map(([title, line], i) => (
-        <li key={title} className="flex gap-3 sm:block">
-          <span className="font-display text-[13px] font-medium text-basil-muted">0{i + 1}</span>
-          <span className="block min-w-0 sm:mt-2"><b className="block text-[15px] font-semibold text-basil-ink">{title}</b><span className="mt-1 block text-[14px] leading-relaxed text-basil-muted">{line}</span></span>
+        <li key={title} className="flex gap-5 sm:block">
+          <span className="font-display text-[22px] leading-none text-basil-muted">0{i + 1}</span>
+          <span className="block min-w-0 sm:mt-5"><b className="block text-[16px] font-medium text-basil-ink">{title}</b><span className="mt-1.5 block text-[15px] leading-relaxed text-basil-muted">{line}</span></span>
         </li>
       ))}
     </ol>
@@ -282,7 +274,7 @@ function PartnerMark({ name, logo }: { name: string; logo: string }) {
   const [failed, setFailed] = useState(false);
   return logo && !failed
     ? <img src={logo} alt={name} onError={() => setFailed(true)} className="h-9 max-w-[140px] object-contain transition duration-300 sm:h-11 md:opacity-60 md:grayscale md:hover:opacity-100 md:hover:grayscale-0" />
-    : <span className="whitespace-nowrap font-display text-[14px] font-bold text-basil-deep sm:text-[15px]">{name}</span>;
+    : <span className="whitespace-nowrap font-display text-[16px] text-basil-ink sm:text-[17px]">{name}</span>;
 }
 
 export type GlanceItem = { id: string; title: string; url: string; link?: string; poster: string; sub: string; shape: Orientation; desc?: string; client?: string };
@@ -333,16 +325,16 @@ export function GlanceCard({ title, url, link, poster: saved, sub, index, shape,
   return (
     <div className="h-full w-full">
       {on && url ? (
-        <div className="h-full overflow-hidden rounded-2xl shadow-card [&>div]:h-full"><VideoEmbed url={url} title={title} autoPlay aspect={aspect} /></div>
+        <div className="h-full overflow-hidden rounded-[4px] [&>div]:h-full"><VideoEmbed url={url} title={title} autoPlay aspect={aspect} /></div>
       ) : (
-        <button type="button" onClick={() => (onOpen ? onOpen() : url ? setOn(true) : link && window.open(link, '_blank', 'noopener'))} aria-label={url ? `Play ${title}` : `Open the ${title} gallery`} title={title} className="group relative block h-full w-full overflow-hidden rounded-2xl border-0 p-0 ring-1 ring-white/10 transition duration-300 hover:ring-white/40" style={{ background: gradient(index) }}>
+        <button type="button" onClick={() => (onOpen ? onOpen() : url ? setOn(true) : link && window.open(link, '_blank', 'noopener'))} aria-label={url ? `Play ${title}` : `Open the ${title} gallery`} title={title} className="group relative block h-full w-full overflow-hidden rounded-[4px] border-0 p-0 transition duration-300 hover:opacity-90" style={{ background: gradient(index) }}>
           {poster && <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover object-top" />}
           {!poster && link && <span aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-white/85"><Camera size={26} /><span className="text-[10px] font-bold uppercase tracking-[0.18em]">Photo gallery</span></span>}
           {/* minimal overlay: a thin fade at the very bottom, a small play icon in the corner */}
           <span className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/60 to-transparent" />
-          {url && <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/35 text-white ring-1 ring-white/30 backdrop-blur-md transition group-hover:bg-white group-hover:text-basil-night"><Play size={11} /></span>}
+          {url && <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white transition group-hover:bg-white group-hover:text-[#11141A]"><Play size={11} /></span>}
           <span className="absolute inset-x-2.5 bottom-2 truncate text-left text-[11px] font-medium leading-tight text-white/90 sm:text-[12px]">
-            {sub && shape === 'landscape' && <span className="mr-1 font-bold uppercase tracking-wide text-white/60">{sub} ·</span>}{title}
+            {sub && shape === 'landscape' && <span className="mr-1 text-white/65">{sub} ·</span>}{title}
           </span>
         </button>
       )}

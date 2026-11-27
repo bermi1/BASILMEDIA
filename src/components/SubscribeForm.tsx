@@ -34,14 +34,14 @@ export function SubscribeForm({ source = 'website' }: { source?: string }) {
     }
   };
 
-  const label = 'flex flex-col gap-1.5 text-sm font-bold text-[#33465F]';
+  const label = 'flex flex-col gap-2 text-[13px] font-medium text-basil-ink';
   return (
-    <div className="rounded-[24px] bg-white p-5 text-basil-ink shadow-[0_24px_60px_rgba(0,0,0,0.25)] sm:p-7">
+    <div className="rounded-[6px] border border-basil-line bg-white p-5 text-basil-ink sm:p-8">
       <AnimatePresence mode="wait">
         {state === 'done' ? (
           <motion.div key="ok" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} role="status" className="flex flex-col items-center gap-3 py-8 text-center">
             <CheckCircle2 size={52} className="text-basil" />
-            <h3 className="m-0 text-2xl font-extrabold">Karibu, {name.split(' ')[0]}!</h3>
+            <h3 className="m-0 text-[28px]">Karibu, {name.split(' ')[0]}!</h3>
             <p className="m-0 max-w-sm text-basil-muted">You are subscribed. Health news and events will come to your phone.</p>
           </motion.div>
         ) : (
@@ -52,19 +52,19 @@ export function SubscribeForm({ source = 'website' }: { source?: string }) {
             <div className={label} role="group" aria-label="Occupation">Occupation
               <div className="flex flex-wrap gap-1.5">
                 {OCCUPATIONS.map((o) => (
-                  <button key={o} type="button" aria-pressed={job === o} onClick={() => setJob(o)} className={`min-h-[40px] rounded-full px-3.5 text-sm font-semibold transition ${job === o ? 'border-0 bg-basil text-white' : 'border border-basil-edge bg-white text-basil-deep'}`}>{o}</button>
+                  <button key={o} type="button" aria-pressed={job === o} onClick={() => setJob(o)} className={`min-h-[40px] rounded-full px-3.5 text-sm transition ${job === o ? 'chip is-on' : 'chip'}`}>{o}</button>
                 ))}
               </div>
             </div>
             <label className={label}>Phone (WhatsApp / SMS)
-              <span className="flex h-12 items-center overflow-hidden rounded-xl border border-basil-edge focus-within:border-basil"><span className="flex h-full items-center bg-basil-mist px-3 font-bold text-basil-muted">+255</span><input type="tel" inputMode="tel" className="h-full min-w-0 flex-1 border-0 px-3 text-[15px] outline-none" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="7XX XXX XXX" autoComplete="tel-national" /></span>
+              <span className="flex h-12 items-center overflow-hidden rounded-[4px] border border-basil-edge focus-within:border-basil"><span className="flex h-full items-center border-r border-basil-line px-3 text-basil-muted">+255</span><input type="tel" inputMode="tel" className="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-[15px] text-basil-ink outline-none" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="7XX XXX XXX" autoComplete="tel-national" /></span>
             </label>
-            <button type="button" aria-pressed={consent} onClick={() => setConsent(!consent)} className="flex items-start gap-3 rounded-2xl border border-basil-line bg-basil-mist p-3 text-left text-[13px] text-[#33465F]">
-              <span className={`mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] text-white ${consent ? 'bg-basil' : 'border-[1.5px] border-[#9DBEE3] bg-white'}`}>{consent && <Check size={15} />}</span>
+            <button type="button" aria-pressed={consent} onClick={() => setConsent(!consent)} className="flex items-start gap-3 border-0 bg-transparent p-0 text-left text-[13.5px] text-basil-muted">
+              <span className={`mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[4px] text-white ${consent ? 'bg-basil' : 'border border-basil-edge'}`}>{consent && <Check size={15} />}</span>
               <span>I agree to receive health news and events from Basil Media. I can stop anytime by replying STOP.</span>
             </button>
             {err && <p role="alert" className="m-0 text-sm font-bold text-red-700">{err}</p>}
-            <button type="submit" disabled={state === 'sending'} className="btn-primary h-12 text-[15px]">{state === 'sending' && <Loader2 className="animate-spin" size={18} />}Subscribe free</button>
+            <button type="submit" disabled={state === 'sending'} className="btn-primary border-0">{state === 'sending' && <Loader2 className="animate-spin" size={18} />}Subscribe free</button>
           </motion.form>
         )}
       </AnimatePresence>

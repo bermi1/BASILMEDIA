@@ -92,8 +92,8 @@ export function LiveHealthFeed({ desk = 'health', title = 'Live health news' }: 
 
   return (
     <section aria-labelledby="live-h" className="mt-8 sm:mt-12">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <h2 id="live-h" className="m-0 flex items-center gap-2 text-2xl font-extrabold"><Radio size={20} className="text-red-600" />{title}</h2>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-2">
+        <h2 id="live-h" className="m-0 flex items-center gap-3 text-[28px] sm:text-[34px]"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-600" />{title}</h2>
         {updated && <span className="text-xs text-basil-muted">Latest {updated} · updated through the day</span>}
       </div>
 
@@ -112,10 +112,10 @@ export function LiveHealthFeed({ desk = 'health', title = 'Live health news' }: 
         </div>
       )}
 
-      <div role="tablist" aria-label="Zone" className="scrollbar-none -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <div role="tablist" aria-label="Zone" className="scrollbar-none -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0">
         {ZONES.map((z) => (
           <button key={z.key} role="tab" type="button" aria-selected={zone === z.key} onClick={() => setZone(z.key)}
-            className={`min-h-[40px] shrink-0 rounded-full px-3.5 text-sm font-semibold ${zone === z.key ? 'border-0 bg-basil text-white' : 'border border-basil-edge bg-white text-basil-deep'}`}>
+            className={`min-h-[38px] shrink-0 rounded-full px-4 text-[13.5px] ${zone === z.key ? 'chip is-on' : 'chip'}`}>
             {z.label}
           </button>
         ))}
@@ -129,17 +129,17 @@ export function LiveHealthFeed({ desk = 'health', title = 'Live health news' }: 
         <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
           {shown.map((i) => (
             <li key={i.id} className="min-w-0">
-              <a href={i.url} target="_blank" rel="noreferrer" className="group flex h-full flex-col overflow-hidden rounded-2xl border border-basil-line bg-white text-basil-ink no-underline transition hover:-translate-y-0.5 hover:shadow-card hover:text-basil-ink">
+              <a href={i.url} target="_blank" rel="noreferrer" className="group flex h-full flex-col overflow-hidden rounded-[6px] border border-basil-line bg-white text-basil-ink no-underline transition hover:border-basil-edge hover:text-basil-ink">
                 <span className="relative block aspect-[16/9] bg-basil-ice">
                   {i.image_url
                     ? <img src={i.image_url.replace(/&amp;|&#0?38;/g, '&')} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => (e.currentTarget.style.display = 'none')} className="absolute inset-0 h-full w-full object-cover object-top" />
                     : <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-basil"><Radio size={26} /></span>}
                   {i.critical && <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white"><AlertTriangle size={11} />Critical</span>}
                 </span>
-                <span className="flex flex-1 flex-col gap-1.5 p-3.5">
-                  <span className="text-[10.5px] font-bold uppercase tracking-wide text-basil">{i.source_name}</span>
-                  <b className="line-clamp-3 text-[14.5px] leading-snug group-hover:text-basil">{i.title}</b>
-                  {i.summary && <span className="line-clamp-2 text-[12.5px] leading-snug text-basil-muted">{i.summary}</span>}
+                <span className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+                  <span className="text-[11.5px] uppercase tracking-[0.12em] text-basil-muted">{i.source_name}</span>
+                  <b className="line-clamp-3 font-display text-[19px] leading-snug">{i.title}</b>
+                  {i.summary && <span className="line-clamp-2 text-[14px] leading-snug text-basil-muted">{i.summary}</span>}
                   <span className="mt-auto flex items-center justify-between gap-2 pt-1 text-[11.5px] text-basil-muted">
                     <span className="truncate">Source: {host(i.url)} · {ago(i.published_at)}</span><ExternalLink size={13} className="shrink-0" />
                   </span>
@@ -151,8 +151,8 @@ export function LiveHealthFeed({ desk = 'health', title = 'Live health news' }: 
       )}
 
       {/* How this works — sources, rights and the automatic "critical" label, stated plainly */}
-      <details className="group mt-4 rounded-2xl border border-basil-line bg-basil-mist/60 p-4 text-[13.5px] leading-relaxed text-[#33465F]">
-        <summary className="flex cursor-pointer list-none items-center gap-2 font-bold text-basil-deep"><Info size={16} />How this news feed works and where it comes from</summary>
+      <details className="group mt-10 border-y border-basil-line py-5 text-[14px] leading-relaxed text-basil-muted">
+        <summary className="flex cursor-pointer list-none items-center gap-2 font-medium text-basil-ink"><Info size={16} strokeWidth={1.6} />How this news feed works and where it comes from</summary>
         <div className="mt-3 flex flex-col gap-2">
           <p className="m-0">Basil Media does not write these stories. Several times a day our system collects headlines from the public news feeds of the organisations listed below and sorts them by region (World, Africa, East Africa, Tanzania) from the places each story mentions.</p>
           <p className="m-0">Only news from the last 48 hours is shown, and stories are deleted after 72 hours. We show only the headline, a short summary and picture published by the source itself, the source's name and a link to the full article. All rights remain with the original publisher — please read and cite the original.</p>

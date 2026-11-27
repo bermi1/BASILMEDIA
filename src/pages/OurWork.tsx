@@ -39,21 +39,21 @@ export default function OurWork() {
 
   return (
     <>
-      <PageHero kicker={t('ourWork').toUpperCase()} title={<>Every frame, <span className="text-glow">on purpose.</span></>} />
-      <section className="container-bm max-w-[1240px] pb-14 pt-6 sm:pb-20 sm:pt-10">
-        <div role="tablist" aria-label="Work type" className="mx-auto mb-6 flex w-fit rounded-full bg-basil-mist p-1 sm:mb-8">
+      <PageHero kicker={t('ourWork')} title={<>Every frame, <span className="text-glow">on purpose.</span></>} />
+      <section className="container-bm pb-16 pt-8 sm:pb-24 sm:pt-12">
+        <div role="tablist" aria-label="Work type" className="mb-5 flex gap-8 sm:mb-6">
           {tabs.map(([k, items]) => (
-            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => (setTab(k), setCat('All'))} disabled={!items.length} className={`relative h-10 rounded-full border-0 bg-transparent px-6 text-[14px] font-semibold disabled:opacity-40 ${tab === k ? 'text-white' : 'text-basil-deep'}`}>
-              {tab === k && <motion.span layoutId="work-tab" className="absolute inset-0 rounded-full bg-basil" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => (setTab(k), setCat('All'))} disabled={!items.length} className={`relative border-0 bg-transparent px-0 pb-2 font-display text-[24px] disabled:opacity-40 sm:text-[28px] ${tab === k ? 'text-basil-ink' : 'text-basil-muted hover:text-basil-ink'}`}>
+              {tab === k && <motion.span layoutId="work-tab" className="absolute inset-x-0 bottom-0 h-px bg-basil-ink" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
               <span className="relative">{k}</span>
             </button>
           ))}
         </div>
         {tab === 'Videos' && cats.length > 1 && (
-          <div role="group" aria-label="Category" className="scrollbar-none -mx-4 mb-5 flex justify-start gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:justify-center sm:px-0">
+          <div role="group" aria-label="Category" className="scrollbar-none -mx-5 mb-8 flex justify-start gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0">
             {['All', ...cats].map((c) => (
               <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}
-                className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition ${cat === c ? 'border-0 bg-basil text-white' : 'border border-basil-line bg-white text-basil-muted hover:text-basil-ink'}`}>{c}</button>
+                className={`h-9 shrink-0 whitespace-nowrap rounded-full border bg-transparent px-4 text-[13.5px] transition ${cat === c ? 'border-basil-ink text-basil-ink' : 'border-basil-line text-basil-muted hover:border-basil-edge hover:text-basil-ink'}`}>{c}</button>
             ))}
           </div>
         )}

@@ -2,10 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Colour tokens for light surfaces (see tailwind.config.js). Light by default everywhere. */
-:root, .theme-auto .on-dark, .theme-auto .bg-basil-night, .theme-auto footer {
+/* Colour + font tokens (see tailwind.config.js). :root keeps the back office (/os, /admin) exactly as it was. */
+:root {
   --bm-ice: 234 243 252; --bm-mist: 245 249 254; --bm-line: 220 232 245; --bm-edge: 207 224 243;
-  --bm-ink: 11 27 51; --bm-muted: 74 93 120;
+  --bm-ink: 11 27 51; --bm-muted: 74 93 120; --bm-blue: 15 110 194;
+  --font-display: "Inter Tight", Inter, system-ui, sans-serif;
+}
+/* Public site (.theme-auto, and .pub for pop-ups portalled outside it): near-monochrome. Near-black ink, white and
+   warm off-white surfaces, hairline greys, and the exact logo blue as the one accent. Headings in Newsreader.
+   The dark sections inside the site (film player, footer) re-declare the light values so their white cards stay light. */
+.theme-auto, .pub, .theme-auto :is(.on-dark, .bg-basil-night, footer) {
+  --bm-ice: 243 241 236; --bm-mist: 248 247 244; --bm-line: 232 230 225; --bm-edge: 212 209 202;
+  --bm-ink: 17 20 26; --bm-muted: 92 98 108; --bm-blue: 12 113 185;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
 }
 /* text colour set on the site wrapper too, so it follows dark mode (body sits outside it) */
 .theme-auto { color: rgb(var(--bm-ink)); }
@@ -28,14 +37,12 @@
 }
 
 @layer components {
-  /* Glow pattern system: dotted grid, soft aurora light, glowing card edges. */
   .bg-dots, .bg-dots-dark { display: none; }
   .fade-mask { -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
-  /* Calm design: the old decoration (colour clouds, dot grids, grain) is switched off everywhere */
   .aurora { display: none; }
-  /* cards: a quiet lift and a firmer edge on hover, nothing more */
-  .glow-card { position: relative; transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
-  .glow-card:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -18px rgba(11,27,51,0.28); border-color: rgb(var(--bm-edge)); }
+  /* cards: on hover only the hairline firms up — no lift, no shadow */
+  .glow-card { position: relative; transition: border-color .25s ease; }
+  .glow-card:hover { border-color: rgb(var(--bm-edge)); }
   .container-bm { @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8; }
   .kicker { @apply font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-basil-muted; }
   .h-section { @apply font-display text-[clamp(22px,2.6vw,34px)] font-semibold leading-[1.15] tracking-[-0.025em]; }
@@ -50,12 +57,57 @@
   .field-light { @apply h-[48px] w-full rounded-xl border border-basil-edge bg-white px-3.5 text-[15px] text-basil-ink outline-none focus:border-basil; }
   .card { @apply rounded-3xl border border-basil-line bg-white; }
   .grain::after { content: none; }
-  /* the highlighted words in a headline: one clean colour, no gradient */
   .text-glow { color: #8CCBFA; }
   .outline-word { display: none; }
   .scrollbar-none { scrollbar-width: none; }
   .scrollbar-none::-webkit-scrollbar { display: none; }
 }
+
+/* ---------- Public site: one type scale and one button system ----------
+   Scale: 12 (labels) · 15 (text) · 17 (lede) · 22 (card titles) · 32–44 (section titles) · 44–72 (page titles).
+   Serif headings never go bold: 400 for big titles, 500 for small ones. */
+.theme-auto :is(h1, h2, h3, h4, .font-display), .pub :is(h1, h2, h3, h4, .font-display) { letter-spacing: -0.01em; }
+.theme-auto :where(h2, h3, h4, b.font-display, strong.font-display, .font-display:is(.font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black)),
+.pub :where(h2, h3, h4, b.font-display, strong.font-display, .font-display:is(.font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black)) { font-weight: 500; }
+.theme-auto :is(h1, h1.font-display), .pub :is(h1, h1.font-display) { font-weight: 400; letter-spacing: -0.018em; }
+.theme-auto .text-glow, .pub .text-glow { color: inherit; font-style: italic; }
+.theme-auto .kicker { font-size: 12px; font-weight: 500; letter-spacing: 0.14em; color: rgb(var(--bm-muted)); }
+.theme-auto :is(.h-section, h2.h-section, h1.h-section) { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; font-weight: 400; letter-spacing: -0.018em; }
+.theme-auto .lede { font-size: 17px; line-height: 1.65; color: rgb(var(--bm-muted)); max-width: 62ch; }
+.theme-auto .section { padding-top: 72px; padding-bottom: 72px; }
+@media (min-width: 640px) { .theme-auto .section { padding-top: 104px; padding-bottom: 104px; } }
+.theme-auto .container-bm { max-width: 1200px; }
+.theme-auto :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-ghost), .pub :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-ghost) {
+  min-height: 48px; border-radius: 999px; padding-left: 24px; padding-right: 24px; font-size: 15px; font-weight: 500; box-shadow: none; gap: 8px;
+}
+.theme-auto .btn-primary, .pub .btn-primary { background: rgb(var(--bm-blue)); color: #fff; border: 1px solid transparent; }
+.theme-auto .btn-primary:hover, .pub .btn-primary:hover { background: #0A5E9B; color: #fff; }
+.theme-auto .btn-outline, .pub .btn-outline { background: transparent; color: rgb(var(--bm-ink)); border: 1px solid rgb(var(--bm-ink) / 0.22); }
+.theme-auto .btn-outline:hover, .pub .btn-outline:hover { border-color: rgb(var(--bm-ink)); color: rgb(var(--bm-ink)); }
+/* on dark surfaces (the film, the player): white primary, hairline secondary */
+.theme-auto .btn-white, .pub .btn-white { background: #fff; color: #11141A; border: 1px solid #fff; }
+.theme-auto .btn-white:hover, .pub .btn-white:hover { background: rgba(255,255,255,0.88); color: #11141A; }
+.theme-auto .btn-ghost, .pub .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+.theme-auto .btn-ghost:hover, .pub .btn-ghost:hover { border-color: #fff; color: #fff; background: transparent; }
+/* header: white with a hairline; clear (no line) only over the landing-page film on computers */
+.site-header { background: #fff; border-bottom: 1px solid rgb(var(--bm-line)); }
+@media (min-width: 640px) { .site-header.is-clear, .theme-auto .site-header.is-clear { background: transparent; border-bottom-color: transparent; } }
+.site-menu, .tab-bar { background: #fff; }
+.nav-link { position: relative; padding: 6px 0; }
+.nav-link.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; }
+.theme-auto .nav-link.is-active { color: rgb(var(--bm-ink)); }
+.theme-auto .site-header.is-clear .nav-link.is-active { color: #fff; }
+/* form fields: square-ish, hairline */
+.theme-auto .field-light { border-radius: 4px; }
+/* filter / choice chips: hairline outline; the chosen one simply gets a dark outline and dark text */
+.theme-auto .chip, .pub .chip { border: 1px solid rgb(var(--bm-line)); background: transparent; color: rgb(var(--bm-muted)); font-weight: 400; }
+.theme-auto .chip:hover, .pub .chip:hover { border-color: rgb(var(--bm-edge)); color: rgb(var(--bm-ink)); }
+.theme-auto .chip.is-on, .pub .chip.is-on { border-color: rgb(var(--bm-ink)); color: rgb(var(--bm-ink)); font-weight: 500; }
+/* text link with an arrow */
+:where(.theme-auto .link-quiet) { display: inline-flex; }
+.theme-auto .link-quiet { align-items: center; gap: 6px; font-size: 15px; font-weight: 500; color: rgb(var(--bm-ink)); text-decoration: none; border-bottom: 1px solid rgb(var(--bm-ink) / 0.25); padding-bottom: 2px; }
+.theme-auto .link-quiet:hover { color: rgb(var(--bm-blue)); border-color: rgb(var(--bm-blue)); }
+.theme-auto ::selection { background: rgb(var(--bm-blue) / 0.18); }
 
 /* Custom cursor (desktop, fine pointers only) */
 @media (hover: hover) and (pointer: fine) {
@@ -64,30 +116,33 @@
 }
 
 /* ---------- Dark mode (public site only): follows the visitor's phone or computer setting ----------
-   Deep navy surfaces with sky-blue accents. Sections that are already dark blue (heroes, the work showcase,
-   the founder card, the booking form, the footer) keep their own colours; partner logo tiles and QR codes
-   stay white so logos keep their true colours. */
+   Near-black, neutral surfaces with the logo blue lifted to a soft sky for links. Sections that are dark by
+   design (the film player, the footer) keep their own colours; partner logo tiles and QR codes stay white so
+   logos keep their true colours. */
 @media (prefers-color-scheme: dark) {
   .theme-auto { color-scheme: dark;
-    --bm-ice: 22 46 80; --bm-mist: 9 24 45; --bm-line: 34 58 94; --bm-edge: 46 76 116;
-    --bm-ink: 232 240 250; --bm-muted: 160 181 208; }
-  body:has(.theme-auto) { background: #07142A; }
-  .theme-auto[class~="bg-white"] { background: radial-gradient(ellipse at 20% 0%, rgba(15,110,194,0.10), transparent 50%), #07142A; }
-  .theme-auto :is([class~="bg-white"], [class~="bg-white/80"], [class~="bg-white/90"], [class~="bg-white/95"]):not(:is(.on-dark, .bg-basil-night, footer) *):not(.keep-light) { background-color: rgb(13 31 56 / 0.92); }
-  .theme-auto [class~="bg-white"]:not(:is(.on-dark, .bg-basil-night, footer) *):not(.keep-light) { background-color: #0D1F38; }
-  .theme-auto :is([class~="border-white/60"], [class~="border-white/70"]):not(:is(.on-dark, .bg-basil-night, footer) *) { border-color: rgb(124 192 245 / 0.14); }
+    --bm-ice: 32 35 41; --bm-mist: 22 24 28; --bm-line: 42 46 53; --bm-edge: 62 67 76;
+    --bm-ink: 236 235 231; --bm-muted: 163 167 175; }
+  body:has(.theme-auto) { background: #0F1114; }
+  .theme-auto :is(.site-header, .site-menu, .tab-bar) { background: #0F1114; }
+  .theme-auto[class~="bg-white"] { background: #0F1114; }
+  .theme-auto :is([class~="bg-white/80"], [class~="bg-white/90"], [class~="bg-white/95"]):not(:is(.on-dark, .bg-basil-night, footer) *):not(.keep-light) { background-color: rgb(22 24 28 / 0.92); }
+  .theme-auto [class~="bg-white"]:not(:is(.on-dark, .bg-basil-night, footer) *):not(.keep-light) { background-color: #16181C; }
+  .theme-auto :is([class~="border-white/60"], [class~="border-white/70"]):not(:is(.on-dark, .bg-basil-night, footer) *) { border-color: rgb(255 255 255 / 0.08); }
   .theme-auto [class~="bg-[#F3F7FC]"] { background-color: rgb(var(--bm-mist)); }
   .theme-auto :is([class~="text-basil"], [class~="hover:text-basil"]:hover):not(:is(.on-dark, .bg-basil-night, footer) *) { color: #7CC0F5; }
   .theme-auto :is([class~="text-basil-deep"], [class~="hover:text-basil-deep"]:hover):not(:is(.on-dark, .bg-basil-night, footer) *) { color: #BFDDF8; }
   .theme-auto :is([class~="text-[#33465F]"], [class~="text-[#22344F]"]) { color: rgb(var(--bm-ink) / 0.82); }
   :where(.theme-auto) a { color: #7CC0F5; }
   :where(.theme-auto) a:hover { color: #BFDDF8; }
-  .theme-auto [class~="bg-dots"] { background-image: radial-gradient(rgba(124,192,245,0.13) 1px, transparent 1px); }
+  .theme-auto .link-quiet:hover { color: #7CC0F5; border-color: #7CC0F5; }
+  .theme-auto .btn-primary:hover { background: #2B86DA; }
   .theme-auto [class~="shadow-card"] { box-shadow: 0 16px 36px rgba(0,0,0,0.35); }
-  .theme-auto .glow-card:hover { box-shadow: 0 22px 50px -12px rgba(0,0,0,0.55), 0 0 0 1px rgba(124,192,245,0.18); }
-  .theme-auto input::placeholder, .theme-auto textarea::placeholder { color: rgb(160 181 208 / 0.7); }
-  /* Trusted by: no bright white band at night — each logo sits on its own small white tile */
+  .theme-auto input::placeholder, .theme-auto textarea::placeholder { color: rgb(163 167 175 / 0.7); }
+  .theme-auto ::selection { background: rgb(124 192 245 / 0.3); }
+  /* Trusted by: no bright band at night — each logo sits on its own small white tile */
   .theme-auto #trusted { background: transparent; border-color: rgb(var(--bm-line)); }
   .theme-auto #trusted div[class~="text-[#4A5D78]"] { color: rgb(var(--bm-muted)); }
-  .theme-auto #trusted li { background: #fff; border-radius: 12px; padding: 6px 12px; height: auto; }
+  .theme-auto #trusted li { background: #fff; border-radius: 6px; padding: 6px 12px; height: auto; }
+  .theme-auto #trusted li img { opacity: 1; filter: none; }
 }

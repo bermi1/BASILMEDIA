@@ -34,7 +34,7 @@ export function WorkPlayer({ items, index, onIndex, onClose }: { items: WorkPiec
       {open && (
         <motion.div key="work-player" role="dialog" aria-modal="true" aria-label={items[index!].title}
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-          className="on-dark fixed inset-0 z-[90] overflow-y-auto bg-[#030C1A]/90 backdrop-blur-xl" onClick={(e) => e.target === e.currentTarget && onClose()}>
+          className="pub on-dark fixed inset-0 z-[90] overflow-y-auto bg-[#061E3D]" onClick={(e) => e.target === e.currentTarget && onClose()}>
           <Piece key={items[index!].id} item={items[index!]} many={items.length > 1}
             onPrev={() => onIndex((index! - 1 + items.length) % items.length)} onNext={() => onIndex((index! + 1) % items.length)} onClose={onClose} />
         </motion.div>
@@ -49,7 +49,7 @@ function Piece({ item, many, onPrev, onNext, onClose }: { item: WorkPiece; many:
   const [book, setBook] = useState(false);
   const portrait = item.shape === 'portrait';
   const isVideo = !!item.url;
-  const btn = 'flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:bg-white hover:text-basil-night';
+  const btn = 'flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white transition hover:border-white';
   return (
     <motion.div initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto flex min-h-full w-full max-w-[1180px] flex-col justify-center gap-4 px-3 py-14 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center lg:gap-8 lg:py-10"
@@ -59,15 +59,15 @@ function Piece({ item, many, onPrev, onNext, onClose }: { item: WorkPiece; many:
       {/* THE PIECE */}
       <div className="relative flex items-center justify-center">
         {isVideo ? (
-          <div className={`overflow-hidden rounded-[20px] bg-black shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] ring-1 ring-white/10 ${portrait ? 'h-[min(78vh,760px)] aspect-[9/16] max-w-full [&>*]:h-full' : 'w-full'}`}>
+          <div className={`overflow-hidden rounded-[4px] bg-black ${portrait ? 'h-[min(78vh,760px)] aspect-[9/16] max-w-full [&>*]:h-full' : 'w-full'}`}>
             <VideoEmbed url={item.url} title={item.title} poster={poster} autoPlay aspect={portrait ? '9 / 16' : '16 / 9'} />
           </div>
         ) : (
-          <a href={item.link} target="_blank" rel="noreferrer" className="group relative block w-full overflow-hidden rounded-[20px] ring-1 ring-white/10">
+          <a href={item.link} target="_blank" rel="noreferrer" className="group relative block w-full overflow-hidden rounded-[4px]">
             {poster
               ? <img src={poster} alt={item.title} className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
-              : <span className="flex aspect-[16/10] w-full items-center justify-center bg-basil-deep text-white/80"><Camera size={36} /></span>}
-            <span className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-basil-night">Open the gallery <ExternalLink size={14} /></span>
+              : <span className="flex aspect-[16/10] w-full items-center justify-center bg-white/5 text-white/80"><Camera size={36} /></span>}
+            <span className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-medium text-[#11141A]">Open the gallery <ExternalLink size={14} /></span>
           </a>
         )}
         {many && (
@@ -80,8 +80,8 @@ function Piece({ item, many, onPrev, onNext, onClose }: { item: WorkPiece; many:
 
       {/* ABOUT IT + BOOK */}
       <aside className="flex flex-col gap-3 text-white">
-        <span className="w-fit rounded-full border border-basil-sky/40 bg-basil-sky/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-basil-sky">{item.sub}</span>
-        <h2 className="m-0 font-display text-[22px] font-bold leading-tight sm:text-[26px]">{item.title}</h2>
+        <span className="text-[12px] uppercase tracking-[0.14em] text-white/60">{item.sub}</span>
+        <h2 className="m-0 font-display text-[26px] leading-tight sm:text-[32px]">{item.title}</h2>
         {item.client && <p className="m-0 text-[13px] text-white/60">For {item.client}</p>}
         <p className="m-0 text-[14.5px] leading-relaxed text-white/80">
           {item.desc || (isVideo ? 'Filmed, edited and delivered by the Basil Media crew in Dar es Salaam.' : 'Photographed and delivered by Basil Media as a private online gallery.')}
@@ -93,8 +93,8 @@ function Piece({ item, many, onPrev, onNext, onClose }: { item: WorkPiece; many:
             </motion.div>
           ) : (
             <motion.div key="cta" className="mt-1 flex flex-wrap gap-2" exit={{ opacity: 0 }}>
-              <button type="button" onClick={() => setBook(true)} className="flex h-11 items-center gap-1.5 rounded-full border-0 bg-white px-5 text-[14px] font-semibold text-basil-night shadow-[0_0_30px_rgba(124,192,245,0.45)] transition hover:scale-[1.03]">Book something like this <ArrowRight size={16} /></button>
-              {!isVideo && item.link && <a href={item.link} target="_blank" rel="noreferrer" className="flex h-11 items-center gap-1.5 rounded-full border border-white/25 px-4 text-[14px] font-semibold text-white no-underline hover:bg-white/10 hover:text-white">View photos <ExternalLink size={14} /></a>}
+              <button type="button" onClick={() => setBook(true)} className="btn-white border-0">Book something like this <ArrowRight size={16} strokeWidth={1.8} /></button>
+              {!isVideo && item.link && <a href={item.link} target="_blank" rel="noreferrer" className="btn-ghost">View photos <ExternalLink size={14} /></a>}
             </motion.div>
           )}
         </AnimatePresence>

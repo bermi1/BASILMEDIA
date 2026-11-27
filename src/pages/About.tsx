@@ -40,45 +40,43 @@ export default function About() {
 
   return (
     <>
-      <PageHero kicker={t('about').toUpperCase()} image="/img/team/crew-on-set.webp"
+      <PageHero kicker={t('about')} image="/img/team/crew-on-set.webp"
         title={<>Empowering the next generation <span className="text-glow">through media.</span></>}
         sub="Media production and digital communications for brands, institutions, organizations and businesses." />
 
       {/* WHO WE ARE — the team beside our own words */}
-      <section className="container-bm section grid items-center gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-        <div className="relative">
+      <section className="container-bm section grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <div className="lg:order-2">
+          <div className="kicker">Who we are</div>
+          <p className="m-0 mt-5 max-w-[34ch] font-display text-[24px] leading-[1.4] text-basil-ink sm:text-[30px] sm:leading-[1.35]">{INTRO[0]}</p>
+          <p className="lede m-0 mt-6">{INTRO[1]}</p>
+        </div>
+        <figure className="m-0 lg:order-1">
           {settingsReady()
-            ? <img src={s.about_image_url || '/img/team/basil-media-team.webp'} alt="The Basil Media team" className="block h-auto w-full rounded-[24px] shadow-card" />
-            : <div className="aspect-[16/10] w-full rounded-[24px] bg-basil-mist" />}
-          <span className="absolute -bottom-3 left-4 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-basil-deep shadow-card"><span className="h-1.5 w-1.5 rounded-full bg-basil" />Upanga, Dar es Salaam</span>
-        </div>
-        <div className="pt-2 lg:pt-0">
-          <div className="kicker">WHO WE ARE</div>
-          <p className="m-0 mt-3 max-w-[60ch] font-display text-[19px] font-normal leading-[1.5] tracking-[-0.01em] text-basil-ink sm:text-[22px]">{INTRO[0]}</p>
-          <p className="m-0 mt-3 text-[14.5px] leading-relaxed text-basil-muted sm:text-[15.5px]">{INTRO[1]}</p>
-        </div>
+            ? <img src={s.about_image_url || '/img/team/basil-media-team.webp'} alt="The Basil Media team" className="block h-auto w-full rounded-[4px]" />
+            : <div className="aspect-[16/10] w-full rounded-[4px] bg-basil-mist" />}
+          <figcaption className="mt-3 text-[13px] text-basil-muted">The team · Upanga, Dar es Salaam</figcaption>
+        </figure>
       </section>
 
       {/* WHAT WE DO */}
-      <section className="bg-basil-mist">
+      <section className="border-t border-basil-line bg-basil-mist">
         <div className="container-bm section">
-          <div className="kicker">WHAT WE DO</div>
-          <h2 className="h-section m-0 mt-1">Our services</h2>
-          <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
-            {SERVICES.map(({ icon: Icon, name, line }, i) => (
-              <li key={name} className={`glow-card flex gap-3 rounded-[20px] border border-basil-line bg-white p-4 sm:flex-col sm:p-5 ${i === SERVICES.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-basil-ice text-basil"><Icon size={21} /></span>
-                <span className="min-w-0">
-                  <b className="block font-display text-[15px] leading-tight">{name}</b>
-                  <span className="mt-1 block text-[13px] leading-snug text-basil-muted">{line}</span>
+          <div className="kicker">What we do</div>
+          <h2 className="h-section m-0 mt-3">Our services</h2>
+          <ul className="m-0 mt-10 grid list-none grid-cols-1 gap-x-10 p-0 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
+            {SERVICES.map(({ icon: Icon, name, line }) => (
+              <li key={name} className="flex gap-4 border-t border-basil-edge py-6 sm:block sm:pb-10">
+                <Icon size={22} strokeWidth={1.4} className="mt-1 shrink-0 text-basil-ink sm:mt-0" />
+                <span className="block min-w-0 sm:mt-6">
+                  <b className="block font-display text-[22px] leading-tight">{name}</b>
+                  <span className="mt-2 block text-[15px] leading-relaxed text-basil-muted">{line}</span>
                 </span>
               </li>
             ))}
-            <li className="hidden lg:block">
-              <Link to="/#book" className="flex h-full flex-col justify-between gap-3 rounded-[20px] border border-dashed border-basil-edge p-5 text-basil-ink no-underline hover:border-basil hover:text-basil-ink">
-                <b className="font-display text-[15px] leading-tight">Have a project in mind?</b>
-                <span className="inline-flex items-center gap-1 text-[13px] font-semibold">Book a session <ArrowRight size={14} /></span>
-              </Link>
+            <li className="border-t border-basil-edge py-6 sm:pb-10">
+              <b className="block font-display text-[22px] leading-tight sm:mt-[46px]">Have a project in mind?</b>
+              <Link to="/#book" className="link-quiet mt-3">Book a session <ArrowRight size={15} strokeWidth={1.6} /></Link>
             </li>
           </ul>
         </div>
@@ -86,33 +84,39 @@ export default function About() {
 
       {/* FOCUS AREAS */}
       <section className="container-bm section">
-        <div className="kicker">OUR FOCUS AREAS</div>
-        <h2 className="h-section m-0 mt-1">Where our stories come from</h2>
-        <ul className="m-0 mt-5 flex list-none flex-wrap gap-2 p-0 sm:gap-2.5">
-          {FOCUS.map(({ icon: Icon, name }) => (
-            <li key={name} className="flex items-center gap-2 rounded-full border border-basil-line bg-white py-2 pl-2 pr-4 text-[13.5px] font-semibold text-basil-ink sm:text-[14.5px]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-basil-ice text-basil"><Icon size={16} /></span>{name}
-            </li>
-          ))}
-        </ul>
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
+          <div>
+            <div className="kicker">Our focus areas</div>
+            <h2 className="h-section m-0 mt-3 max-w-[14ch]">Where our stories come from</h2>
+          </div>
+          <ul className="m-0 list-none border-b border-basil-line p-0">
+            {FOCUS.map(({ icon: Icon, name }) => (
+              <li key={name} className="flex items-center gap-4 border-t border-basil-line py-4 font-display text-[20px] text-basil-ink sm:py-5 sm:text-[24px]">
+                <Icon size={20} strokeWidth={1.4} className="shrink-0 text-basil-muted" />{name}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* VISION + MISSION — two quiet cards */}
-      <section className="container-bm grid gap-4 pb-14 sm:grid-cols-2 sm:gap-6 sm:pb-20">
-        <div className="rounded-2xl border border-basil-line p-6 sm:p-8">
-          <div className="kicker">Our vision</div>
-          <p className="m-0 mt-3 text-[17px] leading-relaxed text-basil-ink">{VISION}</p>
-        </div>
-        <div className="rounded-2xl border border-basil-line p-6 sm:p-8">
-          <div className="kicker">Our mission</div>
-          <p className="m-0 mt-3 text-[17px] leading-relaxed text-basil-ink">{MISSION}</p>
+      <section className="border-t border-basil-line">
+        <div className="container-bm section grid gap-12 sm:grid-cols-2 sm:gap-16">
+          <div>
+            <div className="kicker">Our vision</div>
+            <p className="m-0 mt-5 font-display text-[22px] leading-[1.45] text-basil-ink sm:text-[26px]">{VISION}</p>
+          </div>
+          <div>
+            <div className="kicker">Our mission</div>
+            <p className="m-0 mt-5 font-display text-[22px] leading-[1.45] text-basil-ink sm:text-[26px]">{MISSION}</p>
+          </div>
         </div>
       </section>
 
       {/* PARTNERS */}
       {partners.length > 0 && (
-        <section className="container-bm pb-10 sm:pb-14">
-          <div className="kicker mb-8 text-center">{t('partnersWith')}</div>
+        <section className="container-bm border-t border-basil-line py-14 sm:py-20">
+          <div className="kicker mb-10 text-center">{t('partnersWith')}</div>
           {/* Centred, wrapping rows: the last row is balanced instead of leaving empty cells */}
           <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-7 sm:gap-x-14">
             {partners.map((p) => (
@@ -126,11 +130,11 @@ export default function About() {
 
       {/* CLOSING LINE — plain words and one button */}
       <section className="container-bm section border-t border-basil-line text-center">
-        <p className="mx-auto m-0 max-w-[640px] font-display text-[22px] font-medium leading-snug tracking-[-0.02em] text-basil-ink sm:text-[28px]">Basil Media — Empowering the next generation through media.</p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link to="/#book" className="inline-flex h-12 items-center gap-1.5 whitespace-nowrap rounded-full bg-basil px-6 text-[15px] font-semibold text-white no-underline hover:bg-basil-deep hover:text-white">{t('book')} <ArrowRight size={16} /></Link>
+        <p className="mx-auto m-0 max-w-[22ch] font-display text-[32px] !font-normal leading-[1.15] text-basil-ink sm:text-[48px]">Basil Media — Empowering the next generation <span className="text-glow">through media.</span></p>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Link to="/#book" className="btn-primary">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
           {s.company_profile_url && (
-            <a href={s.company_profile_url} target="_blank" rel="noreferrer" download className="inline-flex h-12 items-center gap-1.5 whitespace-nowrap rounded-full border border-basil-line px-6 text-[15px] font-semibold text-basil-ink no-underline hover:border-basil"><Download size={16} />{t('downloadProfile')}</a>
+            <a href={s.company_profile_url} target="_blank" rel="noreferrer" download className="btn-outline"><Download size={16} strokeWidth={1.6} />{t('downloadProfile')}</a>
           )}
         </div>
       </section>
