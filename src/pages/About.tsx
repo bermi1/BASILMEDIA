@@ -6,6 +6,7 @@ import { settingsReady, useRows, useSettings } from '@/hooks/useData';
 import { useSeo } from '@/hooks/useSeo';
 import { useI18n } from '@/lib/i18n';
 import { PageHero } from '@/components/PageHero';
+import { Reveal } from '@/components/Reveal';
 
 // Basil Media's own words (company profile). Kept here, structured, so the page can lay them out well.
 const INTRO = [
@@ -46,7 +47,7 @@ export default function About() {
         sub="Media production and digital communications for brands, institutions, organizations and businesses." />
 
       {/* WHO WE ARE — the team beside our own words */}
-      <section className="container-bm section grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+      <Reveal className="container-bm section grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div className="lg:order-2">
           <div className="kicker">Who we are</div>
           <p className="m-0 mt-5 max-w-[34ch] font-display text-[24px] leading-[1.4] text-basil-ink sm:text-[24px] sm:leading-[1.35]">{INTRO[0]}</p>
@@ -54,32 +55,32 @@ export default function About() {
         </div>
         <figure className="m-0 lg:order-1">
           {settingsReady()
-            ? <img src={s.about_image_url || '/img/team/basil-media-team.webp'} alt="The Basil Media team" className="block h-auto w-full rounded-[4px]" />
+            ? <div className="frame zoom overflow-hidden"><img src={s.about_image_url || '/img/team/basil-media-team.webp'} alt="The Basil Media team" className="block h-auto w-full" /></div>
             : <div className="aspect-[16/10] w-full rounded-[4px] bg-basil-mist" />}
           <figcaption className="mt-3 text-[13px] text-basil-muted">The team · Upanga, Dar es Salaam</figcaption>
         </figure>
-      </section>
+      </Reveal>
 
       {/* WHAT WE DO */}
-      <section className="border-t border-basil-line bg-basil-mist">
+      <section className="band-pale">
         <div className="container-bm section">
           <div className="kicker">What we do</div>
           <h2 className="h-section m-0 mt-3"><Accent>Our services</Accent></h2>
-          <ul className="m-0 mt-10 grid list-none grid-cols-1 gap-x-10 p-0 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
+          <Reveal><ul className="m-0 mt-10 grid list-none grid-cols-1 gap-x-10 p-0 sm:mt-14 sm:grid-cols-2 lg:grid-cols-4">
             {SERVICES.map(({ icon: Icon, name, line }) => (
               <li key={name} className="flex gap-4 border-t border-basil-edge py-6 sm:block sm:pb-10">
-                <Icon size={22} strokeWidth={1.4} className="mt-1 shrink-0 text-basil-ink sm:mt-0" />
-                <span className="block min-w-0 sm:mt-6">
+                <span className="icon-chip"><Icon size={20} strokeWidth={1.5} /></span>
+                <span className="block min-w-0 sm:mt-5">
                   <b className="block font-display text-[22px] leading-tight">{name}</b>
                   <span className="mt-2 block text-[15px] leading-relaxed text-basil-muted">{line}</span>
                 </span>
               </li>
             ))}
             <li className="border-t border-basil-edge py-6 sm:pb-10">
-              <b className="block font-display text-[22px] leading-tight sm:mt-[46px]">Have a project in mind?</b>
+              <b className="block font-display text-[22px] leading-tight sm:mt-[64px]">Have a project in mind?</b>
               <Link to="/#book" className="link-quiet mt-3">Book a session <ArrowRight size={15} strokeWidth={1.6} /></Link>
             </li>
-          </ul>
+          </ul></Reveal>
         </div>
       </section>
 
@@ -92,17 +93,17 @@ export default function About() {
           </div>
           <ul className="m-0 list-none border-b border-basil-line p-0">
             {FOCUS.map(({ icon: Icon, name }) => (
-              <li key={name} className="flex items-center gap-4 border-t border-basil-line py-4 font-display text-[20px] text-basil-ink sm:py-5 sm:text-[24px]">
-                <Icon size={20} strokeWidth={1.4} className="shrink-0 text-basil-muted" />{name}
+              <li key={name} className="group flex items-center gap-4 border-t border-basil-line py-4 font-display text-[20px] text-basil-ink transition-colors duration-300 hover:text-basil sm:py-5 sm:text-[24px]">
+                <span className="icon-chip is-sm"><Icon size={17} strokeWidth={1.6} /></span>{name}
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* VISION + MISSION — two quiet cards */}
-      <section className="border-t border-basil-line">
-        <div className="container-bm section grid gap-12 sm:grid-cols-2 sm:gap-16">
+      {/* VISION + MISSION — on the deep-blue band */}
+      <section className="band-navy">
+        <Reveal className="container-bm section grid gap-12 sm:grid-cols-2 sm:gap-16">
           <div>
             <div className="kicker">Our vision</div>
             <p className="m-0 mt-5 font-display text-[22px] leading-[1.45] text-basil-ink sm:text-[26px]">{VISION}</p>
@@ -111,12 +112,12 @@ export default function About() {
             <div className="kicker">Our mission</div>
             <p className="m-0 mt-5 font-display text-[22px] leading-[1.45] text-basil-ink sm:text-[26px]">{MISSION}</p>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* PARTNERS */}
       {partners.length > 0 && (
-        <section className="container-bm border-t border-basil-line py-14 sm:py-20">
+        <section className="container-bm py-14 sm:py-20">
           <div className="kicker mb-10 text-center">{t('partnersWith')}</div>
           {/* Centred, wrapping rows: the last row is balanced instead of leaving empty cells */}
           <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-7 sm:gap-x-14">
@@ -130,7 +131,7 @@ export default function About() {
       )}
 
       {/* CLOSING LINE — plain words and one button */}
-      <section className="container-bm section border-t border-basil-line text-center">
+      <section className="band-pale"><div className="container-bm section text-center">
         <p className="mx-auto m-0 max-w-[22ch] font-display text-[26px] !font-normal leading-[1.15] text-basil-ink sm:text-[36px]">Basil Media — Empowering the next generation <span className="text-glow">through media.</span></p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link to="/#book" className="btn-primary">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
@@ -138,7 +139,7 @@ export default function About() {
             <a href={s.company_profile_url} target="_blank" rel="noreferrer" download className="btn-outline"><Download size={16} strokeWidth={1.6} />{t('downloadProfile')}</a>
           )}
         </div>
-      </section>
+      </div></section>
     </>
   );
 }

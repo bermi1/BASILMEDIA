@@ -1,7 +1,8 @@
 // Bottom tab bar for the public site on phones (hidden from tablet width up): flat, white, a hairline on top,
-// monochrome icons and small labels. The current tab is simply darker, with a short line above it.
+// quiet icons and small labels. The current tab is in the logo blue, with a short blue line above it.
 import { NavLink, useLocation } from 'react-router-dom';
 import { Clapperboard, Home, LayoutGrid, Newspaper, Phone } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useI18n } from '@/lib/i18n';
 
 export function MobileTabBar() {
@@ -20,8 +21,8 @@ export function MobileTabBar() {
         {tabs.map(({ to, label, icon: Icon, match }) => {
           const on = match(pathname);
           return (
-            <NavLink key={to} to={to} aria-current={on ? 'page' : undefined} className={`relative flex h-[58px] flex-col items-center justify-center gap-1 whitespace-nowrap text-[10.5px] no-underline ${on ? 'font-medium text-basil-ink hover:text-basil-ink' : 'font-normal text-basil-muted hover:text-basil-muted'}`}>
-              {on && <span aria-hidden="true" className="absolute left-1/2 top-0 h-[2px] w-6 -translate-x-1/2 bg-basil-ink" />}
+            <NavLink key={to} to={to} aria-current={on ? 'page' : undefined} className={`relative flex h-[58px] flex-col items-center justify-center gap-1 whitespace-nowrap text-[10.5px] no-underline transition-colors duration-200 ${on ? 'font-medium text-basil hover:text-basil' : 'font-normal text-basil-muted hover:text-basil-muted'}`}>
+              {on && <motion.span layoutId="tab-line" aria-hidden="true" transition={{ type: 'spring', stiffness: 500, damping: 40 }} className="absolute inset-x-0 top-0 mx-auto h-[2px] w-6 rounded-full bg-basil" />}
               <Icon size={20} strokeWidth={on ? 1.9 : 1.5} />
               <span>{label}</span>
             </NavLink>

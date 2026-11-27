@@ -56,25 +56,25 @@ export function Footer() {
           <SocialRow />
         </div>
         <nav aria-label="Footer" className="flex flex-col gap-2 text-[14px]">
-          <b className="mb-2 font-sans text-[12px] font-medium uppercase tracking-[0.14em] text-white/50">{t('explore')}</b>
+          <b className="mb-2 font-sans text-[12px] font-medium uppercase tracking-[0.14em] text-[#8CCBFA]">{t('explore')}</b>
           {[['/services', t('services')], ['/our-work', t('ourWork')], ['/about', t('about')], ['/health-news', t('healthNews')], ['/find-me', t('findPhotos')], ['/contact', t('contact')]].map(([to, l]) => (
             <Link key={to} to={to} className="text-white/80 no-underline hover:text-white">{l}</Link>
           ))}
         </nav>
         <div className="flex flex-col gap-2 text-[14px]">
-          <b className="mb-2 font-sans text-[12px] font-medium uppercase tracking-[0.14em] text-white/50">{t('contact')}</b>
+          <b className="mb-2 font-sans text-[12px] font-medium uppercase tracking-[0.14em] text-[#8CCBFA]">{t('contact')}</b>
           <a href={`tel:${s.phone.replace(/\s/g, '')}`} className="text-white/80 no-underline hover:text-white">{s.phone}</a>
           <a href={`mailto:${s.contact_email}`} className="break-words text-white/80 no-underline hover:text-white">{s.contact_email}</a>
           <span>{s.address}</span>
           {s.office_hours && <span className="text-xs">{s.office_hours}</span>}
         </div>
         <div className="col-span-2 flex flex-col gap-2.5 lg:col-span-1">
-          <b className="mb-2 font-sans text-[12px] font-medium uppercase tracking-[0.14em] text-white/50">Basil Health Brief</b>
+          <b className="mb-2 font-sans text-[12px] font-medium uppercase tracking-[0.14em] text-[#8CCBFA]">Basil Health Brief</b>
           <span className="text-[14px]">Weekly health news for clinicians · English or Kiswahili.</span>
-          <form onSubmit={(e) => (e.preventDefault(), quickSubscribe())} className="mt-1 flex gap-2 rounded-full border border-white/25 p-1 pl-2">
+          <form onSubmit={(e) => (e.preventDefault(), quickSubscribe())} className="mt-1 flex gap-2 rounded-full border border-white/20 bg-white/[0.06] p-1 pl-2 transition focus-within:border-[#8CCBFA]/70">
             <label className="sr-only" htmlFor="foot-sub">{t('phoneOrEmail')}</label>
             <input id="foot-sub" value={contact} onChange={(e) => setContact(e.target.value)} placeholder={t('phoneOrEmail')} className="min-w-0 flex-1 border-0 bg-transparent px-2.5 text-white outline-none placeholder:text-white/45" />
-            <button type="submit" className="rounded-full border-0 bg-white px-5 py-2.5 text-[14px] font-medium text-[#11141A] hover:bg-white/90">{t('subscribe')}</button>
+            <button type="submit" className="rounded-full border-0 bg-basil px-5 py-2.5 text-[14px] font-medium text-white transition hover:bg-[#0A64A6]">{t('subscribe')}</button>
           </form>
           {msg && <span role="status" className="text-sm text-white/80">{msg}</span>}
         </div>

@@ -44,7 +44,7 @@ export default function OurWork() {
         <div role="tablist" aria-label="Work type" className="mb-5 flex gap-8 sm:mb-6">
           {tabs.map(([k, items]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => (setTab(k), setCat('All'))} disabled={!items.length} className={`relative border-0 bg-transparent px-0 pb-2 font-display text-[24px] disabled:opacity-40 sm:text-[28px] ${tab === k ? 'text-basil-ink' : 'text-basil-muted hover:text-basil-ink'}`}>
-              {tab === k && <motion.span layoutId="work-tab" className="absolute inset-x-0 bottom-0 h-px bg-basil-ink" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              {tab === k && <motion.span layoutId="work-tab" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-basil" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
               <span className="relative">{k}</span>
             </button>
           ))}
@@ -53,7 +53,7 @@ export default function OurWork() {
           <div role="group" aria-label="Category" className="scrollbar-none -mx-5 mb-8 flex justify-start gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0">
             {['All', ...cats].map((c) => (
               <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}
-                className={`h-9 shrink-0 whitespace-nowrap rounded-full border bg-transparent px-4 text-[13.5px] transition ${cat === c ? 'border-basil-ink text-basil-ink' : 'border-basil-line text-basil-muted hover:border-basil-edge hover:text-basil-ink'}`}>{c}</button>
+                className={`h-9 shrink-0 whitespace-nowrap rounded-full px-4 text-[13.5px] ${cat === c ? 'chip is-on' : 'chip'}`}>{c}</button>
             ))}
           </div>
         )}

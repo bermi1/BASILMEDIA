@@ -44,7 +44,7 @@ export function ChatWidget() {
           <motion.div role="dialog" aria-label="Chat with Basil Media" initial={{ opacity: 0, y: 14, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.97 }} transition={{ type: 'spring', stiffness: 380, damping: 30 }} className="absolute bottom-[calc(100%+12px)] right-0 w-[min(320px,calc(100vw-24px))] origin-bottom-right overflow-hidden rounded-[8px] border border-basil-line bg-white shadow-[0_24px_60px_-24px_rgba(17,20,26,0.35)]">
             <div className="flex items-center gap-3 border-b border-basil-line px-4 py-3.5 text-basil-ink">
               <img src="/logo.svg" alt="" className="h-9 w-9" />
-              <div className="min-w-0 flex-1"><b className="block text-[15px] font-medium leading-tight">Basil Media</b><span className="flex items-center gap-1.5 text-[12px] text-basil-muted"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Usually replies within an hour</span></div>
+              <div className="min-w-0 flex-1"><b className="block text-[15px] font-medium leading-tight">Basil Media</b><span className="flex items-center gap-1.5 text-[12px] text-basil-muted"><span className="h-1.5 w-1.5 rounded-full bg-basil" />Usually replies within an hour</span></div>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full border-0 bg-transparent text-basil-muted hover:text-basil-ink"><X size={17} /></button>
             </div>
             <div className="flex flex-col gap-2 p-3">

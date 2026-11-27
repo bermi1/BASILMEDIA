@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { ArrowRight, Briefcase, Camera, Check, Mic, Radio, Sparkles, Video } from 'lucide-react';
 import { useRows } from '@/hooks/useData';
 import { useSeo } from '@/hooks/useSeo';
@@ -42,33 +41,33 @@ export default function Services() {
             const Icon = ICONS[s.icon] ?? Video;
             return (
               <Reveal key={s.id} delay={i * 0.04}>
-                <motion.button whileTap={{ scale: 0.98 }} type="button" id={s.slug} onClick={() => nav(`/services#${s.slug}`, { replace: true })} className="group flex h-full w-full scroll-mt-24 flex-col overflow-hidden rounded-[6px] border border-basil-line bg-white p-0 text-left transition hover:border-basil-edge">
+                <button type="button" id={s.slug} onClick={() => nav(`/services#${s.slug}`, { replace: true })} className="lift group flex h-full w-full scroll-mt-24 flex-col overflow-hidden rounded-[8px] border border-basil-line bg-white p-0 text-left">
                   <span className="flex flex-1 flex-col p-6 sm:p-8">
-                    <Icon size={22} strokeWidth={1.4} className="text-basil-ink" />
-                    <b className="mt-6 font-display text-[24px] leading-tight text-basil-ink sm:mt-10">{s.title}</b>
+                    <span className="icon-chip"><Icon size={20} strokeWidth={1.5} /></span>
+                    <b className="mt-6 font-display text-[24px] leading-tight text-basil-ink sm:mt-8">{s.title}</b>
                     <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-basil-muted">{s.short}</span>
-                    <span className="mt-auto flex items-center gap-1.5 pt-6 text-[14px] text-basil-ink transition group-hover:text-basil">Details <ArrowRight size={14} strokeWidth={1.6} /></span>
+                    <span className="mt-auto flex items-center gap-1.5 pt-6 text-[14px] text-basil-ink transition group-hover:text-basil">Details <ArrowRight size={14} strokeWidth={1.6} className="transition-transform duration-300 group-hover:translate-x-0.5" /></span>
                   </span>
-                </motion.button>
+                </button>
               </Reveal>
             );
           })}
         </div>
       </section>
 
-      <section className="border-t border-basil-line bg-basil-mist">
+      <section className="band-pale">
         <div className="container-bm section">
           <div className="kicker">How we work</div>
           <h2 className="h-section m-0 mb-10 mt-3 sm:mb-14">Four steps, <span className="text-glow">no surprises</span></h2>
-          <ol className="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-4 sm:gap-10">
+          <Reveal><ol className="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-4 sm:gap-10">
             {STEPS.map(([title, text], i) => (
               <li key={title} className="border-t border-basil-edge pt-5">
-                <span className="font-display text-[22px] leading-none text-basil-muted">0{i + 1}</span>
+                <span className="font-display text-[26px] italic leading-none text-basil">0{i + 1}</span>
                 <b className="mt-5 block text-[16px] font-medium">{title}</b>
                 <span className="mt-1.5 block text-[15px] leading-relaxed text-basil-muted">{text}</span>
               </li>
             ))}
-          </ol>
+          </ol></Reveal>
           <Link to="/#book" className="btn-primary mt-12 w-full sm:w-auto">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
         </div>
       </section>

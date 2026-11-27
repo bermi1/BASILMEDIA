@@ -29,10 +29,10 @@ const STEPS: [string, string][] = [
 const ICONS: Record<string, typeof Video> = { video: Video, camera: Camera, mic: Mic, radio: Radio, sparkles: Sparkles, briefcase: Briefcase, heart: HeartPulse, calendar: CalendarDays };
 const PILLARS = [['Health', HeartPulse], ['Innovation', Lightbulb], ['Youth', Users]] as const;
 
-function Head({ kicker, title, to, link, dark }: { kicker: string; title: string; to?: string; link?: string; dark?: boolean }) {
+function Head({ kicker, title, to, link }: { kicker: string; title: string; to?: string; link?: string }) {
   return (
     <Reveal className="mb-8 flex items-end justify-between gap-4 sm:mb-12">
-      <div className="min-w-0"><div className={`kicker ${dark ? '!text-white/60' : ''}`}>{kicker}</div><h2 className={`h-section m-0 mt-3 ${dark ? 'text-white' : ''}`}><Accent>{title}</Accent></h2></div>
+      <div className="min-w-0"><div className="kicker">{kicker}</div><h2 className="h-section m-0 mt-3"><Accent>{title}</Accent></h2></div>
       {to && <Link to={to} className="link-quiet shrink-0 !text-[14px] sm:!text-[15px]">{link}<ArrowRight size={15} strokeWidth={1.6} /></Link>}
     </Reveal>
   );
@@ -81,7 +81,7 @@ export default function Home() {
       <section className="on-dark relative isolate flex h-[calc(60px+56.25vw)] items-end overflow-hidden bg-[#0B0D10] text-left text-white sm:h-auto sm:min-h-[86vh]">
         <div className="absolute inset-x-0 bottom-0 top-[60px] overflow-hidden sm:top-0"><HeroSlides images={photos} video={s.hero_video_url} onTime={(t) => setHeroWords(t < HERO_WORDS_SECONDS)} /></div>
         {/* a soft shade only along the bottom edge, under the words */}
-        <div className={`absolute inset-x-0 bottom-0 h-1/2 transition-opacity duration-1000 ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(0deg, rgba(8,9,11,0.7) 0%, rgba(8,9,11,0) 100%)' }} />
+        <div className={`absolute inset-x-0 bottom-0 h-1/2 transition-opacity duration-1000 ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(0deg, rgba(6,30,61,0.78) 0%, rgba(6,30,61,0.3) 45%, rgba(6,30,61,0) 100%)' }} />
         {/* Words over the film, small and at the bottom, for the first seconds only */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={heroWords ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ duration: heroWords ? 0.7 : 1, ease: [0.22, 1, 0.36, 1] }} aria-hidden={!heroWords} style={{ pointerEvents: heroWords ? undefined : 'none' }} className="container-bm relative flex flex-col items-start gap-2 pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-10">
           <h1 className="m-0 max-w-[30ch] text-[15px] font-normal leading-snug sm:text-[22px]">
@@ -119,13 +119,13 @@ export default function Home() {
             <h2 className="h-section m-0 mt-3 max-w-[20ch]"><Accent>{s.home_about_title}</Accent></h2>
             <p className="lede m-0 mt-5">{s.home_about_text}</p>
             <ul className="m-0 mt-7 flex list-none flex-wrap items-center gap-x-5 gap-y-2 p-0 text-[14px] text-basil-ink">
-              {PILLARS.map(([label, Icon]) => <li key={label} className="flex items-center gap-2"><Icon size={16} strokeWidth={1.5} className="text-basil-muted" />{label}</li>)}
+              {PILLARS.map(([label, Icon]) => <li key={label} className="flex items-center gap-2.5"><span className="icon-chip is-sm"><Icon size={16} strokeWidth={1.6} /></span>{label}</li>)}
             </ul>
             <Link to="/about" className="link-quiet mt-8">Our story <ArrowRight size={15} strokeWidth={1.6} /></Link>
           </div>
           {settingsReady() && s.about_image_url && (
             <figure className="m-0">
-              <img src={s.about_image_url} alt="Basil Media studio" className="aspect-[4/3] w-full rounded-[4px] object-cover" />
+              <div className="frame zoom overflow-hidden"><img src={s.about_image_url} alt="Basil Media studio" className="block aspect-[4/3] w-full object-cover" /></div>
               <figcaption className="mt-3 text-[13px] text-basil-muted">Our studio · Upanga, Dar es Salaam</figcaption>
             </figure>
           )}
@@ -133,11 +133,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* A WORD FROM OUR CEO — an open quote on white, no box */}
-      <section className="container-bm section border-t border-basil-line">
-        <figure className="mx-auto m-0 grid max-w-[960px] items-start gap-8 sm:grid-cols-[180px_1fr] sm:gap-16">
+      {/* A WORD FROM OUR CEO — an open quote on the soft pale blue */}
+      <section className="band-pale"><div className="container-bm section">
+        <Reveal><figure className="mx-auto m-0 grid max-w-[960px] items-start gap-8 sm:grid-cols-[180px_1fr] sm:gap-16">
           {!settingsReady() ? <span className="aspect-[4/5] w-28 rounded-[4px] bg-basil-mist sm:w-full" /> : s.ceo_photo_url
-            ? <img src={s.ceo_photo_url} alt={s.ceo_name} className="aspect-[4/5] w-28 rounded-[4px] object-cover object-top sm:w-full" />
+            ? <img src={s.ceo_photo_url} alt={s.ceo_name} className="frame aspect-[4/5] w-28 object-cover object-top sm:w-full" />
             : <span className="flex aspect-[4/5] w-28 items-center justify-center rounded-[4px] bg-basil-mist sm:w-full"><img src="/logo.svg" alt="" className="h-12 w-12" /></span>}
           <div>
             <div className="kicker">A word from our CEO</div>
@@ -145,19 +145,22 @@ export default function Home() {
               “{(s.ceo_message || CEO_MESSAGE).replace(/^“/, '').replace(/”[^”]*$/, (tail) => (s.ceo_name && tail.includes(s.ceo_name.split(' ')[0]) ? '' : tail)).replace(/”$/, '')}”
             </blockquote>
             {!more && <button type="button" onClick={() => setMore(true)} className="link-quiet mt-3 border-x-0 border-t-0 bg-transparent p-0 sm:hidden">Read more</button>}
-            <figcaption className="mt-7 text-[15px] text-basil-muted"><b className="font-medium text-basil-ink">{s.ceo_name || 'Emmanuel Basil'}</b> · {s.ceo_title || 'Founder & CEO, Basil Media'}</figcaption>
+            <figcaption className="mt-7 flex items-center gap-3 text-[15px] text-basil-muted"><span aria-hidden="true" className="rule-blue" /><span><b className="font-medium text-basil-ink">{s.ceo_name || 'Emmanuel Basil'}</b> · {s.ceo_title || 'Founder & CEO, Basil Media'}</span></figcaption>
           </div>
-        </figure>
-      </section>
+        </figure></Reveal>
+      </div></section>
 
-      {/* WORK AT A GLANCE — an interactive showcase */}
+      {/* WORK AT A GLANCE — an interactive showcase on the deep-blue band */}
       {glance.length > 0 && (
-        <section className="section border-t border-basil-line">
+        <section className="band-navy section">
           <div className="container-bm">
             <Head kicker="Our work at a glance" title="Stories we have told" to="/our-work" link="All work" />
             <div role="tablist" aria-label="Filter work" className="scrollbar-none -mx-5 mb-6 flex gap-7 overflow-x-auto px-5 sm:mx-0 sm:px-0">
               {cats.map((c) => (
-                <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`shrink-0 whitespace-nowrap border-x-0 border-t-0 border-b bg-transparent px-0 pb-2 pt-0 text-[15px] transition ${cat === c ? 'border-basil-ink text-basil-ink' : 'border-transparent text-basil-muted hover:text-basil-ink'}`}>{c}</button>
+                <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`relative shrink-0 whitespace-nowrap border-0 bg-transparent px-0 pb-2 pt-0 text-[15px] transition-colors duration-200 ${cat === c ? 'text-basil-ink' : 'text-basil-muted hover:text-basil-ink'}`}>
+                  {c}
+                  {cat === c && <motion.span layoutId="home-work-tab" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-[#8CCBFA]" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
+                </button>
               ))}
             </div>
             {/* Player on top; every video (or every photo gallery) in one row beneath it */}
@@ -167,19 +170,22 @@ export default function Home() {
         </section>
       )}
 
-      {/* SERVICES — one sliding row of compact icon cards (no photos), then how we work */}
-      <section className="border-t border-basil-line bg-basil-mist">
+      {/* SERVICES — one sliding row of compact icon cards (no photos), on white */}
+      <section>
         <div className="container-bm section">
           <Head kicker={t('services')} title={t('servicesTitle')} to="/services" link="All services" />
-          <ServiceCarousel services={services} />
-          {/* How we work */}
-          <div className="mt-16 border-t border-basil-line pt-10 sm:mt-20 sm:pt-12">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div><div className="kicker">How we work</div><h3 className="m-0 mt-3 text-[26px] !font-normal leading-tight sm:text-[24px]">Four steps, no surprises</h3></div>
-              <Link to="/#book" className="btn-primary">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
-            </div>
-            <Steps />
-          </div>
+          <Reveal><ServiceCarousel services={services} /></Reveal>
+        </div>
+      </section>
+
+      {/* HOW WE WORK — on the soft pale blue */}
+      <section className="band-pale">
+        <div className="container-bm py-16 sm:py-20">
+          <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
+            <div><div className="kicker">How we work</div><h3 className="m-0 mt-3 text-[26px] !font-normal leading-tight sm:text-[28px]">Four steps, <span className="text-glow">no surprises</span></h3></div>
+            <Link to="/#book" className="btn-primary">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
+          </Reveal>
+          <Reveal delay={0.06}><Steps /></Reveal>
         </div>
       </section>
 
@@ -187,20 +193,21 @@ export default function Home() {
       {testimonials.length > 0 && (
         <section className="container-bm section">
           <Head kicker="Testimonials" title={t('partnersWords')} />
-          <div className="snap-row !gap-6 sm:grid sm:grid-cols-2 sm:!gap-10 sm:overflow-visible lg:grid-cols-4">
+          <Reveal className="snap-row !gap-6 sm:grid sm:grid-cols-2 sm:!gap-10 sm:overflow-visible lg:grid-cols-4">
             {testimonials.map((x) => (
-              <figure key={x.id} className="m-0 flex w-[78vw] max-w-[320px] shrink-0 snap-start flex-col border-t border-basil-ink/80 pt-5 sm:w-auto sm:max-w-none">
-                <div className="flex gap-0.5 text-basil-muted/70" aria-label={`${x.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={12} strokeWidth={1.5} fill={i < x.rating ? 'currentColor' : 'none'} />)}</div>
+              <figure key={x.id} className="m-0 flex w-[78vw] max-w-[320px] shrink-0 snap-start flex-col border-t-2 border-basil pt-5 sm:w-auto sm:max-w-none">
+                <div className="flex gap-0.5 text-basil" aria-label={`${x.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={12} strokeWidth={1.5} fill={i < x.rating ? 'currentColor' : 'none'} />)}</div>
                 <blockquote className="mx-0 mb-5 mt-4 line-clamp-5 font-display text-[18px] leading-[1.45] text-basil-ink">“{x.quote}”</blockquote>
                 <figcaption className="mt-auto text-[13px] text-basil-muted">{x.company}</figcaption>
               </figure>
             ))}
-          </div>
+          </Reveal>
         </section>
       )}
 
-      <section id="book" className="section scroll-mt-16 border-t border-basil-line bg-basil-mist"><div className="container-bm">
-        <Reveal><BookingForm /></Reveal>
+      {/* BOOKING — the confident logo-blue panel, set on white so it never touches the navy footer */}
+      <section id="book" className="scroll-mt-16 pb-16 sm:pb-24"><div className="container-bm">
+        <Reveal className="band-blue overflow-hidden rounded-[10px] px-5 py-10 sm:px-12 sm:py-14 lg:px-16 lg:py-16"><BookingForm /></Reveal>
       </div></section>
     </>
   );
@@ -221,13 +228,13 @@ function ServiceCarousel({ services }: { services: { id: string; slug: string; t
   return (
     <div>
       <div ref={row} onScroll={(e) => { const el = e.currentTarget; setPos(el.scrollLeft / Math.max(1, el.scrollWidth - el.clientWidth)); }}
-        className="scrollbar-none -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 py-1 sm:mx-0 sm:scroll-px-0 sm:px-0">
+        className="scrollbar-none -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-6 pt-2 sm:-mx-2 sm:scroll-px-2 sm:px-2">
         {services.map((x) => {
           const Icon = ICONS[x.icon] ?? Video;
           return (
-            <Link key={x.id} to={`/services#${x.slug}`} className="glow-card group flex w-[76vw] max-w-[300px] shrink-0 snap-start flex-col rounded-[6px] border border-basil-line bg-white p-6 text-basil-ink no-underline hover:text-basil-ink sm:w-[282px]">
-              <Icon size={22} strokeWidth={1.4} className="text-basil-ink" />
-              <b className="mt-8 block font-display text-[22px] leading-tight">{x.title}</b>
+            <Link key={x.id} to={`/services#${x.slug}`} className="glow-card group flex w-[76vw] max-w-[300px] shrink-0 snap-start flex-col rounded-[8px] border border-basil-line bg-white p-6 text-basil-ink no-underline hover:text-basil-ink sm:w-[282px]">
+              <span className="icon-chip"><Icon size={20} strokeWidth={1.5} /></span>
+              <b className="mt-7 block font-display text-[22px] leading-tight">{x.title}</b>
               <span className="mt-2 line-clamp-2 block text-[14.5px] leading-relaxed text-basil-muted">{x.short}</span>
               <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] text-basil-ink transition group-hover:text-basil">Learn more <ArrowRight size={14} strokeWidth={1.6} className="transition group-hover:translate-x-0.5" /></span>
             </Link>
@@ -236,22 +243,22 @@ function ServiceCarousel({ services }: { services: { id: string; slug: string; t
       </div>
       <div className="mt-6 flex items-center gap-4">
         <span className="relative h-px flex-1 bg-basil-edge">
-          <span className="absolute -top-px left-0 h-[3px] w-1/4 bg-basil-ink transition-[left] duration-300" style={{ left: `${pos * 75}%` }} />
+           <span className="absolute -top-px left-0 h-[3px] w-1/4 rounded-full bg-basil transition-[left] duration-300" style={{ left: `${pos * 75}%` }} />
         </span>
-        <button type="button" onClick={() => step(-1)} aria-label="Previous services" className="flex h-10 w-10 items-center justify-center rounded-full border border-basil-edge bg-transparent text-basil-ink transition hover:border-basil-ink"><ChevronLeft size={16} strokeWidth={1.6} /></button>
-        <button type="button" onClick={() => step(1)} aria-label="More services" className="flex h-10 w-10 items-center justify-center rounded-full border border-basil-edge bg-transparent text-basil-ink transition hover:border-basil-ink"><ChevronRight size={16} strokeWidth={1.6} /></button>
+        <button type="button" onClick={() => step(-1)} aria-label="Previous services" className="flex h-10 w-10 items-center justify-center rounded-full border border-basil-edge bg-transparent text-basil-ink transition hover:border-basil hover:bg-basil hover:text-white"><ChevronLeft size={16} strokeWidth={1.6} /></button>
+        <button type="button" onClick={() => step(1)} aria-label="More services" className="flex h-10 w-10 items-center justify-center rounded-full border border-basil-edge bg-transparent text-basil-ink transition hover:border-basil hover:bg-basil hover:text-white"><ChevronRight size={16} strokeWidth={1.6} /></button>
       </div>
     </div>
   );
 }
 
-/** How we work: the four steps light up one after another; point at (or tap) a step to hold it. */
+/** How we work: the four steps, numbered in the logo blue. */
 function Steps() {
   return (
     <ol className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-4 sm:gap-10">
       {STEPS.map(([title, line], i) => (
-        <li key={title} className="flex gap-5 sm:block">
-          <span className="font-display text-[22px] leading-none text-basil-muted">0{i + 1}</span>
+        <li key={title} className="flex gap-5 border-t border-basil-edge pt-5 sm:block">
+          <span className="font-display text-[26px] italic leading-none text-basil">0{i + 1}</span>
           <span className="block min-w-0 sm:mt-5"><b className="block text-[16px] font-medium text-basil-ink">{title}</b><span className="mt-1.5 block text-[15px] leading-relaxed text-basil-muted">{line}</span></span>
         </li>
       ))}
@@ -317,8 +324,8 @@ export function GlanceCard({ title, url, link, poster: saved, sub, index, shape,
       {on && url ? (
         <div className="h-full overflow-hidden rounded-[4px] [&>div]:h-full"><VideoEmbed url={url} title={title} autoPlay aspect={aspect} /></div>
       ) : (
-        <button type="button" onClick={() => (onOpen ? onOpen() : url ? setOn(true) : link && window.open(link, '_blank', 'noopener'))} aria-label={url ? `Play ${title}` : `Open the ${title} gallery`} title={title} className="group relative block h-full w-full overflow-hidden rounded-[4px] border-0 p-0 transition duration-300 hover:opacity-90" style={{ background: gradient(index) }}>
-          {poster && <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover object-top" />}
+        <button type="button" onClick={() => (onOpen ? onOpen() : url ? setOn(true) : link && window.open(link, '_blank', 'noopener'))} aria-label={url ? `Play ${title}` : `Open the ${title} gallery`} title={title} className="group relative block h-full w-full overflow-hidden rounded-[6px] border-0 p-0 transition-shadow duration-500 hover:shadow-[0_18px_40px_-22px_rgba(10,47,92,0.55)]" style={{ background: gradient(index) }}>
+          {poster && <img src={poster} alt="" className="zoom-img absolute inset-0 h-full w-full object-cover object-top" />}
           {!poster && link && <span aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-white/85"><Camera size={26} /><span className="text-[10px] font-bold uppercase tracking-[0.18em]">Photo gallery</span></span>}
           {/* minimal overlay: a thin fade at the very bottom, a small play icon in the corner */}
           <span className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/60 to-transparent" />

@@ -8,12 +8,13 @@
   --bm-ink: 11 27 51; --bm-muted: 74 93 120; --bm-blue: 15 110 194;
   --font-display: "Inter Tight", Inter, system-ui, sans-serif;
 }
-/* Public site (.theme-auto, and .pub for pop-ups portalled outside it): near-monochrome. Near-black ink, white and
-   warm off-white surfaces, hairline greys, and the exact logo blue as the one accent. Headings in Newsreader.
+/* Public site (.theme-auto, and .pub for pop-ups portalled outside it): the two brand colours, blue and white.
+   Near-black ink on white, pale-blue tinted surfaces and hairlines, the exact logo blue as the accent, deep navy
+   for the rich blue bands. Headings in Newsreader.
    The dark sections inside the site (film player, footer) re-declare the light values so their white cards stay light. */
 .theme-auto, .pub, .theme-auto :is(.on-dark, .bg-basil-night, footer) {
-  --bm-ice: 243 241 236; --bm-mist: 248 247 244; --bm-line: 232 230 225; --bm-edge: 212 209 202;
-  --bm-ink: 17 20 26; --bm-muted: 92 98 108; --bm-blue: 12 113 185;
+  --bm-ice: 238 245 251; --bm-mist: 243 248 253; --bm-line: 224 234 244; --bm-edge: 199 216 233;
+  --bm-ink: 17 20 26; --bm-muted: 84 96 114; --bm-blue: 12 113 185;
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
 }
 /* text colour set on the site wrapper too, so it follows dark mode (body sits outside it) */
@@ -81,35 +82,103 @@
 .theme-auto .container-bm { max-width: 1200px; }
 .theme-auto :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-ghost), .pub :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-ghost) {
   min-height: 48px; border-radius: 999px; padding-left: 24px; padding-right: 24px; font-size: 15px; font-weight: 500; box-shadow: none; gap: 8px;
+  transition: background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .35s var(--ease-out), transform .35s var(--ease-out);
 }
-.theme-auto .btn-primary, .pub .btn-primary { background: rgb(var(--bm-blue)); color: #fff; border: 1px solid transparent; }
-.theme-auto .btn-primary:hover, .pub .btn-primary:hover { background: #0A5E9B; color: #fff; }
+.theme-auto .btn-primary, .pub .btn-primary { background: rgb(var(--bm-blue)); color: #fff; border: 1px solid transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 6px 16px -10px rgba(12,113,185,.7); }
+.theme-auto .btn-primary:hover, .pub .btn-primary:hover { background: #0A64A6; color: #fff; transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 12px 26px -12px rgba(12,113,185,.75); }
 .theme-auto .btn-outline, .pub .btn-outline { background: transparent; color: rgb(var(--bm-ink)); border: 1px solid rgb(var(--bm-ink) / 0.22); }
-.theme-auto .btn-outline:hover, .pub .btn-outline:hover { border-color: rgb(var(--bm-ink)); color: rgb(var(--bm-ink)); }
+.theme-auto .btn-outline:hover, .pub .btn-outline:hover { border-color: rgb(var(--bm-blue)); color: rgb(var(--bm-blue)); background: rgb(var(--bm-ice)); }
+.theme-auto :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-ghost):active { transform: translateY(0) scale(.98); }
 /* on dark surfaces (the film, the player): white primary, hairline secondary */
 .theme-auto .btn-white, .pub .btn-white { background: #fff; color: #11141A; border: 1px solid #fff; }
-.theme-auto .btn-white:hover, .pub .btn-white:hover { background: rgba(255,255,255,0.88); color: #11141A; }
+.theme-auto .btn-white:hover, .pub .btn-white:hover { background: #fff; color: #0A2F5C; transform: translateY(-1px); box-shadow: 0 12px 26px -14px rgba(0,0,0,.45); }
 .theme-auto .btn-ghost, .pub .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
-.theme-auto .btn-ghost:hover, .pub .btn-ghost:hover { border-color: #fff; color: #fff; background: transparent; }
-/* header: white with a hairline; clear (no line) only over the landing-page film on computers */
-.site-header { background: #fff; border-bottom: 1px solid rgb(var(--bm-line)); }
-@media (min-width: 640px) { .site-header.is-clear, .theme-auto .site-header.is-clear { background: transparent; border-bottom-color: transparent; } }
-.site-menu, .tab-bar { background: #fff; }
-.nav-link { position: relative; padding: 6px 0; }
-.nav-link.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; }
-.theme-auto .nav-link.is-active { color: rgb(var(--bm-ink)); }
+.theme-auto .btn-ghost:hover, .pub .btn-ghost:hover { border-color: #fff; color: #fff; background: rgba(255,255,255,.08); }
+/* header: frosted white with a hairline; clear (no line, white words) over the film and the blue page openings on
+   computers, until you scroll */
+.site-header { background: rgba(255,255,255,.86); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
+  border-bottom: 1px solid rgb(var(--bm-line)); box-shadow: 0 10px 30px -24px rgba(10,47,92,.35);
+  transition: background-color .35s ease, border-color .35s ease, box-shadow .35s ease; }
+/* phones: solid white (the header sits above the film and the blue openings, never over them) */
+@media (max-width: 639px) { .site-header { background: #fff; } }
+@media (min-width: 640px) { .site-header.is-clear, .theme-auto .site-header.is-clear { background: transparent; border-bottom-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.site-menu { background: #fff; }
+.tab-bar { background: rgba(255,255,255,.92); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
+.nav-link { position: relative; padding: 6px 0; transition: color .2s ease; }
+.nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-out); }
+.nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
+.theme-auto .nav-link.is-active { color: rgb(var(--bm-blue)); }
 .theme-auto .site-header.is-clear .nav-link.is-active { color: #fff; }
 /* form fields: square-ish, hairline */
 .theme-auto .field-light { border-radius: 4px; }
-/* filter / choice chips: hairline outline; the chosen one simply gets a dark outline and dark text */
-.theme-auto .chip, .pub .chip { border: 1px solid rgb(var(--bm-line)); background: transparent; color: rgb(var(--bm-muted)); font-weight: 400; }
+/* filter / choice chips: hairline outline; the chosen one is tinted in the logo blue */
+.theme-auto .chip, .pub .chip { border: 1px solid rgb(var(--bm-line)); background: transparent; color: rgb(var(--bm-muted)); font-weight: 400; transition: all .2s ease; }
 .theme-auto .chip:hover, .pub .chip:hover { border-color: rgb(var(--bm-edge)); color: rgb(var(--bm-ink)); }
-.theme-auto .chip.is-on, .pub .chip.is-on { border-color: rgb(var(--bm-ink)); color: rgb(var(--bm-ink)); font-weight: 500; }
+.theme-auto .chip.is-on, .pub .chip.is-on { border-color: rgb(var(--bm-blue)); background: rgb(var(--bm-ice)); color: rgb(var(--bm-blue)); font-weight: 500; }
 /* text link with an arrow */
 :where(.theme-auto .link-quiet) { display: inline-flex; }
-.theme-auto .link-quiet { align-items: center; gap: 6px; font-size: 15px; font-weight: 500; color: rgb(var(--bm-ink)); text-decoration: none; border-bottom: 1px solid rgb(var(--bm-ink) / 0.25); padding-bottom: 2px; }
-.theme-auto .link-quiet:hover { color: rgb(var(--bm-blue)); border-color: rgb(var(--bm-blue)); }
+.theme-auto .link-quiet { align-items: center; gap: 6px; font-size: 15px; font-weight: 500; color: rgb(var(--bm-ink)); text-decoration: none; border-bottom: 1px solid rgb(var(--bm-ink) / 0.2); padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat; transition: color .2s ease, background-size .4s var(--ease-out); }
+.theme-auto .link-quiet:hover { color: rgb(var(--bm-blue)); background-size: 100% 1px; }
+.theme-auto .link-quiet svg { transition: transform .3s var(--ease-out); }
+.theme-auto .link-quiet:hover svg { transform: translateX(3px); }
 .theme-auto ::selection { background: rgb(var(--bm-blue) / 0.18); }
+
+/* ---------- Blue + white rhythm ----------
+   .band-navy  the rich deep-blue band (work showcase, page openings, vision) — white words, sky-blue accents
+   .band-blue  the confident logo-blue panel (booking)
+   .band-pale  the soft pale-blue section
+   Inside a band the light-surface utilities are re-pointed so the same markup reads well on blue. */
+.theme-auto, .pub { --ease-out: cubic-bezier(.22, 1, .36, 1); }
+.theme-auto .band-pale { background: rgb(var(--bm-ice)); }
+.theme-auto .band-navy { color: #fff; background-color: #082850;
+  background-image: radial-gradient(90% 70% at 88% 0%, rgba(20,96,170,.45) 0%, rgba(20,96,170,0) 60%), linear-gradient(180deg, #0A2F5C 0%, #061E3D 100%); }
+.theme-auto .band-blue { color: #fff; background-color: #0C71B9; background-image: radial-gradient(80% 90% at 100% 0%, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 55%), linear-gradient(135deg, #0C71B9 0%, #0A5E9B 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 40px 80px -40px rgba(10,47,92,.55); }
+.theme-auto :is(.band-navy, .band-blue) :is(.text-basil-ink, h1, h2, h3):not(input, select, textarea, .keep-light, .keep-light *) { color: #fff; }
+.theme-auto .band-navy :is(.text-basil-muted, .lede):not(.keep-light, .keep-light *) { color: rgba(255,255,255,.74); }
+.theme-auto .band-blue :is(.text-basil-muted, .lede):not(.keep-light, .keep-light *) { color: #fff; }
+.theme-auto .band-navy .kicker { color: #8CCBFA; }
+.theme-auto .band-blue .kicker { color: #fff; opacity: 1; }
+.theme-auto .band-navy .text-glow { color: #8CCBFA; }
+.theme-auto .band-blue .text-glow { color: #D3EAFC; }
+.theme-auto :is(.band-navy, .band-blue) :is(.border-basil-line, .border-basil-edge) { border-color: rgba(255,255,255,.16); }
+.theme-auto :is(.band-navy, .band-blue) .border-basil-ink { border-color: #fff; }
+.theme-auto :is(.band-navy, .band-blue) :is(.hover\:text-basil-ink:hover, .hover\:border-basil-ink:hover) { color: #fff; border-color: #fff; }
+.theme-auto :is(.band-navy, .band-blue) .bg-basil-mist { background-color: rgba(255,255,255,.06); }
+.theme-auto :is(.band-navy, .band-blue) .link-quiet { color: #fff; border-color: rgba(255,255,255,.35); }
+.theme-auto .band-navy .link-quiet:hover { color: #8CCBFA; }
+.theme-auto .band-navy .btn-outline { color: #fff; border-color: rgba(255,255,255,.4); }
+.theme-auto .band-navy .btn-outline:hover { border-color: #fff; background: rgba(255,255,255,.08); color: #fff; }
+/* footer: the deepest navy, lit softly from the top, with a fine logo-blue line along its top edge */
+.theme-auto footer.bg-basil-night { background-image: radial-gradient(70% 60% at 15% 0%, rgba(12,113,185,.28) 0%, rgba(12,113,185,0) 60%), linear-gradient(180deg, #0A2F5C 0%, #061E3D 70%); }
+.theme-auto footer.bg-basil-night::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, rgba(140,203,250,0) 0%, rgba(140,203,250,.55) 50%, rgba(140,203,250,0) 100%); }
+.theme-auto footer a { transition: color .2s ease; }
+/* a fine logo-blue hairline: the opening rule of a pale or white section */
+.theme-auto .rule-blue { height: 2px; width: 40px; background: rgb(var(--bm-blue)); }
+
+/* icon chips: the brand blue on a pale-blue tile (sky on white glass inside navy bands) */
+.theme-auto .icon-chip { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px;
+  background: rgb(var(--bm-ice)); color: rgb(var(--bm-blue)); box-shadow: inset 0 0 0 1px rgba(12,113,185,.1); transition: background-color .3s ease, color .3s ease, transform .35s var(--ease-out); }
+.theme-auto .icon-chip.is-sm { width: 32px; height: 32px; border-radius: 9px; }
+.theme-auto .band-pale .icon-chip { background: #fff; }
+.theme-auto .band-navy .icon-chip { background: rgba(255,255,255,.08); color: #8CCBFA; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.theme-auto .group:hover .icon-chip { background: rgb(var(--bm-blue)); color: #fff; }
+
+/* cards lift 2px with a soft blue-tinted shadow */
+.theme-auto .lift { transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out), border-color .3s ease, background-color .3s ease; }
+.theme-auto .lift:hover { transform: translateY(-2px); border-color: rgba(12,113,185,.28); box-shadow: 0 18px 40px -22px rgba(10,47,92,.38); }
+.theme-auto .glow-card { transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out), border-color .3s ease; }
+.theme-auto .glow-card:hover { transform: translateY(-2px); border-color: rgba(12,113,185,.28); box-shadow: 0 18px 40px -22px rgba(10,47,92,.38); }
+/* pictures scale 1.03 inside their frame */
+.theme-auto .zoom img, .theme-auto img.zoom-img { transition: transform .7s var(--ease-out), opacity .35s ease; }
+.theme-auto .zoom:hover img, .theme-auto .group:hover img.zoom-img { transform: scale(1.03); }
+/* crisp image framing with a soft blue-tinted shadow */
+.theme-auto .frame { border-radius: 6px; box-shadow: 0 0 0 1px rgba(10,47,92,.06), 0 30px 60px -36px rgba(10,47,92,.45); }
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-auto :is(.lift, .glow-card, .btn-primary, .btn-white):hover, .theme-auto .zoom:hover img, .theme-auto .group:hover img.zoom-img { transform: none; }
+}
 
 /* Custom cursor (desktop, fine pointers only) */
 @media (hover: hover) and (pointer: fine) {

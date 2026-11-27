@@ -34,9 +34,9 @@ export function BookingForm({ interest }: { interest?: { title: string; category
     }
   };
 
-  // In the film pop-up: the compact dark card. On the page: a calm white form.
+  // In the film pop-up: the compact dark card. On the page: white fields on the logo-blue booking panel.
   if (interest) return <InterestForm {...{ t, f, set, state, err, send }} />;
-  const field = 'h-12 w-full rounded-[4px] border border-basil-edge bg-white px-4 text-[15px] text-basil-ink outline-none transition placeholder:text-basil-muted/70 focus:border-basil';
+  const field = 'h-12 w-full rounded-[6px] border border-transparent bg-white px-4 text-[15px] text-basil-ink shadow-[0_1px_0_rgba(6,30,61,0.08)] outline-none transition placeholder:text-basil-muted focus:shadow-[0_0_0_3px_rgba(255,255,255,0.35)]';
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
       <div>
@@ -47,7 +47,7 @@ export function BookingForm({ interest }: { interest?: { title: string; category
       <div>
       <AnimatePresence mode="wait">
         {state === 'sent' ? (
-          <motion.div key="ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} role="status" className="flex items-center gap-3 rounded-[4px] border border-basil-line p-5 text-[15px]">
+          <motion.div key="ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} role="status" className="keep-light flex items-center gap-3 rounded-[6px] bg-white p-5 text-[15px] text-basil-ink">
             <CheckCircle2 className="shrink-0 text-basil" /><span><b>{t('thanks')}</b> {t('thanksSub')}</span>
           </motion.div>
         ) : (
@@ -62,9 +62,9 @@ export function BookingForm({ interest }: { interest?: { title: string; category
             </label>
             <label><span className="sr-only">{t('date')} (optional)</span><input type="date" className={field} value={f.date} onChange={set('date')} min={new Date().toISOString().slice(0, 10)} /></label>
             <label className="sm:col-span-2"><span className="sr-only">Your inquiry</span><textarea rows={4} className={`${field} h-auto resize-y py-3`} value={f.message} onChange={set('message')} placeholder="Tell us about it — event, date, venue, what you need" /></label>
-            {err && <p role="alert" className="m-0 text-[14px] font-medium text-red-700 sm:col-span-2">{err}</p>}
+            {err && <p role="alert" className="m-0 rounded-[6px] bg-white/[0.14] px-3.5 py-2.5 text-[14px] font-medium text-white sm:col-span-2">{err}</p>}
             <div className="pt-2 sm:col-span-2">
-              <button type="submit" disabled={state === 'sending'} className="btn-primary w-full border-0 disabled:opacity-70 sm:w-auto">
+              <button type="submit" disabled={state === 'sending'} className="btn-white w-full disabled:opacity-70 sm:w-auto">
                 {state === 'sending' ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}{state === 'sending' ? 'Sending…' : 'Send inquiry'}
               </button>
             </div>
