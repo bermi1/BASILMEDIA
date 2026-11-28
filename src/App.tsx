@@ -4,13 +4,12 @@ import { Loader2 } from 'lucide-react';
 import { AuthProvider } from '@/lib/auth';
 import { I18nProvider } from '@/lib/i18n';
 import { PublicLayout } from '@/components/PublicLayout';
-import Home from '@/pages/Home';
 import { NotFound } from '@/pages/NotFound';
 
 // Public pages load with the site, so moving between them is instant (no loading spinner).
 // The staff back office, phone app and signing pages are split out: visitors never download them.
 import Services from '@/pages/Services';
-import HomeProposal from '@/pages/HomeProposal';
+import Landing from '@/pages/Landing';
 import OurWork from '@/pages/OurWork';
 import About from '@/pages/About';
 import Contact from '@/pages/Contact';
@@ -39,9 +38,8 @@ export default function App() {
           <Suspense fallback={<Spinner />}>
             <Routes>
               <Route element={<PublicLayout />}>
-                <Route index element={<Home />} />
+                <Route index element={<Landing />} />
                 <Route path="services" element={<Services />} />
-                <Route path="proposal" element={<HomeProposal />} />
                 <Route path="our-work" element={<OurWork />} />
                 <Route path="about" element={<About />} />
                 <Route path="contact" element={<Contact />} />

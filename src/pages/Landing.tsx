@@ -1,4 +1,4 @@
-// DESIGN PROPOSAL (not linked anywhere, for client approval): a bolder, international-standard landing page
+// LANDING PAGE (approved design): a bolder, international-standard landing page
 // in Basil Media's own identity (Newsreader serif + Inter, logo blue and white). It borrows principles, not
 // looks: a film-led opening, photo-led sections, smooth scroll-in motion, and a work grid whose picture expands
 // smoothly into the player (shared-element animation), sliding from one film to the next.
@@ -7,6 +7,9 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useTransform, type Variants } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { useRows, useSettings } from '@/hooks/useData';
+import { useSeo } from '@/hooks/useSeo';
+import { useCover } from '@/lib/useCover';
+import { BookingForm } from '@/components/BookingForm';
 import { HeroSlides } from '@/components/HeroSlides';
 import { VideoEmbed } from '@/components/VideoEmbed';
 import { parseVideo, videoOrientation } from '@/lib/video';
@@ -34,7 +37,7 @@ const TILES = [
 
 type Film = { id: string; title: string; category: string; url: string; poster: string; portrait: boolean };
 
-export default function HomeProposal() {
+export default function Landing() {
   const s = useSettings();
   const { rows: allPartners } = useRows('partners');
   const partners = allPartners.filter((p, i, a) => a.findIndex((q) => q.name.trim().toLowerCase() === p.name.trim().toLowerCase()) === i);
@@ -44,12 +47,9 @@ export default function HomeProposal() {
     .filter((p) => parseVideo(p.video_url).kind !== 'none' && p.category !== 'Photo Stories')
     .map((p) => ({ id: p.id, title: p.title, category: p.category, url: p.video_url, poster: p.image_url, portrait: videoOrientation(p.video_url, (p as { orientation?: string }).orientation) === 'portrait' })), [projects]);
   const [open, setOpen] = useState<number | null>(null);
-  // a design proposal for the client: keep it out of search engines
-  useEffect(() => {
-    const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow';
-    document.head.appendChild(m);
-    return () => m.remove();
-  }, []);
+  const { rows: testimonials } = useRows('testimonials', { publishedOnly: true, columns: 'id,company,quote,rating,sort_order,published' });
+  const galleries = projects.filter((p) => p.category === 'Photo Stories' || /pixieset\.com/i.test(p.external_url ?? ''));
+  useSeo('Basil Media — Film, Photography & Live Streaming in Dar es Salaam', s.hero_subtitle);
 
   // hero: the wordmark drifts up and fades as you scroll away (subtle parallax)
   const hero = useRef<HTMLElement>(null);
@@ -66,8 +66,8 @@ export default function HomeProposal() {
         <div className="absolute inset-0"><HeroSlides images={[]} video={s.hero_video_url} /></div>
         <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, rgba(7,43,78,0.85) 0%, rgba(7,43,78,0.2) 45%, rgba(7,43,78,0.35) 100%)' }} />
         <motion.div style={{ y: markY, opacity: markO }} className="relative w-full px-5 pb-16 text-center sm:pb-24">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }}
-            className="leading-[0.9]" style={{ ...display, fontSize: 'clamp(60px, 12vw, 200px)' }}>Basil <em className="text-[#8CCBFA]">Media</em></motion.div>
+          <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }}
+            className="m-0 leading-[0.9]" style={{ ...display, fontSize: 'clamp(60px, 12vw, 200px)' }}>Basil <em className="text-[#8CCBFA]">Media</em></motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.8 }} className="m-0 mt-4 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8CCBFA] sm:text-[13px]">
             Film · Photography · Live streaming · Dar es Salaam
           </motion.p>
@@ -121,15 +121,15 @@ export default function HomeProposal() {
         </Rise>
       </section>
 
-      {/* TRUSTED BY — navy band, logos in white, two still rows */}
+      {/* TRUSTED BY — every partner, in full colour, two still rows on white */}
       {partners.length > 0 && (
-        <section className="bg-[#072B4E] py-14 text-white sm:py-20">
+        <section className="border-b border-[#E4E0D8] bg-white py-14 sm:py-20">
           <Rise className="mx-auto max-w-[1200px] px-5 sm:px-8">
-            <motion.div variants={rise} className="mb-8 text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8CCBFA] sm:mb-12">Trusted by Tanzania's leading institutions</motion.div>
-            <motion.ul variants={rise} className="m-0 grid list-none items-center gap-1.5 p-0 sm:gap-2" style={{ gridTemplateColumns: `repeat(${Math.ceil(partners.length / 2)}, minmax(0, 1fr))` }}>
+            <motion.div variants={rise} className="mb-8 text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-[#0C71B9] sm:mb-12">Trusted by Tanzania's leading institutions</motion.div>
+            <motion.ul variants={rise} className="m-0 grid list-none items-center gap-x-3 gap-y-6 p-0 sm:gap-x-10 sm:gap-y-10" style={{ gridTemplateColumns: `repeat(${Math.ceil(partners.length / 2)}, minmax(0, 1fr))` }}>
               {partners.map((p) => (
-                <li key={p.id} className="flex h-12 items-center justify-center bg-white px-2 py-1.5 transition duration-300 hover:-translate-y-0.5 sm:h-16 sm:px-3">
-                  {p.logo_url ? <img src={p.logo_url} alt={p.name} className="max-h-full max-w-full object-contain" /> : <span className="text-center text-[11px] text-[#0E1726]">{p.name}</span>}
+                <li key={p.id} className="flex h-8 items-center justify-center sm:h-12">
+                  {p.logo_url ? <img src={p.logo_url} alt={p.name} className="max-h-full max-w-full object-contain transition duration-300 hover:scale-105" /> : <span className="text-center text-[11px] text-[#556070]">{p.name}</span>}
                 </li>
               ))}
             </motion.ul>
@@ -137,32 +137,9 @@ export default function HomeProposal() {
         </section>
       )}
 
-      {/* SELECTED WORK — grid; the chosen film's picture expands smoothly into the player */}
-      {films.length > 0 && (
-        <section className="py-20 lg:py-28">
-          <Rise className="mx-auto max-w-[1200px] px-5 sm:px-8">
-            <motion.div variants={rise} className="mb-10 flex items-end justify-between gap-6">
-              <div>
-                <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0C71B9]">On film</div>
-                <h2 className="m-0 mt-3 leading-none text-[#072B4E]" style={{ ...display, fontSize: 'clamp(36px, 4.6vw, 64px)' }}>Selected work</h2>
-              </div>
-              <Link to="/our-work" className="hidden items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#0C71B9] no-underline sm:inline-flex">All work <ArrowRight size={15} /></Link>
-            </motion.div>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {films.map((f, i) => (
-                <motion.button variants={rise} key={f.id} type="button" onClick={() => setOpen(i)} className="group block border-0 bg-transparent p-0 text-left">
-                  <motion.div layoutId={`film-${f.id}`} className="relative aspect-video overflow-hidden bg-[#072B4E]">
-                    <img src={f.poster} alt="" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]" />
-                    <span className="absolute inset-0 bg-[#072B4E]/0 transition duration-500 group-hover:bg-[#072B4E]/25" />
-                    <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 scale-90 items-center justify-center rounded-full bg-white/95 text-[#072B4E] opacity-0 transition duration-500 group-hover:scale-100 group-hover:opacity-100"><Play size={18} /></span>
-                  </motion.div>
-                  <span className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0C71B9]">{f.category}</span>
-                  <span className="mt-1 block text-[17px] font-medium leading-snug text-[#0E1726]">{f.title}</span>
-                </motion.button>
-              ))}
-            </div>
-          </Rise>
-        </section>
+      {/* SELECTED WORK — a moving showcase by category (see WorkReel) */}
+      {(films.length > 0 || galleries.length > 0) && (
+        <WorkReel films={films} galleries={galleries.map((g) => ({ id: g.id, title: g.title, link: g.external_url, cover: g.image_url }))} onPlay={(id) => setOpen(films.findIndex((f) => f.id === id))} />
       )}
 
       {/* QUOTE — logo-blue band */}
@@ -190,13 +167,31 @@ export default function HomeProposal() {
         </Rise>
       </section>
 
-      {/* CLOSING CALL */}
-      <section className="bg-[#F6F3EE] py-20 sm:py-28">
-        <Rise className="mx-auto max-w-[1200px] px-5 text-center sm:px-8">
-          <motion.h2 variants={rise} className="m-0 leading-[1.02] text-[#072B4E]" style={{ ...display, fontSize: 'clamp(40px, 6vw, 92px)' }}>Let's tell your <em className="text-[#0C71B9]">story</em></motion.h2>
-          <motion.div variants={rise} className="mt-8 flex justify-center gap-3">
-            <Link to="/#book" className="inline-flex h-12 items-center gap-2 bg-[#0C71B9] px-7 text-[13px] font-semibold uppercase tracking-[0.12em] text-white no-underline transition hover:bg-[#0A5A94] hover:text-white">Book a session <ArrowRight size={16} /></Link>
-          </motion.div>
+      {/* WORDS FROM OUR PARTNERS — editorial quotes */}
+      {testimonials.length > 0 && (
+        <section className="border-t border-[#E4E0D8] py-20 lg:py-24">
+          <Rise className="mx-auto max-w-[1200px] px-5 sm:px-8">
+            <motion.div variants={rise}>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0C71B9]">Testimonials</div>
+              <h2 className="m-0 mt-3 leading-none text-[#072B4E]" style={{ ...display, fontSize: 'clamp(32px, 4vw, 52px)' }}>Words from our <em className="text-[#0C71B9]">partners</em></h2>
+            </motion.div>
+            <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+              {testimonials.slice(0, 4).map((t) => (
+                <motion.figure variants={rise} key={t.id} className="m-0 border-t-2 border-[#0C71B9] pt-5">
+                  <blockquote className="m-0 text-[17px] leading-relaxed text-[#0E1726]" style={{ fontFamily: '"Newsreader", Georgia, serif' }}>“{t.quote}”</blockquote>
+                  <figcaption className="mt-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#556070]">{t.company}</figcaption>
+                </motion.figure>
+              ))}
+            </div>
+          </Rise>
+        </section>
+      )}
+
+      {/* LET'S TELL YOUR STORY — the booking form (every "Book a session" link lands here) */}
+      <section id="book" className="scroll-mt-20 bg-[#F6F3EE] py-20 sm:py-28">
+        <Rise className="mx-auto max-w-[1200px] px-5 sm:px-8">
+          <motion.h2 variants={rise} className="m-0 text-center leading-[1.02] text-[#072B4E]" style={{ ...display, fontSize: 'clamp(40px, 6vw, 92px)' }}>Let's tell your <em className="text-[#0C71B9]">story</em></motion.h2>
+          <motion.div variants={rise} className="band-blue mt-12 overflow-hidden rounded-[10px] px-5 py-10 sm:px-12 sm:py-14 lg:px-16 lg:py-16"><BookingForm /></motion.div>
         </Rise>
       </section>
 
@@ -247,4 +242,113 @@ function FilmViewer({ films, index, onIndex }: { films: Film[]; index: number | 
       )}
     </AnimatePresence>
   );
+}
+
+
+type Piece = { id: string; title: string; category: string; poster: string; film?: Film; link?: string };
+const DWELL = 6000;
+
+/** Selected work as a moving showcase: category tabs (a gliding underline), a large stage that moves on
+ *  by itself every few seconds — crossfade with a slow cinematic zoom and a progress line — pausing on
+ *  hover, and the pieces below, which rearrange smoothly when the category changes. */
+function WorkReel({ films, galleries, onPlay }: { films: Film[]; galleries: { id: string; title: string; link: string; cover: string }[]; onPlay: (id: string) => void }) {
+  const all: Piece[] = useMemo(() => [
+    ...films.map((f) => ({ id: f.id, title: f.title, category: f.category, poster: f.poster, film: f })),
+    ...galleries.map((g) => ({ id: g.id, title: g.title, category: 'Photographs', poster: g.cover, link: g.link })),
+  ], [films, galleries]);
+  const cats = useMemo(() => ['All', ...Array.from(new Set(all.map((p) => p.category)))], [all]);
+  const [cat, setCat] = useState('All');
+  const list = cat === 'All' ? all : all.filter((p) => p.category === cat);
+  const [i, setI] = useState(0);
+  const [hold, setHold] = useState(false);
+  const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cur = list[Math.min(i, list.length - 1)];
+  useEffect(() => setI(0), [cat]);
+  useEffect(() => {
+    if (hold || reduce || list.length < 2) return;
+    const t = setTimeout(() => setI((n) => (n + 1) % list.length), DWELL);
+    return () => clearTimeout(t);
+  }, [i, hold, reduce, list.length]);
+  if (!cur) return null;
+  const act = (p: Piece) => (p.film ? onPlay(p.id) : p.link && window.open(p.link, '_blank', 'noopener'));
+
+  return (
+    <section className="bg-[#072B4E] py-20 text-white lg:py-28">
+      <Rise className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <motion.div variants={rise} className="mb-8 flex items-end justify-between gap-6">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8CCBFA]">Our work</div>
+            <h2 className="m-0 mt-3 leading-none" style={{ ...display, fontSize: 'clamp(36px, 4.6vw, 64px)' }}>Selected <em className="text-[#8CCBFA]">work</em></h2>
+          </div>
+          <Link to="/our-work" className="hidden items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#8CCBFA] no-underline hover:text-white sm:inline-flex">All work <ArrowRight size={15} /></Link>
+        </motion.div>
+
+        {/* categories */}
+        <motion.div variants={rise} role="tablist" aria-label="Category" className="scrollbar-none -mx-5 mb-8 flex gap-7 overflow-x-auto border-b border-white/15 px-5 sm:mx-0 sm:px-0">
+          {cats.map((c) => (
+            <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={`relative -mb-px shrink-0 whitespace-nowrap border-0 bg-transparent px-0 pb-3 text-[12px] font-semibold uppercase tracking-[0.14em] transition ${cat === c ? 'text-white' : 'text-white/55 hover:text-white'}`}>
+              {c}
+              {cat === c && <motion.span layoutId="reel-tab-line" className="absolute inset-x-0 bottom-0 h-[2px] bg-[#8CCBFA]" transition={{ duration: 0.45, ease: EASE }} />}
+            </button>
+          ))}
+        </motion.div>
+
+        {/* stage: moves from one piece to the next */}
+        <motion.div variants={rise} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} className="relative aspect-[4/5] overflow-hidden bg-black sm:aspect-[21/9]">
+          <AnimatePresence initial={false}>
+            <motion.div key={cur.id} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.9, ease: 'easeInOut' }}>
+              {cur.film
+                ? <motion.div layoutId={`film-${cur.id}`} className="absolute inset-0"><StageImage src={cur.poster} reduce={reduce} /></motion.div>
+                : <StageCover link={cur.link} cover={cur.poster} reduce={reduce} />}
+              <span className="absolute inset-0 bg-gradient-to-t from-[#031527]/90 via-[#031527]/25 to-transparent" />
+            </motion.div>
+          </AnimatePresence>
+          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-9">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={cur.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.6, ease: EASE }} className="min-w-0">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8CCBFA]">{cur.category}</div>
+                <div className="mt-2 line-clamp-3 max-w-[22ch] leading-[1.08]" style={{ ...display, fontSize: 'clamp(22px, 3.4vw, 48px)' }}>{cur.title}</div>
+              </motion.div>
+            </AnimatePresence>
+            <button type="button" onClick={() => act(cur)} className="inline-flex h-11 shrink-0 items-center gap-2 self-start border-0 bg-white px-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#072B4E] transition hover:bg-[#8CCBFA] sm:h-12 sm:self-auto sm:px-6 sm:text-[12px]">
+              {cur.film ? <><Play size={15} /> Watch film</> : <>View photos <ArrowUpRight size={15} /></>}
+            </button>
+          </div>
+          {/* progress to the next piece */}
+          {list.length > 1 && (
+            <span className="absolute inset-x-0 top-0 h-[3px] bg-white/10">
+              <motion.span key={`${cur.id}-${hold}`} className="block h-full origin-left bg-[#8CCBFA]" initial={{ scaleX: 0 }} animate={{ scaleX: hold || reduce ? 0 : 1 }} transition={{ duration: hold || reduce ? 0 : DWELL / 1000, ease: 'linear' }} />
+            </span>
+          )}
+        </motion.div>
+
+        {/* the pieces: rearrange smoothly when the category changes; the one on stage is lit */}
+        <motion.div layout className="mt-4 grid grid-cols-3 gap-2 sm:mt-5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
+          <AnimatePresence mode="popLayout">
+            {list.map((p, k) => (
+              <motion.button layout key={p.id} type="button" onClick={() => setI(k)} aria-label={`Show ${p.title}`}
+                initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }} transition={{ duration: 0.45, ease: EASE }}
+                className={`group relative block aspect-video overflow-hidden border-0 bg-[#031527] p-0 text-left transition ${k === i ? 'ring-2 ring-[#8CCBFA]' : 'opacity-60 hover:opacity-100'}`}>
+                <TileImage piece={p} />
+                <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-4 text-[10.5px] font-medium text-white sm:text-[11.5px]">{p.title}</span>
+              </motion.button>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </Rise>
+    </section>
+  );
+}
+
+/** Stage picture with a slow cinematic zoom while it is on show. */
+function StageImage({ src, reduce }: { src: string; reduce: boolean }) {
+  return <motion.img src={src} alt="" className="h-full w-full object-cover" initial={{ scale: 1.08 }} animate={{ scale: reduce ? 1.08 : 1 }} transition={{ duration: DWELL / 1000 + 1, ease: 'linear' }} />;
+}
+function StageCover({ link, cover, reduce }: { link?: string; cover: string; reduce: boolean }) {
+  const img = useCover(link, cover);
+  return img ? <StageImage src={img} reduce={reduce} /> : <span className="block h-full w-full bg-[#0A3A66]" />;
+}
+function TileImage({ piece }: { piece: Piece }) {
+  const img = useCover(piece.link, piece.poster);
+  return img ? <img src={img} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <span className="block h-full w-full bg-[#0A3A66]" />;
 }
