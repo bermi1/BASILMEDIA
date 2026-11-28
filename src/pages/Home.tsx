@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Accent } from '@/components/Accent';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Briefcase, CalendarDays, Camera, ChevronLeft, ChevronRight, HeartPulse, Lightbulb, Mic, Radio, Sparkles, Star, Users, Video } from 'lucide-react';
+import { ArrowRight, Briefcase, CalendarDays, Camera, ChevronLeft, ChevronRight, HeartPulse, Lightbulb, Mic, Radio, Sparkles, Users, Video } from 'lucide-react';
 import { settingsReady, useRows, useSettings } from '@/hooks/useData';
 import { useSeo } from '@/hooks/useSeo';
 import { useMeasuredShapes } from '@/lib/videoShape';
@@ -78,25 +78,26 @@ export default function Home() {
   return (
     <>
       {/* HERO — the picture/video speaks; few words */}
-      <section className="on-dark relative isolate flex h-[calc(60px+56.25vw)] items-end overflow-hidden bg-[#0B0D10] text-left text-white sm:h-auto sm:min-h-[86vh]">
-        <div className="absolute inset-x-0 bottom-0 top-[60px] overflow-hidden sm:top-0"><HeroSlides images={photos} video={s.hero_video_url} onTime={(t) => setHeroWords(t < HERO_WORDS_SECONDS)} /></div>
+      {/* phones: white behind the (solid white) header, then the film at exactly 16:9 — no dark bar above it */}
+      <section className="on-dark relative isolate flex h-[calc(60px+env(safe-area-inset-top)+56.25vw)] items-end overflow-hidden bg-white text-left text-white sm:h-auto sm:min-h-[86vh] sm:bg-[#072B4E]">
+        <div className="absolute inset-x-0 bottom-0 top-[calc(60px+env(safe-area-inset-top))] overflow-hidden bg-[#072B4E] sm:top-0"><HeroSlides images={photos} video={s.hero_video_url} onTime={(t) => setHeroWords(t < HERO_WORDS_SECONDS)} /></div>
         {/* a soft shade only along the bottom edge, under the words */}
-        <div className={`absolute inset-x-0 bottom-0 h-1/2 transition-opacity duration-1000 ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(0deg, rgba(6,30,61,0.78) 0%, rgba(6,30,61,0.3) 45%, rgba(6,30,61,0) 100%)' }} />
+        <div className={`absolute inset-x-0 bottom-0 h-1/2 transition-opacity duration-1000 ${heroWords ? 'opacity-100' : 'opacity-0'}`} style={{ background: 'linear-gradient(0deg, rgba(7,43,78,0.85) 0%, rgba(7,43,78,0.35) 45%, rgba(7,43,78,0) 100%)' }} />
         {/* Words over the film, small and at the bottom, for the first seconds only */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={heroWords ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ duration: heroWords ? 0.7 : 1, ease: [0.22, 1, 0.36, 1] }} aria-hidden={!heroWords} style={{ pointerEvents: heroWords ? undefined : 'none' }} className="container-bm relative flex flex-col items-start gap-2 pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-10">
           <h1 className="m-0 max-w-[30ch] text-[15px] font-normal leading-snug sm:text-[22px]">
             {settingsReady() && <>{s.tagline} <span className="text-glow">{s.tagline_highlight}</span></>}
           </h1>
           <div className="flex shrink-0 gap-2">
-            <Link to="/#book" className="inline-flex h-8 items-center gap-1 rounded-full bg-white px-3.5 text-[12px] font-medium text-[#11141A] no-underline hover:bg-white/90 hover:text-[#11141A] sm:h-10 sm:px-5 sm:text-[14px]">{t('book')}<ArrowRight size={14} strokeWidth={1.8} /></Link>
-            <Link to="/our-work" className="inline-flex h-8 items-center gap-1 rounded-full border border-white/40 px-3.5 text-[12px] font-medium text-white no-underline hover:bg-white/10 hover:text-white sm:h-10 sm:px-5 sm:text-[14px]">{t('viewWork')}</Link>
+            <Link to="/#book" className="inline-flex h-8 items-center gap-1 rounded-full bg-white px-3.5 text-[12px] font-medium text-[#0E1726] no-underline hover:bg-[#F6F3EE] hover:text-[#0E1726] sm:h-10 sm:px-5 sm:text-[14px]">{t('book')}<ArrowRight size={14} strokeWidth={1.8} /></Link>
+            <Link to="/our-work" className="inline-flex h-8 items-center gap-1 rounded-full border border-white/60 px-3.5 text-[12px] font-medium text-white no-underline hover:border-white hover:bg-white/10 hover:text-white sm:h-10 sm:px-5 sm:text-[14px]">{t('viewWork')}</Link>
           </div>
         </motion.div>
       </section>
 
       {/* TRUSTED BY — every partner logo, small, in two fixed rows: nothing moves, nothing scattered */}
       {partners.length > 0 && (
-        <section id="trusted" aria-label="Trusted by" className="border-b border-basil-line py-10 sm:py-14">
+        <section id="trusted" aria-label="Trusted by" className="py-10 sm:py-14">
           <div className="kicker container-bm mb-6 text-center sm:mb-8">Trusted by</div>
           <div className="container-bm">
             <ul className="m-0 grid list-none items-center gap-x-3 gap-y-5 p-0 sm:gap-x-8 sm:gap-y-8" style={{ gridTemplateColumns: `repeat(${Math.ceil(partners.length / 2)}, minmax(0, 1fr))` }}>
@@ -110,8 +111,8 @@ export default function Home() {
         </section>
       )}
 
-      {/* WHO WE ARE */}
-      <section>
+      {/* WHO WE ARE — on paper */}
+      <section className="band-paper">
         <div className="container-bm section">
         <Reveal className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
           <div>
@@ -133,8 +134,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* A WORD FROM OUR CEO — an open quote on the soft pale blue */}
-      <section className="band-pale"><div className="container-bm section">
+      {/* A WORD FROM OUR CEO — an open quote on white */}
+      <section><div className="container-bm section">
         <Reveal><figure className="mx-auto m-0 grid max-w-[960px] items-start gap-8 sm:grid-cols-[180px_1fr] sm:gap-16">
           {!settingsReady() ? <span className="aspect-[4/5] w-28 rounded-[4px] bg-basil-mist sm:w-full" /> : s.ceo_photo_url
             ? <img src={s.ceo_photo_url} alt={s.ceo_name} className="frame aspect-[4/5] w-28 object-cover object-top sm:w-full" />
@@ -178,8 +179,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* HOW WE WORK — on the soft pale blue */}
-      <section className="band-pale">
+      {/* HOW WE WORK — the one ice-tinted band */}
+      <section className="band-ice">
         <div className="container-bm py-16 sm:py-20">
           <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4 sm:mb-12">
             <div><div className="kicker">How we work</div><h3 className="m-0 mt-3 text-[26px] !font-normal leading-tight sm:text-[28px]">Four steps, <span className="text-glow">no surprises</span></h3></div>
@@ -191,22 +192,21 @@ export default function Home() {
 
       {/* WORDS FROM OUR PARTNERS — compact on phones */}
       {testimonials.length > 0 && (
-        <section className="container-bm section">
+        <section className="band-paper"><div className="container-bm section">
           <Head kicker="Testimonials" title={t('partnersWords')} />
           <Reveal className="snap-row !gap-6 sm:grid sm:grid-cols-2 sm:!gap-10 sm:overflow-visible lg:grid-cols-4">
             {testimonials.map((x) => (
-              <figure key={x.id} className="m-0 flex w-[78vw] max-w-[320px] shrink-0 snap-start flex-col border-t-2 border-basil pt-5 sm:w-auto sm:max-w-none">
-                <div className="flex gap-0.5 text-basil" aria-label={`${x.rating} out of 5 stars`}>{Array.from({ length: 5 }, (_, i) => <Star key={i} size={12} strokeWidth={1.5} fill={i < x.rating ? 'currentColor' : 'none'} />)}</div>
-                <blockquote className="mx-0 mb-5 mt-4 line-clamp-5 font-display text-[18px] leading-[1.45] text-basil-ink">“{x.quote}”</blockquote>
-                <figcaption className="mt-auto text-[13px] text-basil-muted">{x.company}</figcaption>
+              <figure key={x.id} className="m-0 flex w-[78vw] max-w-[320px] shrink-0 snap-start flex-col border-t border-basil-edge pt-5 sm:w-auto sm:max-w-none">
+                <blockquote className="mx-0 mb-5 mt-0 line-clamp-5 font-display text-[18px] leading-[1.45] text-basil-ink">“{x.quote}”</blockquote>
+                <figcaption className="mt-auto text-[13px] font-medium text-basil-ink">{x.company}</figcaption>
               </figure>
             ))}
           </Reveal>
-        </section>
+        </div></section>
       )}
 
-      {/* BOOKING — the confident logo-blue panel, set on white so it never touches the navy footer */}
-      <section id="book" className="scroll-mt-16 pb-16 sm:pb-24"><div className="container-bm">
+      {/* BOOKING — the one flat logo-blue "act" panel, set on white so it never touches the navy footer */}
+      <section id="book" className="scroll-mt-16 py-16 sm:py-24"><div className="container-bm">
         <Reveal className="band-blue overflow-hidden rounded-[10px] px-5 py-10 sm:px-12 sm:py-14 lg:px-16 lg:py-16"><BookingForm /></Reveal>
       </div></section>
     </>
@@ -236,7 +236,7 @@ function ServiceCarousel({ services }: { services: { id: string; slug: string; t
               <span className="icon-chip"><Icon size={20} strokeWidth={1.5} /></span>
               <b className="mt-7 block font-display text-[22px] leading-tight">{x.title}</b>
               <span className="mt-2 line-clamp-2 block text-[14.5px] leading-relaxed text-basil-muted">{x.short}</span>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] text-basil-ink transition group-hover:text-basil">Learn more <ArrowRight size={14} strokeWidth={1.6} className="transition group-hover:translate-x-0.5" /></span>
+              <span className="mt-5"><span className="link-quiet !text-[14px]">Learn more <ArrowRight size={14} strokeWidth={1.6} /></span></span>
             </Link>
           );
         })}
@@ -252,13 +252,13 @@ function ServiceCarousel({ services }: { services: { id: string; slug: string; t
   );
 }
 
-/** How we work: the four steps, numbered in the logo blue. */
+/** How we work: the four steps, numbered in ink. */
 function Steps() {
   return (
     <ol className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-4 sm:gap-10">
       {STEPS.map(([title, line], i) => (
         <li key={title} className="flex gap-5 border-t border-basil-edge pt-5 sm:block">
-          <span className="font-display text-[26px] italic leading-none text-basil">0{i + 1}</span>
+          <span className="font-display text-[26px] italic leading-none text-basil-ink">0{i + 1}</span>
           <span className="block min-w-0 sm:mt-5"><b className="block text-[16px] font-medium text-basil-ink">{title}</b><span className="mt-1.5 block text-[15px] leading-relaxed text-basil-muted">{line}</span></span>
         </li>
       ))}
@@ -270,7 +270,7 @@ function Steps() {
 function PartnerMark({ name, logo }: { name: string; logo: string }) {
   const [failed, setFailed] = useState(false);
   return logo && !failed
-    ? <img src={logo} alt={name} onError={() => setFailed(true)} className="max-h-full max-w-full object-contain opacity-80 transition duration-300 hover:opacity-100" />
+    ? <img src={logo} alt={name} onError={() => setFailed(true)} className="partner-logo max-h-full max-w-full object-contain" />
     : <span className="truncate text-center text-[10px] font-medium text-basil-muted sm:text-[13px]">{name}</span>;
 }
 
@@ -327,9 +327,9 @@ export function GlanceCard({ title, url, link, poster: saved, sub, index, shape,
         <button type="button" onClick={() => (onOpen ? onOpen() : url ? setOn(true) : link && window.open(link, '_blank', 'noopener'))} aria-label={url ? `Play ${title}` : `Open the ${title} gallery`} title={title} className="group relative block h-full w-full overflow-hidden rounded-[6px] border-0 p-0 transition-shadow duration-500 hover:shadow-[0_18px_40px_-22px_rgba(10,47,92,0.55)]" style={{ background: gradient(index) }}>
           {poster && <img src={poster} alt="" className="zoom-img absolute inset-0 h-full w-full object-cover object-top" />}
           {!poster && link && <span aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center gap-1 text-white/85"><Camera size={26} /><span className="text-[10px] font-bold uppercase tracking-[0.18em]">Photo gallery</span></span>}
-          {/* minimal overlay: a thin fade at the very bottom, a small play icon in the corner */}
-          <span className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/60 to-transparent" />
-          {url && <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white transition group-hover:bg-white group-hover:text-[#11141A]"><Play size={11} /></span>}
+          {/* minimal overlay: a navy-to-clear fade under the caption, a small play icon in the corner */}
+          <span className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#072B4E]/85 via-[#072B4E]/30 to-transparent" />
+          {url && <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white transition group-hover:bg-white group-hover:text-[#0E1726]"><Play size={11} /></span>}
           <span className="absolute inset-x-2.5 bottom-2 truncate text-left text-[11px] font-medium leading-tight text-white/90 sm:text-[12px]">
             {sub && shape === 'landscape' && <span className="mr-1 text-white/65">{sub} ·</span>}{title}
           </span>

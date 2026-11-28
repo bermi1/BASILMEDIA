@@ -48,10 +48,10 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative overflow-hidden bg-basil-night text-white/70">
+    <footer className="relative overflow-hidden bg-basil-night text-white/75">
       <div className="container-bm grid grid-cols-2 gap-x-6 gap-y-8 gap-y-10 pb-12 pt-16 sm:pt-24 lg:grid-cols-[1.6fr_1fr_1fr_1.6fr] lg:gap-12">
         <div className="col-span-2 flex flex-col gap-3.5 lg:col-span-1">
-          <img src={s.logo_reverse_url && !s.logo_reverse_url.endsWith('/logo-reverse.svg') ? s.logo_reverse_url : '/brand/basil-media-logo-white.svg'} alt="Basil Media — Health Education Innovation" className="h-16 w-auto self-start sm:h-20" />
+          <img src="/brand/basil-media-logo-white.svg" alt="Basil Media — Health Education Innovation" className="h-16 w-auto self-start sm:h-20" />
           <p className="m-0 max-w-[380px] text-[14px] leading-relaxed">{s.footer_about}</p>
           <SocialRow />
         </div>
@@ -74,17 +74,17 @@ export function Footer() {
           <form onSubmit={(e) => (e.preventDefault(), quickSubscribe())} className="mt-1 flex gap-2 rounded-full border border-white/20 bg-white/[0.06] p-1 pl-2 transition focus-within:border-[#8CCBFA]/70">
             <label className="sr-only" htmlFor="foot-sub">{t('phoneOrEmail')}</label>
             <input id="foot-sub" value={contact} onChange={(e) => setContact(e.target.value)} placeholder={t('phoneOrEmail')} className="min-w-0 flex-1 border-0 bg-transparent px-2.5 text-white outline-none placeholder:text-white/45" />
-            <button type="submit" className="rounded-full border-0 bg-basil px-5 py-2.5 text-[14px] font-medium text-white transition hover:bg-[#0A64A6]">{t('subscribe')}</button>
+            <button type="submit" className="rounded-full border-0 bg-white px-5 py-2.5 text-[14px] font-medium text-[#0E1726] transition hover:bg-[#F6F3EE]">{t('subscribe')}</button>
           </form>
           {msg && <span role="status" className="text-sm text-white/80">{msg}</span>}
         </div>
       </div>
-      <div className="container-bm flex flex-wrap justify-between gap-x-4 gap-y-2 border-t border-white/10 py-6 text-[12px] text-white/55">
+      <div className="container-bm flex flex-wrap justify-between gap-x-4 gap-y-2 border-t border-white/10 py-6 text-[12px] text-white/65">
         <span>© {new Date().getFullYear()} Basil Media · Dar es Salaam · <span>Designed &amp; powered by <b className="font-medium text-white/80">Bermi Techs</b></span></span>
         <span className="flex flex-wrap gap-4">
-          <Link to="/privacy" className="text-white/55 no-underline hover:text-white">{t('privacy')}</Link>
-          <Link to="/privacy/face-search" className="text-white/55 no-underline hover:text-white">{t('faceData')}</Link>
-          <Link to="/login" className="text-white/55 no-underline hover:text-white">{t('login')}</Link>
+          <Link to="/privacy" className="text-white/65 no-underline hover:text-white">{t('privacy')}</Link>
+          <Link to="/privacy/face-search" className="text-white/65 no-underline hover:text-white">{t('faceData')}</Link>
+          <Link to="/login" className="text-white/65 no-underline hover:text-white">{t('login')}</Link>
         </span>
       </div>
     </footer>

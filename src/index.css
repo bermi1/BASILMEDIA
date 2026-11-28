@@ -6,15 +6,21 @@
 :root {
   --bm-ice: 234 243 252; --bm-mist: 245 249 254; --bm-line: 220 232 245; --bm-edge: 207 224 243;
   --bm-ink: 11 27 51; --bm-muted: 74 93 120; --bm-blue: 15 110 194;
+  --bm-deep: 10 47 92; --bm-night: 6 30 61; --bm-sky: 124 192 245; --bm-soft: 95 169 236; --bm-bright: 43 134 218; --bm-haze: 191 221 248; --bm-frost: 214 232 250;
   --font-display: "Inter Tight", Inter, system-ui, sans-serif;
 }
-/* Public site (.theme-auto, and .pub for pop-ups portalled outside it): the two brand colours, blue and white.
-   Near-black ink on white, pale-blue tinted surfaces and hairlines, the exact logo blue as the accent, deep navy
-   for the rich blue bands. Headings in Newsreader.
-   The dark sections inside the site (film player, footer) re-declare the light values so their white cards stay light. */
+/* Public site (.theme-auto, and .pub for pop-ups portalled outside it). One disciplined palette:
+     logo blue #0C71B9 (hover / small text #0A5A94) · one flat navy #072B4E · sky #8CCBFA (text on navy only)
+     paper #F6F3EE (warm alternate surface) · ice #EEF5FB (How we work only) · hairline #E4E0D8
+     ink #0E1726 · muted #556070 · white base.
+   Roughly 65% white + paper, 25% ink, 8% navy, 2% logo blue. Every older blue token (deep, night, sky, soft,
+   bright, haze, frost) collapses onto this set here; :root above keeps the back office exactly as it was.
+   The dark sections (film player, footer) re-declare the same values so their white cards stay light. */
 .theme-auto, .pub, .theme-auto :is(.on-dark, .bg-basil-night, footer) {
-  --bm-ice: 238 245 251; --bm-mist: 243 248 253; --bm-line: 224 234 244; --bm-edge: 199 216 233;
-  --bm-ink: 17 20 26; --bm-muted: 84 96 114; --bm-blue: 12 113 185;
+  --bm-ice: 238 245 251; --bm-mist: 246 243 238; --bm-line: 228 224 216; --bm-edge: 207 201 190;
+  --bm-ink: 14 23 38; --bm-muted: 85 96 112; --bm-blue: 12 113 185;
+  --bm-deep: 10 90 148; --bm-night: 7 43 78; --bm-sky: 140 203 250; --bm-soft: 140 203 250; --bm-bright: 12 113 185; --bm-haze: 140 203 250; --bm-frost: 238 245 251;
+  --bm-navy: #072B4E; --bm-paper: #F6F3EE;
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
 }
 /* text colour set on the site wrapper too, so it follows dark mode (body sits outside it) */
@@ -31,7 +37,7 @@
   /* site pictures fade in when loaded (main.tsx marks them); already-cached ones show at once */
   .theme-auto img:not([data-loaded]):not([src^="data:"]):not([src$=".svg"]) { opacity: 0; }
   .theme-auto img { transition: opacity .35s ease; }
-  :focus-visible { outline: 3px solid #5FA9EC; outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 3px solid rgb(var(--bm-soft)); outline-offset: 2px; border-radius: 6px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   }
@@ -71,39 +77,45 @@
 .theme-auto :where(h2, h3, h4, b.font-display, strong.font-display, .font-display:is(.font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black)),
 .pub :where(h2, h3, h4, b.font-display, strong.font-display, .font-display:is(.font-medium, .font-semibold, .font-bold, .font-extrabold, .font-black)) { font-weight: 500; }
 .theme-auto :is(h1, h1.font-display), .pub :is(h1, h1.font-display) { font-weight: 400; letter-spacing: -0.018em; }
-/* brand accent: highlighted words in the logo blue, italic; a lighter sky blue on dark surfaces (film, footer) */
+.theme-auto :focus-visible, .pub :focus-visible { outline-color: #0C71B9; }
+.theme-auto :is(.band-navy, .on-dark, footer, .band-blue) :focus-visible, .pub .on-dark :focus-visible { outline-color: #8CCBFA; }
+/* brand accent: the italic accent word in the logo blue; sky on navy, white on the blue panel */
 .theme-auto .text-glow, .pub .text-glow { color: #0C71B9; font-style: italic; }
 .theme-auto :is(.on-dark, .bg-basil-night, footer) .text-glow, .pub .on-dark .text-glow { color: #8CCBFA; }
+/* the small section labels stay in the logo blue (the client's request) */
 .theme-auto .kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; color: #0C71B9; }
 .theme-auto :is(.h-section, h2.h-section, h1.h-section) { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.08; font-weight: 400; letter-spacing: -0.018em; }
 .theme-auto .lede { font-size: 16px; line-height: 1.65; color: rgb(var(--bm-muted)); max-width: 62ch; }
 .theme-auto .section { padding-top: 72px; padding-bottom: 72px; }
 @media (min-width: 640px) { .theme-auto .section { padding-top: 104px; padding-bottom: 104px; } }
 .theme-auto .container-bm { max-width: 1200px; }
+
+/* Buttons: exactly two styles. Primary = solid logo blue (hover #0A5A94), secondary = ink hairline outline.
+   On navy, the blue panel and photos: white solid (.btn-white) + white outline (.btn-ghost). No glows, no lifts. */
 .theme-auto :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-ghost), .pub :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-ghost) {
   min-height: 48px; border-radius: 999px; padding-left: 24px; padding-right: 24px; font-size: 15px; font-weight: 500; box-shadow: none; gap: 8px;
-  transition: background-color .25s ease, border-color .25s ease, color .25s ease, box-shadow .35s var(--ease-out), transform .35s var(--ease-out);
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
 }
-.theme-auto .btn-primary, .pub .btn-primary { background: rgb(var(--bm-blue)); color: #fff; border: 1px solid transparent; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 6px 16px -10px rgba(12,113,185,.7); }
-.theme-auto .btn-primary:hover, .pub .btn-primary:hover { background: #0A64A6; color: #fff; transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 12px 26px -12px rgba(12,113,185,.75); }
-.theme-auto .btn-outline, .pub .btn-outline { background: transparent; color: rgb(var(--bm-ink)); border: 1px solid rgb(var(--bm-ink) / 0.22); }
-.theme-auto .btn-outline:hover, .pub .btn-outline:hover { border-color: rgb(var(--bm-blue)); color: rgb(var(--bm-blue)); background: rgb(var(--bm-ice)); }
-.theme-auto :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-ghost):active { transform: translateY(0) scale(.98); }
-/* on dark surfaces (the film, the player): white primary, hairline secondary */
-.theme-auto .btn-white, .pub .btn-white { background: #fff; color: #11141A; border: 1px solid #fff; }
-.theme-auto .btn-white:hover, .pub .btn-white:hover { background: #fff; color: #0A2F5C; transform: translateY(-1px); box-shadow: 0 12px 26px -14px rgba(0,0,0,.45); }
-.theme-auto .btn-ghost, .pub .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.45); }
+.theme-auto .btn-primary, .pub .btn-primary { background: #0C71B9; color: #fff; border: 1px solid #0C71B9; box-shadow: none; }
+.theme-auto .btn-primary:hover, .pub .btn-primary:hover { background: #0A5A94; border-color: #0A5A94; color: #fff; }
+.theme-auto .btn-outline, .pub .btn-outline { background: transparent; color: #0E1726; border: 1px solid rgba(14,23,38,.28); }
+.theme-auto .btn-outline:hover, .pub .btn-outline:hover { border-color: #072B4E; color: #072B4E; background: transparent; }
+.theme-auto :is(.btn, .btn-primary, .btn-outline, .btn-white, .btn-ghost):active { transform: scale(.98); }
+.theme-auto .btn-white, .pub .btn-white { background: #fff; color: #0E1726; border: 1px solid #fff; }
+.theme-auto .btn-white:hover, .pub .btn-white:hover { background: #F6F3EE; border-color: #F6F3EE; color: #0E1726; }
+.theme-auto .btn-ghost, .pub .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.6); }
 .theme-auto .btn-ghost:hover, .pub .btn-ghost:hover { border-color: #fff; color: #fff; background: rgba(255,255,255,.08); }
-/* header: frosted white with a hairline; clear (no line, white words) over the film and the blue page openings on
+
+/* header: frosted white with a hairline; clear (white words) over the film and the photo page openings on
    computers, until you scroll */
-.site-header { background: rgba(255,255,255,.86); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
-  border-bottom: 1px solid rgb(var(--bm-line)); box-shadow: 0 10px 30px -24px rgba(10,47,92,.35);
-  transition: background-color .35s ease, border-color .35s ease, box-shadow .35s ease; }
-/* phones: solid white (the header sits above the film and the blue openings, never over them) */
+.site-header { background: rgba(255,255,255,.9); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+  border-bottom: 1px solid rgb(var(--bm-line));
+  transition: background-color .35s ease, border-color .35s ease; }
+/* phones: solid white (the header sits above the film and the page openings, never over them) */
 @media (max-width: 639px) { .site-header { background: #fff; } }
 @media (min-width: 640px) { .site-header.is-clear, .theme-auto .site-header.is-clear { background: transparent; border-bottom-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .site-menu { background: #fff; }
-.tab-bar { background: rgba(255,255,255,.92); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
+.tab-bar { background: rgba(255,255,255,.94); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); }
 .nav-link { position: relative; padding: 6px 0; transition: color .2s ease; }
 .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-out); }
 .nav-link:hover::after, .nav-link.is-active::after { transform: scaleX(1); }
@@ -111,70 +123,89 @@
 .theme-auto .site-header.is-clear .nav-link.is-active { color: #fff; }
 /* form fields: square-ish, hairline */
 .theme-auto .field-light { border-radius: 4px; }
-/* filter / choice chips: hairline outline; the chosen one is tinted in the logo blue */
+/* filter / choice chips: hairline outline; the chosen one is outlined in the logo blue */
 .theme-auto .chip, .pub .chip { border: 1px solid rgb(var(--bm-line)); background: transparent; color: rgb(var(--bm-muted)); font-weight: 400; transition: all .2s ease; }
 .theme-auto .chip:hover, .pub .chip:hover { border-color: rgb(var(--bm-edge)); color: rgb(var(--bm-ink)); }
-.theme-auto .chip.is-on, .pub .chip.is-on { border-color: rgb(var(--bm-blue)); background: rgb(var(--bm-ice)); color: rgb(var(--bm-blue)); font-weight: 500; }
-/* text link with an arrow */
+.theme-auto .chip.is-on, .pub .chip.is-on { border-color: #0C71B9; background: #fff; color: #0C71B9; font-weight: 500; }
+/* text links ("Our story", "All work", "Learn more", "Details"): logo blue, an underline that draws in on hover */
 :where(.theme-auto .link-quiet) { display: inline-flex; }
-.theme-auto .link-quiet { align-items: center; gap: 6px; font-size: 15px; font-weight: 500; color: rgb(var(--bm-ink)); text-decoration: none; border-bottom: 1px solid rgb(var(--bm-ink) / 0.2); padding-bottom: 2px;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat; transition: color .2s ease, background-size .4s var(--ease-out); }
-.theme-auto .link-quiet:hover { color: rgb(var(--bm-blue)); background-size: 100% 1px; }
+.theme-auto .link-quiet { align-items: center; gap: 6px; font-size: 15px; font-weight: 500; color: #0C71B9; text-decoration: none; border-bottom: 0; padding-bottom: 3px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat, linear-gradient(rgba(12,113,185,.25), rgba(12,113,185,.25)) 0 100% / 100% 1px no-repeat;
+  transition: color .2s ease, background-size .45s var(--ease-out); }
+.theme-auto :is(.link-quiet:hover, .group:hover .link-quiet) { color: #0A5A94; background-size: 100% 1px, 100% 1px; }
 .theme-auto .link-quiet svg { transition: transform .3s var(--ease-out); }
-.theme-auto .link-quiet:hover svg { transform: translateX(3px); }
+.theme-auto :is(.link-quiet:hover, .group:hover .link-quiet) svg { transform: translateX(3px); }
 .theme-auto ::selection { background: rgb(var(--bm-blue) / 0.18); }
 
-/* ---------- Blue + white rhythm ----------
-   .band-navy  the rich deep-blue band (work showcase, page openings, vision) — white words, sky-blue accents
-   .band-blue  the confident logo-blue panel (booking)
-   .band-pale  the soft pale-blue section
-   Inside a band the light-surface utilities are re-pointed so the same markup reads well on blue. */
+/* ---------- Section rhythm ----------
+   white  ↔  .band-paper (#F6F3EE, the warm alternate)   ·   .band-ice (#EEF5FB, How we work only)
+   .band-navy  the one flat navy (#072B4E): work showcase, About opening + vision, footer — never two touching
+   .band-blue  the one flat logo-blue "act" panel (booking)
+   Inside a band the light-surface utilities are re-pointed so the same markup reads well on it. */
 .theme-auto, .pub { --ease-out: cubic-bezier(.22, 1, .36, 1); }
-.theme-auto .band-pale { background: rgb(var(--bm-ice)); }
-.theme-auto .band-navy { color: #fff; background-color: #082850;
-  background-image: radial-gradient(90% 70% at 88% 0%, rgba(20,96,170,.45) 0%, rgba(20,96,170,0) 60%), linear-gradient(180deg, #0A2F5C 0%, #061E3D 100%); }
-.theme-auto .band-blue { color: #fff; background-color: #0C71B9; background-image: radial-gradient(80% 90% at 100% 0%, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 55%), linear-gradient(135deg, #0C71B9 0%, #0A5E9B 100%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 40px 80px -40px rgba(10,47,92,.55); }
+.theme-auto :is(.band-paper, .band-pale) { background: #F6F3EE; }
+.theme-auto .band-ice { background: #EEF5FB; }
+.theme-auto .band-navy { color: #fff; background: #072B4E; }
+.theme-auto .band-blue { color: #fff; background: #0C71B9; }
 .theme-auto :is(.band-navy, .band-blue) :is(.text-basil-ink, h1, h2, h3):not(input, select, textarea, .keep-light, .keep-light *) { color: #fff; }
-.theme-auto .band-navy :is(.text-basil-muted, .lede):not(.keep-light, .keep-light *) { color: rgba(255,255,255,.74); }
+.theme-auto .band-navy :is(.text-basil-muted, .lede):not(.keep-light, .keep-light *) { color: rgba(255,255,255,.78); }
 .theme-auto .band-blue :is(.text-basil-muted, .lede):not(.keep-light, .keep-light *) { color: #fff; }
 .theme-auto .band-navy .kicker { color: #8CCBFA; }
-.theme-auto .band-blue .kicker { color: #fff; opacity: 1; }
+.theme-auto .band-blue .kicker { color: #fff; }
 .theme-auto .band-navy .text-glow { color: #8CCBFA; }
-.theme-auto .band-blue .text-glow { color: #D3EAFC; }
-.theme-auto :is(.band-navy, .band-blue) :is(.border-basil-line, .border-basil-edge) { border-color: rgba(255,255,255,.16); }
+.theme-auto .band-blue .text-glow { color: #fff; }
+.theme-auto :is(.band-navy, .band-blue) :is(.border-basil-line, .border-basil-edge) { border-color: rgba(255,255,255,.18); }
 .theme-auto :is(.band-navy, .band-blue) .border-basil-ink { border-color: #fff; }
 .theme-auto :is(.band-navy, .band-blue) :is(.hover\:text-basil-ink:hover, .hover\:border-basil-ink:hover) { color: #fff; border-color: #fff; }
 .theme-auto :is(.band-navy, .band-blue) .bg-basil-mist { background-color: rgba(255,255,255,.06); }
-.theme-auto :is(.band-navy, .band-blue) .link-quiet { color: #fff; border-color: rgba(255,255,255,.35); }
+.theme-auto :is(.band-navy, .band-blue) .link-quiet { color: #fff; background-image: linear-gradient(currentColor, currentColor), linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)); }
 .theme-auto .band-navy .link-quiet:hover { color: #8CCBFA; }
-.theme-auto .band-navy .btn-outline { color: #fff; border-color: rgba(255,255,255,.4); }
+.theme-auto .band-navy .btn-outline { color: #fff; border-color: rgba(255,255,255,.6); }
 .theme-auto .band-navy .btn-outline:hover { border-color: #fff; background: rgba(255,255,255,.08); color: #fff; }
-/* footer: the deepest navy, lit softly from the top, with a fine logo-blue line along its top edge */
-.theme-auto footer.bg-basil-night { background-image: radial-gradient(70% 60% at 15% 0%, rgba(12,113,185,.28) 0%, rgba(12,113,185,0) 60%), linear-gradient(180deg, #0A2F5C 0%, #061E3D 70%); }
-.theme-auto footer.bg-basil-night::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, rgba(140,203,250,0) 0%, rgba(140,203,250,.55) 50%, rgba(140,203,250,0) 100%); }
+
+/* Photo page openings: a full-bleed picture under the one navy, fading to clear on the right (left-aligned words
+   sit on at least ~88% navy, so white titles and sky labels stay well above AA). */
+.theme-auto .photo-hero { position: relative; isolation: isolate; color: #fff; background: #072B4E; overflow: hidden; }
+.theme-auto .photo-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.theme-auto .photo-hero::before { content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(0deg, #072B4E 0%, rgba(7,43,78,.92) 38%, rgba(7,43,78,.55) 72%, rgba(7,43,78,.35) 100%); }
+@media (min-width: 768px) {
+  .theme-auto .photo-hero::before { background: linear-gradient(90deg, #072B4E 0%, rgba(7,43,78,.96) 40%, rgba(7,43,78,.66) 62%, rgba(7,43,78,.14) 100%),
+    linear-gradient(180deg, rgba(7,43,78,.55) 0%, rgba(7,43,78,0) 30%); }
+}
+.theme-auto .photo-hero .kicker { color: #8CCBFA; }
+.theme-auto .photo-hero .text-glow { color: #8CCBFA; }
+.theme-auto .photo-hero :is(h1, h2, .text-basil-ink) { color: #fff; }
+.theme-auto .photo-hero :is(.lede, .text-basil-muted) { color: rgba(255,255,255,.84); }
+.theme-auto .photo-hero :is(.border-basil-line, .border-basil-edge) { border-color: rgba(255,255,255,.22); }
+
+/* footer: the one flat navy */
+.theme-auto footer.bg-basil-night { background: #072B4E; }
 .theme-auto footer a { transition: color .2s ease; }
-/* a fine logo-blue hairline: the opening rule of a pale or white section */
-.theme-auto .rule-blue { height: 2px; width: 40px; background: rgb(var(--bm-blue)); }
+/* a fine ink hairline: the opening rule of a quote caption */
+.theme-auto .rule-blue { height: 1px; width: 40px; background: rgb(var(--bm-ink)); }
 
-/* icon chips: the brand blue on a pale-blue tile (sky on white glass inside navy bands) */
-.theme-auto .icon-chip { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px;
-  background: rgb(var(--bm-ice)); color: rgb(var(--bm-blue)); box-shadow: inset 0 0 0 1px rgba(12,113,185,.1); transition: background-color .3s ease, color .3s ease, transform .35s var(--ease-out); }
-.theme-auto .icon-chip.is-sm { width: 32px; height: 32px; border-radius: 9px; }
-.theme-auto .band-pale .icon-chip { background: #fff; }
-.theme-auto .band-navy .icon-chip { background: rgba(255,255,255,.08); color: #8CCBFA; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
-.theme-auto .group:hover .icon-chip { background: rgb(var(--bm-blue)); color: #fff; }
+/* icon tiles: one treatment — paper tile, ink icon (white tile on paper sections, glass + sky inside navy) */
+.theme-auto .icon-chip { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 10px;
+  background: #F6F3EE; color: #0E1726; box-shadow: none; transition: background-color .3s ease, color .3s ease; }
+.theme-auto .icon-chip.is-sm { width: 32px; height: 32px; border-radius: 8px; }
+.theme-auto :is(.band-paper, .band-pale, .band-ice) .icon-chip { background: #fff; }
+.theme-auto .band-navy .icon-chip { background: rgba(255,255,255,.08); color: #8CCBFA; }
 
-/* cards lift 2px with a soft blue-tinted shadow */
+/* partner logos, one treatment everywhere: greyscale at ~70%, full colour on hover */
+.theme-auto .partner-logo { filter: grayscale(1); opacity: .7; transition: filter .35s ease, opacity .35s ease; }
+.theme-auto .partner-logo:hover { filter: none; opacity: 1; }
+
+/* cards: on hover the hairline firms up and a soft navy shadow appears */
 .theme-auto .lift { transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out), border-color .3s ease, background-color .3s ease; }
-.theme-auto .lift:hover { transform: translateY(-2px); border-color: rgba(12,113,185,.28); box-shadow: 0 18px 40px -22px rgba(10,47,92,.38); }
+.theme-auto .lift:hover { transform: translateY(-2px); border-color: rgb(var(--bm-edge)); box-shadow: 0 18px 40px -24px rgba(7,43,78,.35); }
 .theme-auto .glow-card { transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out), border-color .3s ease; }
-.theme-auto .glow-card:hover { transform: translateY(-2px); border-color: rgba(12,113,185,.28); box-shadow: 0 18px 40px -22px rgba(10,47,92,.38); }
+.theme-auto .glow-card:hover { transform: translateY(-2px); border-color: rgb(var(--bm-edge)); box-shadow: 0 18px 40px -24px rgba(7,43,78,.35); }
 /* pictures scale 1.03 inside their frame */
 .theme-auto .zoom img, .theme-auto img.zoom-img { transition: transform .7s var(--ease-out), opacity .35s ease; }
 .theme-auto .zoom:hover img, .theme-auto .group:hover img.zoom-img { transform: scale(1.03); }
-/* crisp image framing with a soft blue-tinted shadow */
-.theme-auto .frame { border-radius: 6px; box-shadow: 0 0 0 1px rgba(10,47,92,.06), 0 30px 60px -36px rgba(10,47,92,.45); }
+/* crisp image framing with a soft navy shadow */
+.theme-auto .frame { border-radius: 6px; box-shadow: 0 0 0 1px rgba(7,43,78,.06), 0 30px 60px -36px rgba(7,43,78,.42); }
 
 @media (prefers-reduced-motion: reduce) {
   .theme-auto :is(.lift, .glow-card, .btn-primary, .btn-white):hover, .theme-auto .zoom:hover img, .theme-auto .group:hover img.zoom-img { transform: none; }
@@ -189,3 +220,6 @@
 /* Light theme only, for now (the dark theme was removed at the client's request). */
 :root { color-scheme: light; }
 
+
+/* video placeholders on the public site: the one flat navy instead of the back office's blue gradient */
+:is(.theme-auto, .pub) .vembed { background: #072B4E !important; }

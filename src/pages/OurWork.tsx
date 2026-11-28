@@ -39,7 +39,7 @@ export default function OurWork() {
 
   return (
     <>
-      <PageHero kicker={t('ourWork')} title={<>Every frame, <span className="text-glow">on purpose.</span></>} />
+      <PageHero kicker={t('ourWork')} photo="/media/work/work-5-poster.webp" photoPosition="50% 30%" title={<>Every frame, <span className="text-glow">on purpose.</span></>} sub="Films and photo galleries by Basil Media." />
       <section className="container-bm pb-16 pt-8 sm:pb-24 sm:pt-12">
         <div role="tablist" aria-label="Work type" className="mb-5 flex gap-8 sm:mb-6">
           {tabs.map(([k, items]) => (

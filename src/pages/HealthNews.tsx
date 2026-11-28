@@ -11,6 +11,7 @@ import { useSeo } from '@/hooks/useSeo';
 import { fmtDate } from '@/lib/format';
 import { Media } from '@/components/Media';
 import { Reveal } from '@/components/Reveal';
+import { PageHero } from '@/components/PageHero';
 import { SubscribeForm } from '@/components/SubscribeForm';
 
 const DESKS = [
@@ -38,15 +39,11 @@ export default function HealthNews() {
   return (
     <>
       <section>
-        <div className="band-navy"><motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="container-bm flex flex-wrap items-end gap-8 pb-12 pt-[104px] sm:gap-12 sm:pb-16 sm:pt-[160px]">
-          <div className="min-w-0 flex-[1_1_520px]">
-            <div className="kicker">Basil Brief · Live from verified newsrooms</div>
-            <h1 className="mb-0 mt-4 max-w-[15ch] text-[clamp(30px,3.8vw,50px)] leading-[1.02]">News that moves <span className="text-glow">Tanzania forward.</span></h1>
-            <p className="lede m-0 mt-5 sm:mt-6">Collected automatically through the day from trusted newsrooms: only recent stories, only with their own photo, always credited and linked to the original.</p>
-            <div className="mt-8"><Link to="/subscribe" className="btn-white">Subscribe free</Link></div>
-          </div>
-          <NewsStats />
-        </motion.div></div>
+        <PageHero kicker="Basil Brief · Live from verified newsrooms" photo="/img/work/health-summit-2026.webp" photoPosition="50% 55%" aside={<NewsStats />}
+          title={<>News that moves <span className="text-glow">Tanzania forward.</span></>}
+          sub="Collected automatically through the day from trusted newsrooms: only recent stories, only with their own photo, always credited and linked to the original.">
+          <div className="mt-8"><Link to="/subscribe" className="btn-white">Subscribe free</Link></div>
+        </PageHero>
         <div className="container-bm">
           <div role="tablist" aria-label="News desks" className="scrollbar-none -mx-5 flex gap-7 overflow-x-auto border-b border-basil-line px-5 pt-6 sm:mx-0 sm:gap-9 sm:px-0 sm:pt-8">
             {DESKS.map((d) => (
@@ -173,7 +170,7 @@ function NewsStats() {
     [String(st.sources), 'verified sources'],
   ];
   return (
-    <div className="w-full flex-[0_1_360px] border-t border-basil-line pt-5">
+    <div className="w-full flex-[0_1_360px] rounded-[6px] bg-[#072B4E]/90 p-5 backdrop-blur-sm sm:p-6">
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-6">
         {tiles.map(([v, l]) => (
           <div key={l}>

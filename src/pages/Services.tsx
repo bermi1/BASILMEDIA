@@ -33,7 +33,7 @@ export default function Services() {
 
   return (
     <>
-      <PageHero kicker={t('services')} title={<>One team, from brief <span className="text-glow">to final cut.</span></>} sub="Every service, one crew, one invoice." />
+      <PageHero kicker={t('services')} photo="/img/services/event-coverage-team.webp" photoPosition="50% 30%" title={<>One team, from brief <span className="text-glow">to final cut.</span></>} sub="Every service, one crew, one invoice." />
 
       <section className="container-bm section">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -46,7 +46,7 @@ export default function Services() {
                     <span className="icon-chip"><Icon size={20} strokeWidth={1.5} /></span>
                     <b className="mt-6 font-display text-[24px] leading-tight text-basil-ink sm:mt-8">{s.title}</b>
                     <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-basil-muted">{s.short}</span>
-                    <span className="mt-auto flex items-center gap-1.5 pt-6 text-[14px] text-basil-ink transition group-hover:text-basil">Details <ArrowRight size={14} strokeWidth={1.6} className="transition-transform duration-300 group-hover:translate-x-0.5" /></span>
+                    <span className="mt-auto pt-6"><span className="link-quiet !text-[14px]">Details <ArrowRight size={14} strokeWidth={1.6} /></span></span>
                   </span>
                 </button>
               </Reveal>
@@ -55,21 +55,26 @@ export default function Services() {
         </div>
       </section>
 
-      <section className="band-pale">
+      <section className="band-ice">
         <div className="container-bm section">
           <div className="kicker">How we work</div>
           <h2 className="h-section m-0 mb-10 mt-3 sm:mb-14">Four steps, <span className="text-glow">no surprises</span></h2>
           <Reveal><ol className="m-0 grid list-none grid-cols-1 gap-8 p-0 sm:grid-cols-4 sm:gap-10">
             {STEPS.map(([title, text], i) => (
               <li key={title} className="border-t border-basil-edge pt-5">
-                <span className="font-display text-[26px] italic leading-none text-basil">0{i + 1}</span>
+                <span className="font-display text-[26px] italic leading-none text-basil-ink">0{i + 1}</span>
                 <b className="mt-5 block text-[16px] font-medium">{title}</b>
                 <span className="mt-1.5 block text-[15px] leading-relaxed text-basil-muted">{text}</span>
               </li>
             ))}
           </ol></Reveal>
-          <Link to="/#book" className="btn-primary mt-12 w-full sm:w-auto">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
         </div>
+      </section>
+
+      {/* a white closing line before the navy footer */}
+      <section className="container-bm flex flex-wrap items-center justify-between gap-6 py-14 sm:py-20">
+        <p className="m-0 font-display text-[24px] leading-tight text-basil-ink sm:text-[28px]">Have a project <span className="text-glow">in mind?</span></p>
+        <Link to="/#book" className="btn-primary w-full sm:w-auto">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
       </section>
 
       <Sheet open={!!cur} onClose={close} title={cur?.title ?? ''}>

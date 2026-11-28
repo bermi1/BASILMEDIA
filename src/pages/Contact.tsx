@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Clock, Loader2, Mail, MapPin, MessageSquareText, Navigation, Phone, Send } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Clock, Loader2, Mail, MapPin, MessageSquareText, Navigation, Phone, Send } from 'lucide-react';
+import { PageHero } from '@/components/PageHero';
 import { Sheet } from '@/os/ui';
 import { useSettings } from '@/hooks/useData';
 import { useSeo } from '@/hooks/useSeo';
@@ -23,7 +24,7 @@ export default function Contact() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [err, setErr] = useState('');
   const [sheet, setSheet] = useState(false);
-  const mapSrc = s.map_embed_url || `https://www.google.com/maps?q=${encodeURIComponent(s.address)}&output=embed`;
+  const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Basil Media, ${s.address}`)}`;
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address)}`;
 
   const send = async () => {
@@ -90,13 +91,9 @@ export default function Contact() {
 
   return (
     <div>
-      <section className="band-navy">
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="container-bm pb-12 pt-[104px] sm:pb-16 sm:pt-[160px]">
-          <div className="kicker">{t('contact')} · Karibu</div>
-          <h1 className="mb-0 mt-4 max-w-[15ch] text-[clamp(30px,3.8vw,50px)] leading-[1.02]">Let’s talk about <span className="text-glow">your next moment.</span></h1>
-          <p className="lede m-0 mt-5 flex items-center gap-2 sm:mt-6"><Clock size={16} strokeWidth={1.6} />{s.office_hours || 'We reply within one working day.'}</p>
-        </motion.div>
-      </section>
+      <PageHero kicker={<>{t('contact')} · Karibu</>} photo="/img/team/basil-media-team.webp" photoPosition="50% 35%"
+        title={<>Let’s talk about <span className="text-glow">your next moment.</span></>}
+        sub={<span className="flex items-center gap-2"><Clock size={16} strokeWidth={1.6} />{s.office_hours || 'We reply within one working day.'}</span>} />
 
       <div className="container-bm relative grid gap-8 pb-16 pt-10 sm:gap-10 sm:pb-24 sm:pt-14 lg:grid-cols-[1fr_1.1fr] lg:items-start lg:gap-16">
         <div className="flex flex-col gap-8">
@@ -109,19 +106,19 @@ export default function Contact() {
             ))}
           </div>
 
-          <button type="button" onClick={() => setSheet(true)} className="flex items-center gap-4 rounded-[8px] border-0 bg-basil p-4 text-left text-white shadow-[0_14px_30px_-18px_rgba(12,113,185,0.9)] lg:hidden [&_.text-basil-muted]:text-white/85">
+          <button type="button" onClick={() => setSheet(true)} className="flex items-center gap-4 rounded-[8px] border-0 bg-basil p-4 text-left text-white transition hover:bg-[#0A5A94] lg:hidden [&_.text-basil-muted]:text-white">
             <MessageSquareText size={20} strokeWidth={1.5} />
             <span className="flex-1"><b className="block font-display text-[20px]">{t('sendMessage')}</b><span className="text-[13px] text-basil-muted">Booking, quotation, partnership…</span></span>
             <Send size={18} strokeWidth={1.5} />
           </button>
-          <div className="overflow-hidden rounded-[8px] border border-basil-line bg-white">
-            <div className="relative hidden h-[280px] sm:block">
-              <iframe title="Basil Media office on the map" src={mapSrc} className="h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-            </div>
-            <div className="flex items-center gap-3 p-3.5 sm:p-4">
+          {/* The studio: a photo and the address on paper (an embedded map often loads blank — no empty box) */}
+          <div className="grid overflow-hidden rounded-[8px] border border-basil-line bg-[#F6F3EE] sm:grid-cols-[200px_1fr]">
+            <img src="/img/services/editing-studio.webp" alt="Inside the Basil Media studio" loading="lazy" className="hidden h-full min-h-[220px] w-full object-cover object-[50%_30%] sm:block" />
+            <div className="flex flex-col gap-4 p-5 sm:p-7">
               <span className="icon-chip is-sm"><MapPin size={17} strokeWidth={1.6} /></span>
-              <div className="min-w-0 flex-1"><b className="block font-medium">Basil Media studio</b><span className="text-sm text-basil-muted">{s.address}</span></div>
-              <a href={directions} target="_blank" rel="noreferrer" className="btn-outline !min-h-[40px] !px-4 !text-[14px]">Directions</a>
+              <div><b className="block font-display text-[22px] font-medium leading-tight">Basil Media studio</b><span className="mt-1.5 block text-[15px] leading-relaxed text-basil-muted">{s.address}</span>
+                {s.office_hours && <span className="mt-1 block text-[13.5px] text-basil-muted">{s.office_hours}</span>}</div>
+              <a href={mapLink} target="_blank" rel="noreferrer" className="link-quiet mt-auto self-start">Open in Maps <ArrowUpRight size={15} strokeWidth={1.6} /></a>
             </div>
           </div>
           <div className="hidden flex-col gap-3 border-t border-basil-line pt-6 sm:flex sm:flex-row sm:items-center sm:justify-between">
@@ -130,7 +127,7 @@ export default function Contact() {
           </div>
         </div>
 
-        <div className="frame hidden border-t-2 border-basil bg-white p-5 sm:p-8 lg:sticky lg:top-28 lg:block">{form}</div>
+        <div className="frame hidden bg-white p-5 sm:p-8 lg:sticky lg:top-28 lg:block">{form}</div>
       </div>
       <Sheet open={sheet} onClose={() => setSheet(false)} title={t('sendMessage')}>{form}</Sheet>
     </div>

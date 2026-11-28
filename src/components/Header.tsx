@@ -1,5 +1,5 @@
 // Plain editorial header: logo left, a few text links, one "Book a session" button. Frosted white with a hairline
-// underneath; over the landing-page film and the deep-blue page openings (computers) it is clear with white text
+// underneath; over the landing-page film and the photo page openings (computers) it is clear with white text
 // until you scroll.
 // Phones: a simple full-screen menu.
 import { useEffect, useState } from 'react';
@@ -48,7 +48,7 @@ export function Header() {
         <div className="flex items-center gap-2 sm:gap-5">
           <button type="button" onClick={() => setLang(lang === 'en' ? 'sw' : 'en')} aria-label="Switch language" className={`hidden border-0 bg-transparent p-0 text-[13px] font-medium tracking-[0.06em] sm:block ${clear ? 'text-white/80 hover:text-white' : 'text-basil-muted hover:text-basil-ink'}`}>{lang === 'en' ? 'SW' : 'EN'}</button>
           <Link to="/find-me" className={`hidden whitespace-nowrap text-[14.5px] no-underline xl:block ${clear ? 'text-white/85 hover:text-white' : 'text-basil-ink/75 hover:text-basil-ink'}`}>{t('findPhotos')}</Link>
-          <Link to="/#book" className={`flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[14px] font-medium no-underline transition-[background-color,color,box-shadow,transform] duration-300 hover:-translate-y-px sm:px-5 ${clear ? 'bg-basil text-white hover:bg-[#0A64A6] hover:text-white sm:bg-white sm:text-[#0A2F5C] sm:hover:bg-white sm:hover:text-[#0A2F5C] sm:hover:shadow-[0_10px_24px_-12px_rgba(0,0,0,0.5)]' : 'bg-basil text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] hover:bg-[#0A64A6] hover:text-white hover:shadow-[0_10px_24px_-12px_rgba(12,113,185,0.7)]'}`}><span className="sm:hidden">Book</span><span className="hidden sm:inline">{t('book')}</span></Link>
+          <Link to="/#book" className={`flex h-10 items-center whitespace-nowrap rounded-full px-4 text-[14px] font-medium no-underline transition-colors duration-200 sm:px-5 ${clear ? 'bg-basil text-white hover:bg-[#0A5A94] hover:text-white sm:bg-white sm:text-[#0E1726] sm:hover:bg-[#F6F3EE] sm:hover:text-[#0E1726]' : 'bg-basil text-white hover:bg-[#0A5A94] hover:text-white'}`}><span className="sm:hidden">Book</span><span className="hidden sm:inline">{t('book')}</span></Link>
           <button type="button" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className={`-mr-2 flex h-10 w-10 items-center justify-center border-0 bg-transparent lg:hidden ${ink}`}>{open ? <X size={22} strokeWidth={1.6} /> : <Menu size={22} strokeWidth={1.6} />}</button>
         </div>
       </div>

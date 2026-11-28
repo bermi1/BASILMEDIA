@@ -5,24 +5,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Brand tokens taken from the Basil Media design (logo blue + white). The light-surface tokens (ice, mist,
-        // line, edge, ink, muted) are CSS variables so the public site can follow the visitor's dark mode (index.css).
+        // Brand tokens (logo blue + white). Every token is a CSS variable: :root holds the back-office values and
+        // .theme-auto / .pub (index.css) collapse them onto the public site's palette (logo blue, one flat navy,
+        // sky for text on navy, paper, ice, ink, muted).
         basil: {
           // the accent: #0F6EC2 in the back office, the exact logo blue #0C71B9 on the public site (index.css)
           DEFAULT: 'rgb(var(--bm-blue) / <alpha-value>)',
-          deep: '#0A2F5C',
-          night: '#061E3D',
+          deep: 'rgb(var(--bm-deep) / <alpha-value>)',
+          night: 'rgb(var(--bm-night) / <alpha-value>)',
           ice: 'rgb(var(--bm-ice) / <alpha-value>)',
           mist: 'rgb(var(--bm-mist) / <alpha-value>)',
-          sky: '#7CC0F5',
-          soft: '#5FA9EC',
-          bright: '#2B86DA',
+          sky: 'rgb(var(--bm-sky) / <alpha-value>)',
+          soft: 'rgb(var(--bm-soft) / <alpha-value>)',
+          bright: 'rgb(var(--bm-bright) / <alpha-value>)',
           line: 'rgb(var(--bm-line) / <alpha-value>)',
           edge: 'rgb(var(--bm-edge) / <alpha-value>)',
           ink: 'rgb(var(--bm-ink) / <alpha-value>)',
           muted: 'rgb(var(--bm-muted) / <alpha-value>)',
-          haze: '#BFDDF8',
-          frost: '#D6E8FA',
+          haze: 'rgb(var(--bm-haze) / <alpha-value>)',
+          frost: 'rgb(var(--bm-frost) / <alpha-value>)',
         },
         gold: '#C9A84C',
         // Second brand accent: warm "sun" gold, used sparingly for highlights and live moments.

@@ -1,5 +1,5 @@
-// Pop-up player for a film or photo gallery: the piece plays large (portrait films stay tall), with its
-// category, title, client and description beside it, and a short "want something like this?" booking form.
+// Pop-up player for a film or photo gallery on the flat navy: the piece plays large (~75vw on computers; portrait
+// films stay tall) with the arrows outside its frame, and its category, title, client and description beneath it, and a short "want something like this?" booking form.
 // ← / → move through the list, Esc or the backdrop closes it. Used by Our Work and the landing page.
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -34,7 +34,7 @@ export function WorkPlayer({ items, index, onIndex, onClose }: { items: WorkPiec
       {open && (
         <motion.div key="work-player" role="dialog" aria-modal="true" aria-label={items[index!].title}
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-          className="pub on-dark fixed inset-0 z-[90] overflow-y-auto bg-[#061E3D]" onClick={(e) => e.target === e.currentTarget && onClose()}>
+          className="pub on-dark fixed inset-0 z-[90] overflow-y-auto bg-[#072B4E]" onClick={(e) => e.target === e.currentTarget && onClose()}>
           <Piece key={items[index!].id} item={items[index!]} many={items.length > 1}
             onPrev={() => onIndex((index! - 1 + items.length) % items.length)} onNext={() => onIndex((index! + 1) % items.length)} onClose={onClose} />
         </motion.div>
@@ -49,51 +49,62 @@ function Piece({ item, many, onPrev, onNext, onClose }: { item: WorkPiece; many:
   const [book, setBook] = useState(false);
   const portrait = item.shape === 'portrait';
   const isVideo = !!item.url;
-  const btn = 'flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white transition hover:border-white';
+  const btn = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/40 bg-transparent text-white transition hover:border-white hover:bg-white/10';
+  // Landscape films and galleries play at ~75% of the screen width on computers (never taller than the screen
+  // allows); portrait films keep their height cap. The arrows sit outside the frame, never on the picture.
+  const frame = portrait
+    ? 'h-[min(78vh,760px)] aspect-[9/16] max-w-full [&>*]:h-full'
+    : 'w-full lg:w-[min(75vw,calc((100vh-190px)*16/9))]';
   return (
     <motion.div initial={{ opacity: 0, y: 24, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto flex min-h-full w-full max-w-[1180px] flex-col justify-center gap-4 px-3 py-14 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center lg:gap-8 lg:py-10"
+      className="mx-auto flex min-h-full w-full flex-col items-center justify-center gap-6 px-3 py-16 sm:px-6 lg:gap-8 lg:py-12"
       onClick={(e) => e.target === e.currentTarget && onClose()}>
       <button type="button" onClick={onClose} aria-label="Close" className={`${btn} fixed right-3 top-3 z-10 sm:right-5 sm:top-5`}><X size={20} /></button>
 
-      {/* THE PIECE */}
-      <div className="relative flex items-center justify-center">
-        {isVideo ? (
-          <div className={`overflow-hidden rounded-[4px] bg-black ${portrait ? 'h-[min(78vh,760px)] aspect-[9/16] max-w-full [&>*]:h-full' : 'w-full'}`}>
-            <VideoEmbed url={item.url} title={item.title} poster={poster} autoPlay aspect={portrait ? '9 / 16' : '16 / 9'} />
-          </div>
-        ) : (
-          <a href={item.link} target="_blank" rel="noreferrer" className="group relative block w-full overflow-hidden rounded-[4px]">
-            {poster
-              ? <img src={poster} alt={item.title} className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
-              : <span className="flex aspect-[16/10] w-full items-center justify-center bg-white/5 text-white/80"><Camera size={36} /></span>}
-            <span className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-medium text-[#11141A]">Open the gallery <ExternalLink size={14} /></span>
-          </a>
-        )}
-        {many && (
-          <>
-            <button type="button" onClick={onPrev} aria-label="Previous" className={`${btn} absolute left-1 top-1/2 -translate-y-1/2 sm:-left-2 lg:-left-6`}><ChevronLeft size={20} /></button>
-            <button type="button" onClick={onNext} aria-label="Next" className={`${btn} absolute right-1 top-1/2 -translate-y-1/2 sm:-right-2 lg:-right-6`}><ChevronRight size={20} /></button>
-          </>
-        )}
+      {/* THE PIECE, with the arrows outside its frame on computers */}
+      <div className="flex w-full items-center justify-center gap-4 xl:gap-6">
+        {many && <button type="button" onClick={onPrev} aria-label="Previous" className={`${btn} hidden lg:flex`}><ChevronLeft size={20} /></button>}
+        <div className={`relative ${portrait ? '' : 'w-full lg:w-auto'}`}>
+          {isVideo ? (
+            <div className={`overflow-hidden rounded-[4px] bg-black ${frame}`}>
+              <VideoEmbed url={item.url} title={item.title} poster={poster} autoPlay aspect={portrait ? '9 / 16' : '16 / 9'} />
+            </div>
+          ) : (
+            <a href={item.link} target="_blank" rel="noreferrer" className={`group relative block overflow-hidden rounded-[4px] ${frame}`}>
+              {poster
+                ? <img src={poster} alt={item.title} className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
+                : <span className="flex aspect-[16/10] w-full items-center justify-center bg-white/5 text-white/80"><Camera size={36} /></span>}
+              <span className="absolute bottom-4 left-4 flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-[13px] font-medium text-[#0E1726]">Open the gallery <ExternalLink size={14} /></span>
+            </a>
+          )}
+        </div>
+        {many && <button type="button" onClick={onNext} aria-label="Next" className={`${btn} hidden lg:flex`}><ChevronRight size={20} /></button>}
       </div>
 
-      {/* ABOUT IT + BOOK */}
-      <aside className="flex flex-col gap-3 text-white">
-        <span className="text-[12px] uppercase tracking-[0.14em] text-white/60">{item.sub}</span>
-        <h2 className="m-0 font-display text-[26px] leading-tight sm:text-[26px]">{item.title}</h2>
-        {item.client && <p className="m-0 text-[13px] text-white/60">For {item.client}</p>}
-        <p className="m-0 text-[14.5px] leading-relaxed text-white/80">
-          {item.desc || (isVideo ? 'Filmed, edited and delivered by the Basil Media crew in Dar es Salaam.' : 'Photographed and delivered by Basil Media as a private online gallery.')}
-        </p>
+      {/* ABOUT IT + BOOK — beneath the piece, as wide as a landscape film */}
+      <aside className="grid w-full max-w-[min(75vw,1080px)] gap-6 text-white max-lg:max-w-[640px] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-[12px] uppercase tracking-[0.14em] text-[#8CCBFA]">{item.sub}</span>
+            {many && <span className="flex gap-2 lg:hidden">
+              <button type="button" onClick={onPrev} aria-label="Previous" className={btn}><ChevronLeft size={20} /></button>
+              <button type="button" onClick={onNext} aria-label="Next" className={btn}><ChevronRight size={20} /></button>
+            </span>}
+          </div>
+          <h2 className="m-0 font-display text-[26px] leading-tight sm:text-[26px]">{item.title}</h2>
+          {item.client && <p className="m-0 text-[13px] text-white/70">For {item.client}</p>}
+          <p className="m-0 text-[14.5px] leading-relaxed text-white/80">
+            {item.desc || (isVideo ? 'Filmed, edited and delivered by the Basil Media crew in Dar es Salaam.' : 'Photographed and delivered by Basil Media as a private online gallery.')}
+          </p>
+        </div>
         <AnimatePresence mode="wait" initial={false}>
           {book ? (
             <motion.div key="form" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
               <BookingForm interest={{ title: item.title, category: item.sub }} />
             </motion.div>
           ) : (
-            <motion.div key="cta" className="mt-1 flex flex-wrap gap-2" exit={{ opacity: 0 }}>
-              <button type="button" onClick={() => setBook(true)} className="btn-white border-0">Book something like this <ArrowRight size={16} strokeWidth={1.8} /></button>
+            <motion.div key="cta" className="flex flex-wrap content-start gap-2 lg:justify-end lg:pt-6" exit={{ opacity: 0 }}>
+              <button type="button" onClick={() => setBook(true)} className="btn-white">Book something like this <ArrowRight size={16} strokeWidth={1.8} /></button>
               {!isVideo && item.link && <a href={item.link} target="_blank" rel="noreferrer" className="btn-ghost">View photos <ExternalLink size={14} /></a>}
             </motion.div>
           )}

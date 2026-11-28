@@ -16,7 +16,7 @@ function qr(data: string) {
   const n = q.getModuleCount();
   let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#0A2F5C"/></svg>`)}`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#0E1726"/></svg>`)}`;
 }
 
 export function ChatWidget() {
@@ -64,10 +64,13 @@ export function ChatWidget() {
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat options' : 'Chat with us'} className="relative flex h-11 items-center gap-2 rounded-full border border-basil-line bg-white px-3 text-[14px] font-normal text-basil-ink shadow-[0_6px_18px_-10px_rgba(17,20,26,0.3)] transition hover:border-basil-edge md:h-12 md:px-4">
-        {open ? <X size={20} /> : <span className="text-[#1FA855]"><WhatsApp width={20} height={20} /></span>}
-        <span className="hidden md:inline">{open ? 'Close' : 'Chat with us'}</span>
-      </motion.button>
+      {/* a compact 48px circle on every screen; its label shows only on hover */}
+      <div className="group relative">
+        <motion.button type="button" whileTap={{ scale: 0.94 }} onClick={() => setOpen(!open)} aria-expanded={open} aria-label={open ? 'Close chat options' : 'Chat with us'} className="flex h-12 w-12 items-center justify-center rounded-full border border-basil-line bg-white p-0 text-basil-ink shadow-[0_8px_20px_-10px_rgba(7,43,78,0.35)] transition hover:border-basil-edge">
+          {open ? <X size={20} /> : <span className="flex text-[#1FA855]"><WhatsApp width={22} height={22} /></span>}
+        </motion.button>
+        {!open && <span role="tooltip" className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 hidden -translate-y-1/2 whitespace-nowrap rounded-full bg-[#0E1726] px-3 py-1.5 text-[13px] text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 md:block">Chat with us</span>}
+      </div>
     </div>
   );
 }

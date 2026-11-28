@@ -102,7 +102,7 @@ function InterestForm({ t, f, set, state, err, send }: FormBits) {
             <label><span className="sr-only">Phone or email</span><input className={input} value={f.contact} onChange={set('contact')} placeholder="Phone or email" autoComplete="tel" /></label>
             <label className="col-span-2"><span className="sr-only">Your inquiry</span><textarea rows={3} className={`${input} h-auto resize-y py-2.5`} value={f.message} onChange={set('message')} /></label>
             <label><span className="sr-only">{t('date')} (optional)</span><input type="date" className={`${input} text-[13.5px]`} value={f.date} onChange={set('date')} min={new Date().toISOString().slice(0, 10)} /></label>
-            <button type="submit" disabled={state === 'sending'} className="flex h-11 items-center justify-center gap-2 rounded-full border-0 bg-white px-5 text-[14.5px] font-medium text-[#11141A] disabled:opacity-70">
+            <button type="submit" disabled={state === 'sending'} className="flex h-11 items-center justify-center gap-2 rounded-full border-0 bg-white px-5 text-[14.5px] font-medium text-[#0E1726] disabled:opacity-70">
               {state === 'sending' ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}{state === 'sending' ? 'Sending…' : 'Send'}
             </button>
             {err && <p role="alert" className="col-span-2 m-0 text-[13px] font-medium text-white">{err}</p>}

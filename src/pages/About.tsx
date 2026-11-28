@@ -61,8 +61,8 @@ export default function About() {
         </figure>
       </Reveal>
 
-      {/* WHAT WE DO */}
-      <section className="band-pale">
+      {/* WHAT WE DO — on paper */}
+      <section className="band-paper">
         <div className="container-bm section">
           <div className="kicker">What we do</div>
           <h2 className="h-section m-0 mt-3"><Accent>Our services</Accent></h2>
@@ -93,7 +93,7 @@ export default function About() {
           </div>
           <ul className="m-0 list-none border-b border-basil-line p-0">
             {FOCUS.map(({ icon: Icon, name }) => (
-              <li key={name} className="group flex items-center gap-4 border-t border-basil-line py-4 font-display text-[20px] text-basil-ink transition-colors duration-300 hover:text-basil sm:py-5 sm:text-[24px]">
+              <li key={name} className="flex items-center gap-4 border-t border-basil-line py-4 font-display text-[20px] text-basil-ink sm:py-5 sm:text-[24px]">
                 <span className="icon-chip is-sm"><Icon size={17} strokeWidth={1.6} /></span>{name}
               </li>
             ))}
@@ -130,8 +130,8 @@ export default function About() {
         </section>
       )}
 
-      {/* CLOSING LINE — plain words and one button */}
-      <section className="band-pale"><div className="container-bm section text-center">
+      {/* CLOSING LINE — plain words and one button, on paper before the navy footer */}
+      <section className="band-paper"><div className="container-bm section text-center">
         <p className="mx-auto m-0 max-w-[22ch] font-display text-[26px] !font-normal leading-[1.15] text-basil-ink sm:text-[36px]">Basil Media — Empowering the next generation <span className="text-glow">through media.</span></p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Link to="/#book" className="btn-primary">{t('book')} <ArrowRight size={16} strokeWidth={1.8} /></Link>
@@ -147,5 +147,5 @@ export default function About() {
 /** Partner logo, or the name if there is no logo or it fails to load. */
 function Logo({ name, src }: { name: string; src: string }) {
   const [bad, setBad] = useState(false);
-  return src && !bad ? <img src={src} alt={name} onError={() => setBad(true)} className="max-h-10 max-w-[130px] object-contain opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0" /> : <>{name}</>;
+  return src && !bad ? <img src={src} alt={name} onError={() => setBad(true)} className="partner-logo max-h-10 max-w-[130px] object-contain" /> : <>{name}</>;
 }

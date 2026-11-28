@@ -34,7 +34,7 @@ export function WorkShowcase({ items, onOpen }: { items: ShowItem[]; onOpen: (i:
     <div>
       {/* PLAYER — the chosen piece, big */}
       <motion.div
-        className="relative aspect-square w-full touch-pan-y overflow-hidden rounded-[8px] bg-[#061E3D] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_40px_80px_-40px_rgba(0,0,0,0.6)] sm:aspect-[16/9] lg:aspect-auto lg:h-[540px]"
+        className="relative aspect-square w-full touch-pan-y overflow-hidden rounded-[8px] bg-[#072B4E] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_40px_80px_-40px_rgba(0,0,0,0.6)] sm:aspect-[16/9] lg:aspect-auto lg:h-[540px]"
         drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.18}
         onDragEnd={(_, d) => { if (d.offset.x < -60) go(i + 1); else if (d.offset.x > 60) go(i - 1); }}
       >
@@ -71,8 +71,8 @@ export function WorkShowcase({ items, onOpen }: { items: ShowItem[]; onOpen: (i:
                   <span className={`relative block aspect-[16/10] overflow-hidden rounded-[6px] bg-basil-mist transition-shadow duration-300 ${k === i ? 'shadow-[0_0_0_1px_rgba(140,203,250,0.7)]' : ''}`}>
                     <Thumb item={x} index={k} />
                                         {k === i
-                      ? <span className="keep-light absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium text-[#0A2F5C]"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-basil" />Now showing</span>
-                      : x.url && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/40 text-white transition group-hover:bg-white group-hover:text-[#11141A]"><Play size={10} /></span>}
+                      ? <span className="keep-light absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-medium text-[#0E1726]"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-basil" />Now showing</span>
+                      : x.url && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/40 text-white transition group-hover:bg-white group-hover:text-[#0E1726]"><Play size={10} /></span>}
                     {k === i && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-[#8CCBFA]" />}
                   </span>
                   <span className="mt-3 block truncate text-[12px] text-basil-muted">{x.sub}</span>
@@ -102,15 +102,15 @@ function Stage({ item, index, onOpen }: { item: ShowItem; index: number; onOpen:
         : poster
           ? <img src={poster} alt="" className={`relative ${media} object-top`} />
           : <span className="relative flex flex-col items-center gap-1 text-white/85"><Camera size={30} /><span className="text-[10px] font-bold uppercase tracking-[0.18em]">Photo gallery</span></span>}
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#061E3D]/85 via-[#061E3D]/30 to-transparent" />
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#072B4E]/85 via-[#072B4E]/30 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-8">
         <div className="min-w-0 text-left">
           <span className="block text-[12px] uppercase tracking-[0.14em] text-white/70">{item.sub}</span>
           <b className="mt-2 line-clamp-2 font-display text-[20px] leading-tight text-white sm:text-[28px]">{item.title}</b>
         </div>
         {item.url
-          ? <button type="button" onClick={onOpen} className="keep-light flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-0 bg-white px-5 text-[14px] font-medium text-[#0A2F5C] transition duration-300 hover:-translate-y-px hover:shadow-[0_12px_26px_-14px_rgba(0,0,0,0.6)]"><Play size={13} /><span className="sm:hidden">Watch</span><span className="hidden sm:inline">Watch full film</span></button>
-          : <button type="button" onClick={onOpen} className="keep-light flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-0 bg-white px-5 text-[14px] font-medium text-[#0A2F5C] transition duration-300 hover:-translate-y-px hover:shadow-[0_12px_26px_-14px_rgba(0,0,0,0.6)]"><ExternalLink size={14} />View photos</button>}
+          ? <button type="button" onClick={onOpen} className="keep-light flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-0 bg-white px-5 text-[14px] font-medium text-[#0E1726] transition duration-300 hover:-translate-y-px hover:shadow-[0_12px_26px_-14px_rgba(0,0,0,0.6)]"><Play size={13} /><span className="sm:hidden">Watch</span><span className="hidden sm:inline">Watch full film</span></button>
+          : <button type="button" onClick={onOpen} className="keep-light flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-0 bg-white px-5 text-[14px] font-medium text-[#0E1726] transition duration-300 hover:-translate-y-px hover:shadow-[0_12px_26px_-14px_rgba(0,0,0,0.6)]"><ExternalLink size={14} />View photos</button>}
       </div>
     </div>
   );

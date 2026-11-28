@@ -10,7 +10,7 @@ export function VideoEmbed({
 }: { url?: string; title: string; poster?: string; autoPlay?: boolean; aspect?: string; className?: string }) {
   const [on, setOn] = useState(autoPlay);
   const v = parseVideo(url);
-  const box = `relative w-full overflow-hidden bg-basil-night ${className}`;
+  const box = `vembed relative w-full overflow-hidden bg-basil-night ${className}`;
 
   if (v.kind === 'none') {
     return (
