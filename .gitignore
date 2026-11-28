@@ -8,3 +8,4 @@ supabase/.temp
 .claude/worktrees/
 tsconfig.tsbuildinfo
 accounts.local.txt
+design-proposal/

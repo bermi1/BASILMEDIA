@@ -10,6 +10,7 @@ import { NotFound } from '@/pages/NotFound';
 // Public pages load with the site, so moving between them is instant (no loading spinner).
 // The staff back office, phone app and signing pages are split out: visitors never download them.
 import Services from '@/pages/Services';
+import HomeProposal from '@/pages/HomeProposal';
 import OurWork from '@/pages/OurWork';
 import About from '@/pages/About';
 import Contact from '@/pages/Contact';
@@ -40,6 +41,7 @@ export default function App() {
               <Route element={<PublicLayout />}>
                 <Route index element={<Home />} />
                 <Route path="services" element={<Services />} />
+                <Route path="proposal" element={<HomeProposal />} />
                 <Route path="our-work" element={<OurWork />} />
                 <Route path="about" element={<About />} />
                 <Route path="contact" element={<Contact />} />

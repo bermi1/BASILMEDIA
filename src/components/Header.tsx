@@ -29,7 +29,7 @@ export function Header() {
     return () => { document.body.style.overflow = prev; };
   }, [open]);
   // Clear over the landing-page film and the blue page openings, on computers, before scrolling.
-  const clear = /^\/($|services$|our-work$|about$|contact$|health-news$)/.test(loc.pathname) && !solid && !open;
+  const clear = /^\/($|services$|our-work$|about$|contact$|health-news$|proposal$)/.test(loc.pathname) && !solid && !open;
   const ink = clear ? 'text-basil-ink sm:text-white' : 'text-basil-ink';
   const links: [string, string][] = [['/services', t('services')], ['/our-work', t('ourWork')], ['/about', t('about')], ['/health-news', 'News'], ['/contact', t('contact')]];
 

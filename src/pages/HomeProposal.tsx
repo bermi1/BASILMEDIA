@@ -1,0 +1,250 @@
+// DESIGN PROPOSAL (not linked anywhere, for client approval): a bolder, international-standard landing page
+// in Basil Media's own identity (Newsreader serif + Inter, logo blue and white). It borrows principles, not
+// looks: a film-led opening, photo-led sections, smooth scroll-in motion, and a work grid whose picture expands
+// smoothly into the player (shared-element animation), sliding from one film to the next.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AnimatePresence, motion, useScroll, useTransform, type Variants } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { useRows, useSettings } from '@/hooks/useData';
+import { HeroSlides } from '@/components/HeroSlides';
+import { VideoEmbed } from '@/components/VideoEmbed';
+import { parseVideo, videoOrientation } from '@/lib/video';
+
+const EASE = [0.22, 1, 0.36, 1] as const;
+const rise: Variants = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } } };
+const stagger: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
+// Basil Media's own display face (Newsreader serif, as on the site) — not a borrowed look
+const display = { fontFamily: '"Newsreader", Georgia, serif', fontWeight: 400, letterSpacing: '-0.025em' } as const;
+
+/** A block that rises into view (like jackiemalvis.com) — triggered a little before it reaches the screen. */
+function Rise({ children, className = '', as = 'div' }: { children: React.ReactNode; className?: string; as?: 'div' | 'section' }) {
+  const M = as === 'section' ? motion.section : motion.div;
+  return <M className={className} variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: '0px 0px -10% 0px' }}>{children}</M>;
+}
+
+const TILES = [
+  { name: 'Video Production', img: '/media/work/work-1-poster.webp' },
+  { name: 'Photography', img: '/img/services/photographer-event.webp' },
+  { name: 'Live Streaming', img: '/img/services/video-crew-conference.webp' },
+  { name: 'Documentaries', img: '/media/work/work-5-poster.webp' },
+  { name: 'Digital Marketing', img: '/img/services/editing-studio.webp' },
+  { name: 'Event Coverage', img: '/img/services/event-coverage-team.webp' },
+];
+
+type Film = { id: string; title: string; category: string; url: string; poster: string; portrait: boolean };
+
+export default function HomeProposal() {
+  const s = useSettings();
+  const { rows: allPartners } = useRows('partners');
+  const partners = allPartners.filter((p, i, a) => a.findIndex((q) => q.name.trim().toLowerCase() === p.name.trim().toLowerCase()) === i);
+  const { rows: projects } = useRows('projects_public', { publishedOnly: true });
+  const { rows: services } = useRows('services', { publishedOnly: true });
+  const films: Film[] = useMemo(() => projects
+    .filter((p) => parseVideo(p.video_url).kind !== 'none' && p.category !== 'Photo Stories')
+    .map((p) => ({ id: p.id, title: p.title, category: p.category, url: p.video_url, poster: p.image_url, portrait: videoOrientation(p.video_url, (p as { orientation?: string }).orientation) === 'portrait' })), [projects]);
+  const [open, setOpen] = useState<number | null>(null);
+  // a design proposal for the client: keep it out of search engines
+  useEffect(() => {
+    const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex, nofollow';
+    document.head.appendChild(m);
+    return () => m.remove();
+  }, []);
+
+  // hero: the wordmark drifts up and fades as you scroll away (subtle parallax)
+  const hero = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: hero, offset: ['start start', 'end start'] });
+  const markY = useTransform(scrollYProgress, [0, 1], [0, 140]);
+  const markO = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+
+  const quote = (s.ceo_message || 'Through the power of visual storytelling, we bring ideas to life, capture meaningful moments, and amplify stories that inspire change.').split(/(?<=\.)\s/)[0].replace(/^“|”$/g, '');
+
+  return (
+    <div className="bg-white text-[#0E1726]">
+      {/* HERO — full-screen film, giant wordmark */}
+      <section ref={hero} className="relative flex h-[78svh] min-h-[460px] items-end overflow-hidden bg-[#072B4E] text-white sm:h-[100svh]">
+        <div className="absolute inset-0"><HeroSlides images={[]} video={s.hero_video_url} /></div>
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, rgba(7,43,78,0.85) 0%, rgba(7,43,78,0.2) 45%, rgba(7,43,78,0.35) 100%)' }} />
+        <motion.div style={{ y: markY, opacity: markO }} className="relative w-full px-5 pb-16 text-center sm:pb-24">
+          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }}
+            className="leading-[0.9]" style={{ ...display, fontSize: 'clamp(60px, 12vw, 200px)' }}>Basil <em className="text-[#8CCBFA]">Media</em></motion.div>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.8 }} className="m-0 mt-4 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8CCBFA] sm:text-[13px]">
+            Film · Photography · Live streaming · Dar es Salaam
+          </motion.p>
+        </motion.div>
+        <a href="#who" aria-label="Scroll down" className="absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/70 no-underline">
+          Scroll <motion.span animate={{ y: [0, 8, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}><ChevronDown size={16} /></motion.span>
+        </a>
+      </section>
+
+      {/* WHO WE ARE — split: bold title + words, team photo */}
+      <Rise as="section" className="mx-auto grid max-w-[1200px] items-center gap-10 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-28">
+        <motion.div variants={rise} id="who">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0C71B9]">Who we are</div>
+          <h2 className="m-0 mt-3 leading-[1.02] text-[#072B4E]" style={{ ...display, fontSize: 'clamp(40px, 5.4vw, 76px)' }}>Stories that move <em className="text-[#0C71B9]">Tanzania</em></h2>
+          <p className="m-0 mt-6 max-w-[52ch] text-[16px] leading-relaxed text-[#556070]">{s.home_about_text}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/about" className="inline-flex h-12 items-center gap-2 bg-[#0C71B9] px-6 text-[13px] font-semibold uppercase tracking-[0.12em] text-white no-underline transition hover:bg-[#0A5A94] hover:text-white">Our story <ArrowRight size={16} /></Link>
+            <Link to="/#book" className="inline-flex h-12 items-center gap-2 border border-[#0E1726]/20 px-6 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#0E1726] no-underline transition hover:border-[#0C71B9] hover:text-[#0C71B9]">Work with us</Link>
+          </div>
+        </motion.div>
+        <motion.div variants={rise} className="relative">
+          <img src={s.about_image_url || '/img/team/basil-media-team.webp'} alt="The Basil Media team" className="aspect-[4/5] w-full object-cover sm:aspect-[5/4]" />
+          <span className="absolute -bottom-4 -left-4 hidden h-24 w-24 bg-[#0C71B9] sm:block" aria-hidden="true" />
+        </motion.div>
+      </Rise>
+
+      {/* SERVICES — photo tiles with big labels (hover: picture zooms, arrow slides) */}
+      <section className="bg-[#F6F3EE] py-20 lg:py-28">
+        <Rise className="mx-auto max-w-[1200px] px-5 sm:px-8">
+          <motion.div variants={rise} className="mb-10 flex items-end justify-between gap-6">
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0C71B9]">What we do</div>
+              <h2 className="m-0 mt-3 leading-none text-[#072B4E]" style={{ ...display, fontSize: 'clamp(36px, 4.6vw, 64px)' }}>Our services</h2>
+            </div>
+            <Link to="/services" className="hidden items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#0C71B9] no-underline sm:inline-flex">All services <ArrowRight size={15} /></Link>
+          </motion.div>
+          <div className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-3">
+            {TILES.map((t) => (
+              <motion.div variants={rise} key={t.name}>
+                <Link to="/services" className="group relative block aspect-[4/3] overflow-hidden bg-[#072B4E] no-underline">
+                  <img src={t.img} alt="" className="h-full w-full object-cover opacity-90 transition duration-700 ease-out group-hover:scale-[1.07] group-hover:opacity-100" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-[#072B4E]/90 via-[#072B4E]/25 to-transparent" />
+                  <span className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 sm:bottom-5 sm:left-5 sm:right-5">
+                    <span className="leading-none text-white" style={{ ...display, fontSize: 'clamp(20px, 2.4vw, 34px)' }}>{t.name}</span>
+                    <ArrowUpRight className="shrink-0 text-[#8CCBFA] transition duration-500 group-hover:-translate-y-1 group-hover:translate-x-1" size={22} />
+                  </span>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </Rise>
+      </section>
+
+      {/* TRUSTED BY — navy band, logos in white, two still rows */}
+      {partners.length > 0 && (
+        <section className="bg-[#072B4E] py-14 text-white sm:py-20">
+          <Rise className="mx-auto max-w-[1200px] px-5 sm:px-8">
+            <motion.div variants={rise} className="mb-8 text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-[#8CCBFA] sm:mb-12">Trusted by Tanzania's leading institutions</motion.div>
+            <motion.ul variants={rise} className="m-0 grid list-none items-center gap-1.5 p-0 sm:gap-2" style={{ gridTemplateColumns: `repeat(${Math.ceil(partners.length / 2)}, minmax(0, 1fr))` }}>
+              {partners.map((p) => (
+                <li key={p.id} className="flex h-12 items-center justify-center bg-white px-2 py-1.5 transition duration-300 hover:-translate-y-0.5 sm:h-16 sm:px-3">
+                  {p.logo_url ? <img src={p.logo_url} alt={p.name} className="max-h-full max-w-full object-contain" /> : <span className="text-center text-[11px] text-[#0E1726]">{p.name}</span>}
+                </li>
+              ))}
+            </motion.ul>
+          </Rise>
+        </section>
+      )}
+
+      {/* SELECTED WORK — grid; the chosen film's picture expands smoothly into the player */}
+      {films.length > 0 && (
+        <section className="py-20 lg:py-28">
+          <Rise className="mx-auto max-w-[1200px] px-5 sm:px-8">
+            <motion.div variants={rise} className="mb-10 flex items-end justify-between gap-6">
+              <div>
+                <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0C71B9]">On film</div>
+                <h2 className="m-0 mt-3 leading-none text-[#072B4E]" style={{ ...display, fontSize: 'clamp(36px, 4.6vw, 64px)' }}>Selected work</h2>
+              </div>
+              <Link to="/our-work" className="hidden items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#0C71B9] no-underline sm:inline-flex">All work <ArrowRight size={15} /></Link>
+            </motion.div>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {films.map((f, i) => (
+                <motion.button variants={rise} key={f.id} type="button" onClick={() => setOpen(i)} className="group block border-0 bg-transparent p-0 text-left">
+                  <motion.div layoutId={`film-${f.id}`} className="relative aspect-video overflow-hidden bg-[#072B4E]">
+                    <img src={f.poster} alt="" className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.05]" />
+                    <span className="absolute inset-0 bg-[#072B4E]/0 transition duration-500 group-hover:bg-[#072B4E]/25" />
+                    <span className="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 scale-90 items-center justify-center rounded-full bg-white/95 text-[#072B4E] opacity-0 transition duration-500 group-hover:scale-100 group-hover:opacity-100"><Play size={18} /></span>
+                  </motion.div>
+                  <span className="mt-3 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0C71B9]">{f.category}</span>
+                  <span className="mt-1 block text-[17px] font-medium leading-snug text-[#0E1726]">{f.title}</span>
+                </motion.button>
+              ))}
+            </div>
+          </Rise>
+        </section>
+      )}
+
+      {/* QUOTE — logo-blue band */}
+      <section className="bg-[#0C71B9] py-20 text-white sm:py-28">
+        <Rise className="mx-auto max-w-[980px] px-5 text-center sm:px-8">
+          <motion.p variants={rise} className="m-0 font-display text-[clamp(24px,3.2vw,42px)] italic leading-[1.3]">“{quote}”</motion.p>
+          <motion.p variants={rise} className="m-0 mt-8 text-[12px] font-semibold uppercase tracking-[0.22em] text-white/80">{s.ceo_name || 'Emmanuel Basil'} · Founder &amp; CEO</motion.p>
+        </Rise>
+      </section>
+
+      {/* FIGURES — counted from the site's own data */}
+      <section className="py-16 sm:py-20">
+        <Rise className="mx-auto grid max-w-[1200px] grid-cols-2 gap-y-10 px-5 sm:px-8 lg:grid-cols-4">
+          {[
+            [partners.length, 'Partner institutions'],
+            [services.length, 'Services under one roof'],
+            [films.length, 'Recent films on show'],
+            [2, 'Languages · EN & SW'],
+          ].map(([n, label]) => (
+            <motion.div variants={rise} key={label as string} className="border-l border-[#E4E0D8] pl-5">
+              <div className="leading-none text-[#072B4E]" style={{ ...display, fontSize: 'clamp(48px, 6vw, 84px)' }}>{String(n).padStart(2, '0')}</div>
+              <div className="mt-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#556070]">{label}</div>
+            </motion.div>
+          ))}
+        </Rise>
+      </section>
+
+      {/* CLOSING CALL */}
+      <section className="bg-[#F6F3EE] py-20 sm:py-28">
+        <Rise className="mx-auto max-w-[1200px] px-5 text-center sm:px-8">
+          <motion.h2 variants={rise} className="m-0 leading-[1.02] text-[#072B4E]" style={{ ...display, fontSize: 'clamp(40px, 6vw, 92px)' }}>Let's tell your <em className="text-[#0C71B9]">story</em></motion.h2>
+          <motion.div variants={rise} className="mt-8 flex justify-center gap-3">
+            <Link to="/#book" className="inline-flex h-12 items-center gap-2 bg-[#0C71B9] px-7 text-[13px] font-semibold uppercase tracking-[0.12em] text-white no-underline transition hover:bg-[#0A5A94] hover:text-white">Book a session <ArrowRight size={16} /></Link>
+          </motion.div>
+        </Rise>
+      </section>
+
+      <FilmViewer films={films} index={open} onIndex={setOpen} />
+    </div>
+  );
+}
+
+/** The player: grows out of the chosen tile (shared layout), slides between films, Esc / ← → work. */
+function FilmViewer({ films, index, onIndex }: { films: Film[]; index: number | null; onIndex: (i: number | null) => void }) {
+  const [dir, setDir] = useState(1);
+  const f = index !== null ? films[index] : null;
+  const go = (d: number) => { if (index === null) return; setDir(d); onIndex((index + d + films.length) % films.length); };
+  useEffect(() => {
+    if (index === null) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onIndex(null); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
+    addEventListener('keydown', k);
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { removeEventListener('keydown', k); document.body.style.overflow = prev; };
+  });
+  return (
+    <AnimatePresence>
+      {f && (
+        <motion.div key="viewer" className="fixed inset-0 z-[90] flex items-center justify-center bg-[#031527] p-4 sm:p-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={(e) => e.target === e.currentTarget && onIndex(null)}>
+          <button type="button" onClick={() => onIndex(null)} aria-label="Close" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-transparent text-white sm:right-8 sm:top-8"><X size={20} /></button>
+          <div className="w-full max-w-[1100px]">
+            <AnimatePresence mode="popLayout" custom={dir} initial={false}>
+              <motion.div key={f.id} custom={dir} initial={{ opacity: 0, x: dir * 80 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * -80 }} transition={{ duration: 0.55, ease: EASE }}>
+                <motion.div layoutId={`film-${f.id}`} className={`mx-auto overflow-hidden bg-black ${f.portrait ? 'h-[70vh] aspect-[9/16] [&>*]:h-full' : 'w-full'}`} transition={{ duration: 0.6, ease: EASE }}>
+                  <VideoEmbed url={f.url} title={f.title} poster={f.poster} autoPlay aspect={f.portrait ? '9 / 16' : '16 / 9'} />
+                </motion.div>
+                <div className="mt-5 flex items-end justify-between gap-4 text-white">
+                  <div>
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#8CCBFA]">{f.category}</div>
+                    <div className="mt-1 text-[18px] font-medium sm:text-[22px]">{f.title}</div>
+                  </div>
+                  {films.length > 1 && (
+                    <div className="flex shrink-0 gap-2">
+                      <button type="button" onClick={() => go(-1)} aria-label="Previous film" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-transparent text-white transition hover:bg-white hover:text-[#072B4E]"><ChevronLeft size={18} /></button>
+                      <button type="button" onClick={() => go(1)} aria-label="Next film" className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-transparent text-white transition hover:bg-white hover:text-[#072B4E]"><ChevronRight size={18} /></button>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
