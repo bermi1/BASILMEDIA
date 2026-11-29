@@ -1,6 +1,6 @@
 // Live health news from WHO, Africa CDC, ReliefWeb, AllAfrica and more — fetched daily, sorted by zone,
 // outbreaks and emergencies flagged as critical. Headlines link to the original source.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, ExternalLink, Info, Radio } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
@@ -34,7 +34,6 @@ const live = new Set<string>(); // desks whose stories came straight from the ne
 export function LiveHealthFeed({ desk = 'health', title = 'Live health news' }: { desk?: string; title?: string }) {
   const [items, setItems] = useState<Item[] | null>(memo[desk] ?? null);
   const [zone, setZone] = useState<(typeof ZONES)[number]['key']>('all');
-  const refreshed = useRef(false);
   const [sources, setSources] = useState<{ name: string; url: string }[]>([]);
   useEffect(() => {
     supabase.from('news_sources').select('name,url').eq('enabled', true).eq('desk', desk).order('name').then(({ data, error }) =>
@@ -59,12 +58,8 @@ export function LiveHealthFeed({ desk = 'health', title = 'Live health news' }: 
         const fresh = all.filter((i) => Date.now() - new Date(i.published_at).getTime() <= win * 36e5);
         const stored = fresh.length >= 5 ? fresh : all;
         if (alive && !live.has(desk) && (stored.length || apiDone)) { memo[desk] = stored; setItems(stored); }
-        // Feed older than 2 hours? Ask the server to update it (it refuses if someone already did recently).
-        const newest = all.reduce((a, i) => (i.fetched_at > a ? i.fetched_at : a), '');
-        if (!refreshed.current && (!newest || Date.now() - new Date(newest).getTime() > 2 * 36e5)) {
-          refreshed.current = true;
-          fetch('/api/news-ingest').then((r) => (r.ok ? r.json() : null)).then((r) => r?.report && load()).catch(() => {});
-        }
+        // Fresh stories come from /api/news (read live from the newsrooms) below; the stored copy is refreshed
+        // by the daily server job, so the page itself no longer asks for an update.
       });
     setItems(memo[desk] ?? null);
     load();
