@@ -7,7 +7,8 @@ import './seed';
 import { CampaignBuilder, CampaignDetail, CampaignsPage } from './campaigns';
 import { InboxPage, LibraryPage, ProviderSettingsPage, SegmentsPage } from './pages';
 
-const ROLES: AppRole[] = ['growth', 'gm_cfo', 'boss'];
+// Menu only: the Boss's short menu leaves campaigns to Growth and the GM/CFO (pages still allow AUDIENCE_ROLES).
+const ROLES: AppRole[] = ['growth', 'gm_cfo'];
 
 export const audienceModule: OsModule = {
   key: 'audience',

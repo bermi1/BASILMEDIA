@@ -13,19 +13,28 @@ import { PortalMenu } from './PortalSwitcher';
 import type { AppRole } from '@/lib/types';
 import { IMPLIED_ROLES } from '@/lib/roles';
 
-const CMS_NAV = [
-  { to: '/os/website', label: 'Overview', Icon: LayoutDashboard, end: true },
-  { to: '/os/website/settings', label: 'Site settings', Icon: Settings2 },
-  { to: '/os/website/projects', label: 'Projects', Icon: Video },
-  { to: '/os/website/services', label: 'Services', Icon: BriefcaseBusiness },
-  { to: '/os/website/partners', label: 'Partners', Icon: Handshake },
-  { to: '/os/website/testimonials', label: 'Testimonials', Icon: MessageSquareQuote },
-  { to: '/os/website/galleries', label: 'Galleries', Icon: Images },
-  { to: '/os/website/news', label: 'Health news', Icon: Newspaper },
-  { to: '/os/website/opportunities', label: 'Opportunities', Icon: BookOpen },
-  { to: '/os/website/events', label: 'Events', Icon: CalendarRange },
-  { to: '/os/website/bookings', label: 'Bookings', Icon: Inbox },
-  { to: '/os/website/subscribers', label: 'Subscribers', Icon: Users },
+// Website CMS menu: only sections that drive something live on the public website, plus the two inboxes.
+const CMS_NAV: { group?: string; items: { to: string; label: string; Icon: typeof LayoutDashboard; end?: boolean }[] }[] = [
+  { items: [
+    { to: '/os/website', label: 'Overview', Icon: LayoutDashboard, end: true },
+    { to: '/os/website/settings', label: 'Site settings', Icon: Settings2 },
+  ] },
+  { group: 'PAGES', items: [
+    { to: '/os/website/services', label: 'Services', Icon: BriefcaseBusiness },
+    { to: '/os/website/projects', label: 'Projects', Icon: Video },
+    { to: '/os/website/partners', label: 'Partners', Icon: Handshake },
+    { to: '/os/website/testimonials', label: 'Testimonials', Icon: MessageSquareQuote },
+    { to: '/os/website/galleries', label: 'Galleries', Icon: Images },
+  ] },
+  { group: 'NEWS PAGE', items: [
+    { to: '/os/website/news', label: 'Basil Media stories', Icon: Newspaper },
+    { to: '/os/website/opportunities', label: 'Opportunities', Icon: BookOpen },
+    { to: '/os/website/events', label: 'Events', Icon: CalendarRange },
+  ] },
+  { group: 'INBOX', items: [
+    { to: '/os/website/bookings', label: 'Bookings', Icon: Inbox },
+    { to: '/os/website/subscribers', label: 'Subscribers', Icon: Users },
+  ] },
 ];
 
 /** Nav items of one portal (role). Each portal keeps its own menu. */
@@ -54,8 +63,12 @@ export function OsLayout() {
       <NavLink to="/os" end className={itemCls} onClick={() => setOpen(false)}><LayoutDashboard size={18} />Home</NavLink>
       {inCms && canEditWebsite ? (
         <>
-          <div className="mb-1 mt-5 px-3 font-mono text-[10px] tracking-[0.18em] text-basil-haze/70">WEBSITE CMS</div>
-          {CMS_NAV.map(({ to, label, Icon, end }) => <NavLink key={to} to={to} end={end} className={itemCls} onClick={() => setOpen(false)}><Icon size={18} />{label}</NavLink>)}
+          {CMS_NAV.map(({ group, items }) => (
+            <div key={group ?? 'cms'}>
+              <div className="mb-1 mt-5 px-3 font-mono text-[10px] tracking-[0.18em] text-basil-haze/70">{group ? `WEBSITE · ${group}` : 'WEBSITE CMS'}</div>
+              {items.map(({ to, label, Icon, end }) => <NavLink key={to} to={to} end={end} className={itemCls} onClick={() => setOpen(false)}><Icon size={18} />{label}</NavLink>)}
+            </div>
+          ))}
         </>
       ) : (
         portalNav.map((m) => (

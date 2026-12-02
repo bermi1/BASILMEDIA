@@ -23,7 +23,7 @@ function H({ children, action }: { children: ReactNode; action?: ReactNode }) {
 }
 
 // ---------- Projects glance (Boss, GM/CFO) ----------
-export function ProjectsGlance({ mine = false }: { mine?: boolean }) {
+export function ProjectsGlance({ mine = false, limit }: { mine?: boolean; limit?: number }) {
   const { userId } = useActing();
   const { rows: projects } = useProjects();
   const { rows: crew } = useCrew();
@@ -31,8 +31,9 @@ export function ProjectsGlance({ mine = false }: { mine?: boolean }) {
   const list = (mine ? visibleProjects(projects, crew, userId, false).filter((p) => p.lead_id === userId) : projects).filter((p) => !['Archive', 'Invoice'].includes(p.stage));
   return (
     <div className="flex flex-col gap-2">
-      {list.map((p) => <ProjectLine key={p.id} p={p} onOpen={() => setOpen(p)} />)}
-      {!list.length && <Empty title="No active projects" />}
+      {list.slice(0, limit).map((p) => <ProjectLine key={p.id} p={p} onOpen={() => setOpen(p)} />)}
+      {limit !== undefined && list.length > limit && <p className="m-0 text-center text-xs text-basil-muted">+ {list.length - limit} more active project{list.length - limit === 1 ? '' : 's'}</p>}
+      {!list.length && <Empty title="No active projects" sub="Projects appear here once a client confirms and work starts." />}
       <Sheet open={!!open} onClose={() => setOpen(null)} title={open?.name ?? ''}>{open && <PhoneProject id={open.id} />}</Sheet>
     </div>
   );

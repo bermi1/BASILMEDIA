@@ -7,24 +7,25 @@ import { ApprovalsPage, BudgetsPage, FinanceOverview, FinanceSettingsPage, MyReq
 import { PageTitle } from '@/os/OsLayout';
 
 const count = (statuses: string[]) => () => countRows('money_requests', { in: { status: statuses } });
+// The Boss has his own short menu (growth/bossModule: Approvals, Money); the rest of finance is run by the GM/CFO and Finance.
 const wrap = (title: string, el: JSX.Element) => <div className="mx-auto max-w-3xl"><PageTitle tag="MONEY" title={title} />{el}</div>;
 
 export const financeModule: OsModule = {
   key: 'finance',
   section: 'MONEY',
   nav: [
-    { to: '/os/approvals', label: 'Approvals', icon: Stamp, roles: ['boss', 'gm_cfo'], badge: count(['gm_review', 'boss_approval']) },
+    { to: '/os/approvals', label: 'Approvals', icon: Stamp, roles: ['gm_cfo'], badge: count(['gm_review']) },
     { to: '/os/approvals/mine', label: 'My money requests', icon: HandCoins, roles: ['gm_cfo', 'finance', 'project_lead', 'staff'] },
-    { to: '/os/finance', label: 'Finance overview', icon: LayoutDashboard, roles: ['boss', 'gm_cfo', 'finance'] },
+    { to: '/os/finance', label: 'Finance overview', icon: LayoutDashboard, roles: ['gm_cfo', 'finance'] },
     { to: '/os/finance/pay', label: 'Pay queue', icon: Banknote, roles: ['finance'], badge: count(['approved']) },
-    { to: '/os/finance/requests', label: 'All requests', icon: Wallet, roles: ['boss', 'gm_cfo', 'finance'] },
+    { to: '/os/finance/requests', label: 'All requests', icon: Wallet, roles: ['gm_cfo', 'finance'] },
     { to: '/os/finance/reconcile', label: 'Reconcile', icon: ClipboardCheck, roles: ['gm_cfo'], badge: count(['retired']) },
-    { to: '/os/finance/invoices', label: 'Invoices', icon: FileText, roles: ['boss', 'finance'] },
+    { to: '/os/finance/invoices', label: 'Invoices', icon: FileText, roles: ['finance'] },
     { to: '/os/finance/quotations', label: 'Quotations', icon: FileSpreadsheet, roles: ['finance', 'account_manager'] },
     { to: '/os/finance/proformas', label: 'Proformas', icon: FileBadge2, roles: ['finance', 'account_manager'] },
     { to: '/os/finance/money', label: 'Income & expenses', icon: ArrowLeftRight, roles: ['finance'] },
-    { to: '/os/finance/budgets', label: 'Budgets', icon: PiggyBank, roles: ['boss', 'gm_cfo', 'finance'] },
-    { to: '/os/finance/payroll', label: 'Payroll', icon: Users, roles: ['boss', 'gm_cfo', 'finance'] },
+    { to: '/os/finance/budgets', label: 'Budgets', icon: PiggyBank, roles: ['gm_cfo', 'finance'] },
+    { to: '/os/finance/payroll', label: 'Payroll', icon: Users, roles: ['gm_cfo', 'finance'] },
     { to: '/os/finance/settings', label: 'Finance settings', icon: Settings2, roles: ['finance'] },
   ],
   routes: [

@@ -9,9 +9,10 @@ import { useRows } from '@/hooks/useData';
 import { NavBadge, PageTitle, usePortalNav } from './OsLayout';
 import { useActing } from './lib/session';
 import { portalMeta } from './PortalSwitcher';
+import { BossToday } from './modules/growth/boss';
 import type { AppRole } from '@/lib/types';
 
-/** Desktop home: the current portal's sections as tiles, plus the other portals one tap away. */
+/** Desktop home: the current portal's sections as tiles (the Boss gets his Today page instead), plus the other portals one tap away. */
 export default function OsHome() {
   const { user, canEditWebsite } = useAuth();
   const { role, roles, setRole } = useActing();
@@ -27,13 +28,13 @@ export default function OsHome() {
 
   return (
     <>
-      <PageTitle tag={`${meta.label.toUpperCase()} PORTAL`} title={`Habari, ${first}`} sub={PORTAL_BLURB[role] ?? 'Run the office. Reach the audience. Tell the story.'}>
+      <PageTitle tag={role === 'boss' ? 'TODAY' : `${meta.label.toUpperCase()} PORTAL`} title={`Habari, ${first}`} sub={role === 'boss' ? new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Dar_es_Salaam' }) : PORTAL_BLURB[role] ?? 'Run the office. Reach the audience. Tell the story.'}>
         <a href={`/app`} className="btn-outline"><Smartphone size={16} />Open on phone</a>
       </PageTitle>
 
       {user?.roles.includes('super_admin') && <AdminOverview fresh={fresh} subs={subs.length} />}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {role === 'boss' ? <BossToday /> : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {nav.flatMap((m) => m.nav).map((n, i) => (
           <motion.div key={n.to} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.025, 0.3) }}>
             <Link to={n.to} className="group flex h-full items-center gap-4 rounded-2xl border border-basil-line bg-white p-4 text-basil-ink no-underline transition hover:-translate-y-0.5 hover:border-basil-soft hover:shadow-card">
@@ -44,9 +45,9 @@ export default function OsHome() {
             </Link>
           </motion.div>
         ))}
-      </div>
+      </div>}
 
-      {canEditWebsite && (
+      {canEditWebsite && role !== 'boss' && (
         <>
           <h2 className="mb-3 mt-8 text-base font-extrabold">Website</h2>
           <div className="grid gap-3 sm:grid-cols-3">

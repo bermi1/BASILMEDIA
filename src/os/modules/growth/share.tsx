@@ -42,10 +42,10 @@ export function ReferenceLibrary() {
       if (edit.id) await updateRow('reference_items', edit.id, row);
       else {
         await insertRow('reference_items', { ...row, cleared: false, cleared_by: null, cleared_at: null });
-        await notifyRole('boss', 'Reference waiting to be cleared', row.title, '/os/share', 'approval');
+        await notifyRole('gm_cfo', 'Reference waiting to be cleared', row.title, '/os/share', 'approval');
       }
       setEdit(null);
-      toast(edit.id ? 'Saved' : 'Added — waiting for boss or GM/CFO to clear it');
+      toast(edit.id ? 'Saved' : 'Added — waiting for the GM/CFO to clear it');
     } catch (e) {
       toast((e as Error).message, 'error');
     }

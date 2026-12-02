@@ -1,6 +1,6 @@
 // Stable exports used by other roles' phone apps: ApprovalsInbox, MyMoneyRequests, CashGlance, MyPayslips.
 // Plus finance-only phone screens used by the GM/CFO and Finance apps.
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, ChevronRight, Fingerprint, Inbox, Plus, Receipt, Wallet } from 'lucide-react';
 import { useActing } from '@/os/lib/session';
 import { useTable } from '@/os/lib/store';
@@ -27,7 +27,11 @@ export function ApprovalsInbox() {
   return <MyMoneyRequests />;
 }
 
-function BossInbox({ fin }: { fin: Fin }) {
+/** Other things waiting for the Boss (e.g. proposal discounts), shown in the same list as money and payroll. */
+export interface InboxExtra { count: number; total: number; node: ReactNode }
+
+/** The Boss's decisions: payroll runs and money requests, plus any `extra` items, under one heading. */
+export function BossInbox({ fin, extra, title = 'Approvals' }: { fin: Fin; extra?: InboxExtra; title?: string }) {
   const { role, userId } = useActing();
   const toast = useToast();
   const name = useNames();
@@ -39,6 +43,7 @@ function BossInbox({ fin }: { fin: Fin }) {
   const total = items.reduce((s, r) => s + Number(r.amount), 0);
   const payroll = fin.runs.filter((r) => r.status === 'reviewed');
   const selected = items.filter((r) => sel.includes(r.id));
+  const waiting = items.length + payroll.length + (extra?.count ?? 0);
   const doApprove = async (by: 'pin' | 'passkey') => {
     const list = approve ?? [];
     for (const r of list) await bossDecide(r.id, 'approve', { verified_by: by }, { role, userId });
@@ -48,11 +53,12 @@ function BossInbox({ fin }: { fin: Fin }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-2">
-        <div><h2 className="m-0 text-xl font-extrabold">Approvals</h2><p className="m-0 text-sm text-basil-muted">{items.length} waiting · {tsh(total)}{items.some((r) => r.reviewed_by) ? ' · checked by GM/CFO' : ''}</p></div>
+        <div><h2 className="m-0 text-xl font-extrabold">{title}</h2><p className="m-0 text-sm text-basil-muted">{waiting ? `${waiting} waiting · ${tsh(total + payroll.reduce((s, r) => s + Number(r.net), 0) + (extra?.total ?? 0))}` : 'Nothing waiting'}</p></div>
         {items.length > 1 && <button type="button" onClick={() => { setSelecting(!selecting); setSel([]); }} className="min-h-[40px] rounded-full border border-basil-edge bg-white px-3 text-sm font-bold">{selecting ? 'Cancel' : 'Select'}</button>}
       </div>
       {payroll.map((run) => <PayrollApprovalCard key={run.id} run={run} />)}
-      {!items.length && !payroll.length && <Empty icon={<CheckCircle2 />} title="All clear" sub="Nothing is waiting for you." />}
+      {extra?.node}
+      {!waiting && <Empty icon={<CheckCircle2 />} title="All clear" sub="Nothing is waiting for your decision. New requests appear here as soon as the GM/CFO sends them." />}
       {selecting
         ? items.map((r) => <RequestRow key={r.id} r={r} fin={fin} onOpen={() => setOpen(r.id)} selected={sel.includes(r.id)} onSelect={() => setSel(sel.includes(r.id) ? sel.filter((x) => x !== r.id) : [...sel, r.id])} />)
         : items.map((r) => <SwipeApproveCard key={r.id} r={r} fin={fin} onOpen={() => setOpen(r.id)} onApprove={() => (r.question ? toast('Waiting for an answer to your question', 'error') : setApprove([r]))} onReject={() => setOpen(r.id)} />)}

@@ -9,10 +9,11 @@ import { footageAtRisk, type FootageCopy, type MediaCard, type Shoot } from './l
 import { FootagePage, PostPage, ProjectPage, ProjectsBoard, ShootsPage, TasksPage } from './pages';
 import { AnnouncementsPage, AttendancePage, DirectoryPage, LeavePage, PeopleHome, SuggestionsPage, WeeklyReportsPage } from './people';
 
-const WORK: AppRole[] = ['boss', 'gm_cfo', 'project_lead', 'staff'];
+// The Boss reaches Projects from his own short menu (growth/bossModule); staff tools are not in it.
+const WORK: AppRole[] = ['gm_cfo', 'project_lead', 'staff'];
 /** Day-to-day production work (the GM/Boss see it inside each project instead). */
 const CREW: AppRole[] = ['project_lead', 'staff'];
-const ALL_STAFF: AppRole[] = ['boss', 'gm_cfo', 'finance', 'project_lead', 'staff', 'storekeeper', 'growth', 'account_manager', 'receptionist', 'driver'];
+const ALL_STAFF: AppRole[] = ['gm_cfo', 'finance', 'project_lead', 'staff', 'storekeeper', 'growth', 'account_manager', 'receptionist', 'driver'];
 
 const atRisk = async () => {
   const [cards, shoots, copies] = await Promise.all([fetchRows<MediaCard>('media_cards'), fetchRows<Shoot>('shoots'), fetchRows<FootageCopy>('footage_copies')]);

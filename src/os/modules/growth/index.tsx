@@ -1,10 +1,12 @@
-// Leadership & growth module: Boss cockpit, CRM/pipeline, Share Studio and the retainer client programme.
-import { BarChart3, BookOpen, Building2, CalendarDays, Crown, FileSignature, FileText, Gavel, Handshake, Inbox, Kanban, LifeBuoy, ListChecks, Repeat, Sparkles, Target } from 'lucide-react';
+// Leadership & growth module: CRM/pipeline, Share Studio and the retainer client programme, the GM/CFO's
+// briefing/scoreboard/decision log, and the Boss's short menu (bossModule).
+import { Navigate } from 'react-router-dom';
+import { BarChart3, BookOpen, Briefcase, Building2, CalendarDays, FileSignature, FileText, Gavel, Handshake, Inbox, Kanban, LifeBuoy, ListChecks, Repeat, Sparkles, Stamp, Target, Users, Wallet } from 'lucide-react';
 import { countRows } from '@/os/lib/store';
 import { PageTitle } from '@/os/OsLayout';
 import type { AppRole } from '@/lib/types';
 import type { OsModule } from '../types';
-import { BossCockpit, DecisionLog, MondayBriefing, Scoreboard } from './boss';
+import { ClientsAndLeads, DecisionLog, MondayBriefing, Scoreboard, bossDecisionCount } from './boss';
 import { Organisations, PipelinePage } from './crm';
 import { ContractsPage, EventsPage, ProposalDoc, TendersPage } from './docs';
 import { ProposalLog } from './proposal-log';
@@ -12,18 +14,18 @@ import { DealRoomAdmin, DealsPage, ReferenceLibrary, ShowcaseBuilder, ShowcasesP
 import { ConcernsBoard, RequestBoardPage, RetainerDetail, RetainersPage } from './retainers';
 import { GrowthInbox } from './phone';
 
-const BOSS: AppRole[] = ['boss', 'gm_cfo'];
-const GROWTH: AppRole[] = ['growth', 'account_manager', 'boss'];
+// The Boss has his own short menu (bossModule below), so these leadership/growth pages are not in it.
+const LEADERS: AppRole[] = ['gm_cfo'];
+const GROWTH: AppRole[] = ['growth', 'account_manager'];
 const InboxPage = () => (<div><PageTitle tag="GROWTH · INBOX" title="Inbox" sub="Website bookings to convert into leads, and retainer client requests." /><GrowthInbox /></div>);
 
 export const growthModule: OsModule = {
   key: 'growth',
   section: 'LEADERSHIP & GROWTH',
   nav: [
-    { to: '/os/boss', label: 'Boss cockpit', icon: Crown, roles: ['boss'] },
-    { to: '/os/boss/briefing', label: 'Monday briefing', icon: BookOpen, roles: BOSS },
-    { to: '/os/boss/scoreboard', label: 'Scoreboard', icon: Target, roles: BOSS },
-    { to: '/os/boss/decisions', label: 'Decision log', icon: Gavel, roles: BOSS },
+    { to: '/os/boss/briefing', label: 'Monday briefing', icon: BookOpen, roles: LEADERS },
+    { to: '/os/boss/scoreboard', label: 'Scoreboard', icon: Target, roles: LEADERS },
+    { to: '/os/boss/decisions', label: 'Decision log', icon: Gavel, roles: LEADERS },
     { to: '/os/growth', label: 'Pipeline', icon: Kanban, roles: GROWTH },
     { to: '/os/growth/inbox', label: 'Inbox', icon: Inbox, roles: GROWTH, badge: () => countRows('client_requests', { eq: { status: 'New' } }) },
     { to: '/os/growth/organisations', label: 'Organisations', icon: Building2, roles: GROWTH },
@@ -39,7 +41,9 @@ export const growthModule: OsModule = {
     { to: '/os/share/deals', label: 'Deal rooms', icon: Handshake, roles: GROWTH },
   ],
   routes: [
-    { path: 'boss', element: <BossCockpit /> },
+    // The old cockpit is now the Boss's home page (/os).
+    { path: 'boss', element: <Navigate to="/os" replace /> },
+    { path: 'boss/clients', element: <ClientsAndLeads /> },
     { path: 'boss/briefing', element: <MondayBriefing /> },
     { path: 'boss/scoreboard', element: <Scoreboard /> },
     { path: 'boss/decisions', element: <DecisionLog /> },
@@ -61,4 +65,21 @@ export const growthModule: OsModule = {
     { path: 'share/deals', element: <DealsPage /> },
     { path: 'share/deals/:id', element: <DealRoomAdmin /> },
   ],
+};
+
+/**
+ * The Boss's whole menu: the few things a studio CEO uses day to day. Home (/os) is the Today page.
+ * Each item opens an existing page; the routes belong to the finance, projects, growth and calendar modules.
+ */
+export const bossModule: OsModule = {
+  key: 'boss',
+  section: 'BOSS',
+  nav: [
+    { to: '/os/approvals', label: 'Approvals', icon: Stamp, roles: ['boss'], badge: bossDecisionCount },
+    { to: '/os/finance', label: 'Money', icon: Wallet, roles: ['boss'] },
+    { to: '/os/projects', label: 'Projects', icon: Briefcase, roles: ['boss'] },
+    { to: '/os/boss/clients', label: 'Clients & leads', icon: Users, roles: ['boss'] },
+    { to: '/os/calendar', label: 'Calendar', icon: CalendarDays, roles: ['boss'] },
+  ],
+  routes: [],
 };

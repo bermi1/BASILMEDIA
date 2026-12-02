@@ -6,88 +6,80 @@ import { useRows, useSettings } from '@/hooks/useData';
 import { save, saveSettings, remove } from '@/lib/db';
 import { uploadFile } from '@/lib/storage';
 import { fmtDate } from '@/lib/format';
-import type { Booking, Gallery, MediaItem, SiteSettings, Stat, Subscriber } from '@/lib/types';
+import type { Booking, Gallery, MediaItem, SiteSettings, Subscriber } from '@/lib/types';
 import { FieldInput, type Field } from './fields';
-import { ResourceManager, IconBtn } from './ResourceManager';
+import { ResourceManager, IconBtn, patchRow } from './ResourceManager';
 import { PageTitle } from '../OsLayout';
 import { useToast } from './toast';
 
 export function CmsOverview() {
-  const counts = {
-    projects: useRows('projects_public').rows.length,
-    partners: useRows('partners').rows.length,
-    galleries: useRows('galleries').rows.length,
-    news: useRows('news_stories').rows.length,
-  };
   const { rows: bookings } = useRows('bookings');
-  const cards: [string, number, string][] = [
-    ['Projects', counts.projects, '/os/website/projects'], ['Partners', counts.partners, '/os/website/partners'],
-    ['Galleries', counts.galleries, '/os/website/galleries'], ['News stories', counts.news, '/os/website/news'],
-    ['Bookings', bookings.length, '/os/website/bookings'],
+  const tiles: [string, number, string, string][] = [
+    ['Services', useRows('services').rows.length, '/os/website/services', 'Home page tiles · Services page'],
+    ['Projects', useRows('projects_public').rows.length, '/os/website/projects', 'Selected work · Our Work'],
+    ['Partners', useRows('partners').rows.length, '/os/website/partners', 'Home page · About'],
+    ['Testimonials', useRows('testimonials').rows.length, '/os/website/testimonials', 'Home page'],
+    ['Galleries', useRows('galleries').rows.length, '/os/website/galleries', 'Find my photos · /g/ links'],
+    ['Bookings', bookings.length, '/os/website/bookings', 'Booking & contact forms'],
   ];
   return (
     <>
-      <PageTitle tag="WEBSITE CMS" title="Overview" sub="Everything on the public website — words, pictures, videos and links — is edited here.">
+      <PageTitle tag="WEBSITE CMS" title="Overview" sub="Everything here changes something on the public website. Site settings holds the words, pictures and contact details.">
         <a href="/" target="_blank" rel="noreferrer" className="btn-outline"><ExternalLink size={16} />Open website</a>
       </PageTitle>
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
-        {cards.map(([l, n, to]) => (
-          <Link key={l} to={to} className="card p-4 text-basil-ink no-underline hover:shadow-card"><div className="font-display text-3xl font-extrabold">{n}</div><div className="text-sm text-basil-muted">{l}</div></Link>
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        {tiles.map(([l, n, to, where]) => (
+          <Link key={l} to={to} className="card min-w-0 p-4 text-basil-ink no-underline hover:shadow-card">
+            <div className="font-display text-3xl font-extrabold">{n}</div>
+            <div className="text-sm font-bold">{l}</div>
+            <div className="mt-0.5 text-xs text-basil-muted">{where}</div>
+          </Link>
         ))}
       </div>
       <div className="card p-5">
-        <div className="mb-3 flex items-center justify-between"><h2 className="m-0 text-lg font-extrabold">Recent bookings</h2><Link to="/os/website/bookings" className="text-sm font-bold">All bookings →</Link></div>
+        <div className="mb-3 flex items-center justify-between gap-3"><h2 className="m-0 text-lg font-extrabold">Recent bookings</h2><Link to="/os/website/bookings" className="shrink-0 text-sm font-bold">All bookings →</Link></div>
         <ul className="m-0 flex list-none flex-col divide-y divide-basil-line p-0">
-          {bookings.slice(0, 6).map((b) => <li key={b.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span><b>{b.name}</b> · {b.service}</span><span className="text-basil-muted">{b.contact} · {fmtDate(b.created_at)}</span></li>)}
-          {!bookings.length && <li className="py-3 text-sm text-basil-muted">No bookings yet. They appear here as soon as someone sends the form.</li>}
+          {bookings.slice(0, 6).map((b) => <li key={b.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm"><span className="min-w-0 break-words"><b>{b.name}</b> · {b.service}</span><span className="min-w-0 break-words text-basil-muted">{b.contact} · {fmtDate(b.created_at)}</span></li>)}
+          {!bookings.length && <li className="py-3 text-sm text-basil-muted">No bookings yet. They appear here as soon as someone sends the booking or contact form.</li>}
         </ul>
       </div>
     </>
   );
 }
 
-const GROUPS: { title: string; fields: Field[] }[] = [
-  { title: 'Hero (home page top)', fields: [
-    { key: 'tagline', label: 'Tagline (first part)', type: 'text' },
-    { key: 'tagline_highlight', label: 'Tagline (highlighted part)', type: 'text' },
-    { key: 'hero_subtitle', label: 'One short line under the headline', type: 'text', wide: true },
-    { key: 'hero_video_url', label: 'Hero video (optional — plays muted behind the headline)', type: 'video', folder: 'hero', help: 'Upload an MP4 or paste a YouTube link. Takes priority over the photos.' },
-    { key: 'hero_images', label: 'Hero photos (team, office, studio)', type: 'images', folder: 'hero', help: 'They rotate behind the home page headline. Landscape photos of the team and office work best.' },
-    { key: 'hero_image_url', label: 'Fallback hero picture', type: 'image', folder: 'site' },
-    { key: 'live_ticker', label: 'Live ticker card', type: 'text', wide: true, help: 'e.g. “Gallery delivered · Tanzania Health Summit · 2,431 photos”. Leave empty to hide.' },
-    { key: 'gallery_popup', label: 'New photos pop-up', type: 'boolean', help: 'When on, visitors see a small pop-up for a photo gallery published in the last 7 days. Off by default.' },
-    { key: 'services_mega_image_url', label: 'Services menu feature picture', type: 'image', folder: 'site' },
+// Only settings the public website still reads. Older keys in the database (tagline, hero photos, stats, mission…)
+// are no longer shown anywhere, so they are not offered here; saving never touches them.
+const GROUPS: { title: string; note?: string; fields: Field[] }[] = [
+  { title: 'Home page', fields: [
+    { key: 'hero_video_url', label: 'Hero film', type: 'video', folder: 'hero', help: 'Plays muted behind the “Basil Media” headline at the top of the home page. Upload an MP4 or paste a YouTube link.' },
+    { key: 'home_about_text', label: '“Stories that move Tanzania” text', type: 'textarea', help: 'The paragraph beside the team photo, under the hero.' },
+    { key: 'hero_subtitle', label: 'Search & sharing description', type: 'text', wide: true, help: 'Not shown on the page: Google and WhatsApp/social link previews use it for the home page.' },
+    { key: 'gallery_popup', label: 'New photos pop-up', type: 'boolean', help: 'When on, visitors see a small pop-up for a Photo Stories project (with a Pixieset link) added in the last 7 days. Off by default.' },
   ] },
-  { title: 'Brand', fields: [
-    { key: 'logo_url', label: 'Logo (on light backgrounds)', type: 'image', folder: 'brand' },
-    { key: 'logo_reverse_url', label: 'Logo (on dark backgrounds)', type: 'image', folder: 'brand' },
-  ] },
-  { title: 'Home · who we are', fields: [
-    { key: 'home_about_title', label: 'Headline', type: 'text', wide: true },
-    { key: 'home_about_text', label: 'Short text', type: 'textarea' },
-  ] },
-  { title: 'About us', fields: [
-    { key: 'about_story', label: 'Company story', type: 'textarea' },
-    { key: 'about_image_url', label: 'About picture', type: 'image', folder: 'site' },
-    { key: 'ceo_name', label: 'CEO name (landing page)', type: 'text' },
+  { title: 'Team photo & CEO', fields: [
+    { key: 'about_image_url', label: 'Team photo', type: 'image', folder: 'site', help: 'Beside the text on the home page and at the top of the About page.' },
+    { key: 'ceo_photo_url', label: 'CEO photo', type: 'image', folder: 'site', help: 'With the quote near the bottom of the home page.' },
+    { key: 'ceo_name', label: 'CEO name', type: 'text' },
     { key: 'ceo_title', label: 'CEO title', type: 'text' },
-    { key: 'ceo_message', label: 'A word from the CEO', type: 'textarea', help: 'Leave empty to use the standard message.' },
-    { key: 'ceo_photo_url', label: 'CEO photo', type: 'image', folder: 'site' },
-    { key: 'mission', label: 'Mission', type: 'textarea' },
-    { key: 'vision', label: 'Vision', type: 'textarea' },
-    { key: 'company_profile_url', label: 'Company profile (PDF)', type: 'file', folder: 'documents' },
-    { key: 'footer_about', label: 'Footer about text', type: 'textarea' },
+    { key: 'ceo_message', label: 'CEO quote', type: 'textarea', help: 'Only the first sentence is shown. Leave empty to use the standard quote.' },
   ] },
-  { title: 'Contact', fields: [
-    { key: 'contact_email', label: 'Email', type: 'text' },
-    { key: 'phone', label: 'Phone', type: 'text' },
-    { key: 'whatsapp', label: 'WhatsApp number', type: 'text', help: 'International format, e.g. +255712345678' },
-    { key: 'address', label: 'Office address', type: 'text' },
-    { key: 'office_hours', label: 'Office hours', type: 'text' },
-    { key: 'map_embed_url', label: 'Google Maps embed URL (optional)', type: 'url', wide: true, help: 'Leave empty to place the pin from the address.' },
+  { title: 'About page', fields: [
+    { key: 'company_profile_url', label: 'Company profile (PDF)', type: 'file', folder: 'documents', help: 'Adds a “Download company profile” button on the About page. Leave empty to hide it.' },
+  ] },
+  { title: 'Contact & bookings', fields: [
+    { key: 'whatsapp', label: 'WhatsApp number', type: 'text', help: 'International format, e.g. +255712345678. Bookings are sent here and the green chat button opens it. If empty, the phone number is used.' },
+    { key: 'phone', label: 'Phone', type: 'text', help: 'Contact page and footer.' },
+    { key: 'contact_email', label: 'Email', type: 'text', help: 'Contact page, footer and the privacy pages.' },
+    { key: 'address', label: 'Office address', type: 'text', wide: true, help: 'Contact page and footer; the map and “Directions” link are placed from it.' },
+    { key: 'office_hours', label: 'Office hours', type: 'text', wide: true, help: 'Contact page and footer. Leave empty to hide.' },
+  ] },
+  { title: 'Header & footer', fields: [
+    { key: 'logo_url', label: 'Logo', type: 'image', folder: 'brand', help: 'Top-left of every page. A square SVG or transparent PNG works best.' },
+    { key: 'footer_about', label: 'Footer text', type: 'textarea', help: 'The short line under the logo in the footer.' },
   ] },
 ];
-const SOCIAL_KEYS = ['instagram', 'youtube', 'facebook', 'linkedin', 'tiktok', 'x'] as const;
+const EDITED_KEYS = GROUPS.flatMap((g) => g.fields.map((f) => f.key));
+const SOCIALS = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['facebook', 'Facebook'], ['linkedin', 'LinkedIn'], ['tiktok', 'TikTok'], ['x', 'X (Twitter)']] as const;
 
 export function SettingsCms() {
   const live = useSettings();
@@ -98,7 +90,9 @@ export function SettingsCms() {
   const commit = async () => {
     setBusy(true);
     try {
-      await saveSettings(d);
+      // Save only what this page edits (plus social links), so older keys are never overwritten.
+      const patch = Object.fromEntries(EDITED_KEYS.map((k) => [k, (d as unknown as Record<string, unknown>)[k]]));
+      await saveSettings({ ...patch, socials: d.socials } as Partial<SiteSettings>);
       toast('Settings saved ✓');
     } catch (e) {
       toast((e as Error).message, 'error');
@@ -106,10 +100,9 @@ export function SettingsCms() {
       setBusy(false);
     }
   };
-  const setStat = (i: number, patch: Partial<Stat>) => setD({ ...d, stats: d.stats.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
   return (
     <>
-      <PageTitle tag="WEBSITE · SETTINGS" title="Site settings" sub="Tagline, pictures, contacts, social accounts and numbers.">
+      <PageTitle tag="WEBSITE · SETTINGS" title="Site settings" sub="Words, pictures, contact details and social links used across the public website.">
         <button type="button" onClick={commit} disabled={busy} className="btn-primary">{busy && <Loader2 size={16} className="animate-spin" />}Save all</button>
       </PageTitle>
       <div className="flex flex-col gap-5">
@@ -118,7 +111,7 @@ export function SettingsCms() {
             <h2 className="m-0 mb-4 text-lg font-extrabold">{g.title}</h2>
             <div className="grid gap-4 md:grid-cols-2">
               {g.fields.map((f) => (
-                <div key={f.key} className={`flex flex-col gap-1.5 ${f.wide || ['textarea', 'image', 'images', 'file'].includes(f.type) ? 'md:col-span-2' : ''}`}>
+                <div key={f.key} className={`flex flex-col gap-1.5 ${f.wide || ['textarea', 'image', 'images', 'video', 'file'].includes(f.type) ? 'md:col-span-2' : ''}`}>
                   <span className="text-sm font-bold text-[#33465F]">{f.label}</span>
                   <FieldInput f={f} value={(d as unknown as Record<string, unknown>)[f.key]} onChange={(v) => setD({ ...d, [f.key]: v })} />
                   {f.help && <span className="text-xs text-basil-muted">{f.help}</span>}
@@ -130,27 +123,13 @@ export function SettingsCms() {
         <section className="card p-5">
           <h2 className="m-0 mb-4 text-lg font-extrabold">Social media</h2>
           <div className="grid gap-4 md:grid-cols-2">
-            {SOCIAL_KEYS.map((k) => (
-              <label key={k} className="flex flex-col gap-1.5 text-sm font-bold capitalize text-[#33465F]">{k === 'x' ? 'X (Twitter)' : k}
+            {SOCIALS.map(([k, label]) => (
+              <label key={k} className="flex flex-col gap-1.5 text-sm font-bold text-[#33465F]">{label}
                 <input className="h-11 rounded-xl border border-basil-edge px-3 font-normal" value={d.socials?.[k] ?? ''} onChange={(e) => setD({ ...d, socials: { ...d.socials, [k]: e.target.value } })} placeholder={`https://${k === 'x' ? 'x' : k}.com/basilmedia`} />
               </label>
             ))}
           </div>
-          <p className="mb-0 mt-3 text-xs text-basil-muted">Leave a link empty to hide that icon.</p>
-        </section>
-        <section className="card p-5">
-          <h2 className="m-0 mb-4 text-lg font-extrabold">Stats band</h2>
-          <div className="flex flex-col gap-2">
-            {d.stats.map((s, i) => (
-              <div key={i} className="flex flex-wrap gap-2">
-                <input aria-label="Number" type="number" className="h-11 w-28 rounded-xl border border-basil-edge px-3" value={s.value} onChange={(e) => setStat(i, { value: Number(e.target.value) })} />
-                <input aria-label="Suffix" className="h-11 w-20 rounded-xl border border-basil-edge px-3" value={s.suffix ?? ''} onChange={(e) => setStat(i, { suffix: e.target.value })} placeholder="+" />
-                <input aria-label="Label" className="h-11 min-w-0 flex-1 rounded-xl border border-basil-edge px-3" value={s.label} onChange={(e) => setStat(i, { label: e.target.value })} />
-                <button type="button" onClick={() => setD({ ...d, stats: d.stats.filter((_, j) => j !== i) })} className="btn-outline h-11 min-h-0 text-red-700">Remove</button>
-              </div>
-            ))}
-            <button type="button" onClick={() => setD({ ...d, stats: [...d.stats, { value: 0, suffix: '', label: 'new stat' }] })} className="btn-outline self-start">Add stat</button>
-          </div>
+          <p className="mb-0 mt-3 text-xs text-basil-muted">Icons in the footer and on the Contact page. Instagram also appears in the chat button and Instagram/YouTube under Our Work. Leave a link empty to hide that icon.</p>
         </section>
         <button type="button" onClick={commit} disabled={busy} className="btn-primary self-start">{busy && <Loader2 size={16} className="animate-spin" />}Save all</button>
       </div>
@@ -166,7 +145,7 @@ export function BookingsCms() {
   const shown = rows.filter((b) => filter === 'all' || b.status === filter);
   return (
     <>
-      <PageTitle tag="WEBSITE · LEADS" title="Bookings & enquiries" sub="Booking form, contact form and gallery selections." >
+      <PageTitle tag="WEBSITE · INBOX" title="Bookings & enquiries" sub="Everything sent through the booking form, the contact form and gallery photo selections.">
         <button type="button" className="btn-outline" onClick={() => downloadCsv('bookings.csv', rows as unknown as Record<string, unknown>[])}><Download size={16} />Export CSV</button>
       </PageTitle>
       <div className="mb-4 flex flex-wrap gap-1.5">
@@ -182,10 +161,10 @@ export function BookingsCms() {
               {b.message && <p className="mb-0 mt-1.5 whitespace-pre-line text-sm text-basil-muted">{b.message}</p>}
             </div>
             <label className="sr-only" htmlFor={`st-${b.id}`}>Status</label>
-            <select id={`st-${b.id}`} value={b.status} onChange={(e) => save('bookings', { id: b.id, status: e.target.value as Booking['status'] }).then(() => toast('Status updated'))} className="h-10 rounded-xl border border-basil-edge bg-white px-2 text-sm capitalize">
+            <select id={`st-${b.id}`} value={b.status} onChange={(e) => patchRow('bookings', b, { status: e.target.value }).then(() => toast('Status updated'), (er: Error) => toast(er.message, 'error'))} className="h-10 rounded-xl border border-basil-edge bg-white px-2 text-sm capitalize">
               {STATUSES.map((s) => <option key={s}>{s}</option>)}
             </select>
-            <IconBtn label="Delete" danger onClick={() => confirm('Delete this booking?') && remove('bookings', b.id)}>✕</IconBtn>
+            <IconBtn label="Delete" danger onClick={() => confirm('Delete this booking?') && remove('bookings', b.id).catch((er: Error) => toast(er.message, 'error'))}>✕</IconBtn>
           </li>
         ))}
         {!shown.length && <li className="rounded-2xl border border-dashed border-basil-edge bg-white p-10 text-center text-basil-muted">No bookings here yet.</li>}
@@ -197,10 +176,10 @@ export function BookingsCms() {
 export function SubscribersCms() {
   const { rows } = useRows('subscribers');
   const toast = useToast();
-  const set = (s: Subscriber, status: Subscriber['status']) => save('subscribers', { id: s.id, status }).then(() => toast('Updated'));
+  const set = (s: Subscriber, status: Subscriber['status']) => patchRow('subscribers', s, { status }).then(() => toast('Updated'), (e: Error) => toast(e.message, 'error'));
   return (
     <>
-      <PageTitle tag="AUDIENCE · SUBSCRIBERS" title="Subscribers" sub={`${rows.length} people · ${rows.filter((r) => r.status === 'active').length} active`}>
+      <PageTitle tag="WEBSITE · INBOX" title="Subscribers" sub={`${rows.length} people · ${rows.filter((r) => r.status === 'active').length} active`}>
         <button type="button" className="btn-outline" onClick={() => downloadCsv('subscribers.csv', rows as unknown as Record<string, unknown>[])}><Download size={16} />Export CSV</button>
       </PageTitle>
       <div className="overflow-x-auto rounded-2xl border border-basil-line bg-white">
@@ -236,7 +215,7 @@ export function GalleriesCms() {
   if (managing) return <GalleryMedia g={managing} onBack={() => setManaging(null)} />;
   return (
     <ResourceManager
-      table="galleries" tag="DELIVERY · GALLERIES" title="Galleries" sub="Client and event photo galleries at /g/your-link." publishable
+      table="galleries" tag="WEBSITE · GALLERIES" title="Galleries" sub="Client and event photo galleries at /g/your-link. Published, open galleries are also listed on Find my photos (/find-me)." publishable
       fields={[
         { key: 'title', label: 'Title', type: 'text', required: true },
         { key: 'slug', label: 'Link (/g/…)', type: 'text', required: true, help: 'Lower case and dashes, e.g. health-summit-2026' },
@@ -299,7 +278,7 @@ function GalleryMedia({ g, onBack }: { g: Gallery; onBack: () => void }) {
 
   return (
     <>
-      <PageTitle tag="DELIVERY · GALLERY PHOTOS" title={g.title} sub={`${rows.length} items · /g/${g.slug}`}>
+      <PageTitle tag="WEBSITE · GALLERY PHOTOS" title={g.title} sub={`${rows.length} items · /g/${g.slug}`}>
         <div className="flex gap-2">
           <button type="button" className="btn-outline" onClick={onBack}>← All galleries</button>
           <a className="btn-outline" href={`/g/${g.slug}`} target="_blank" rel="noreferrer"><ExternalLink size={16} />View</a>
@@ -338,10 +317,10 @@ function GalleryMedia({ g, onBack }: { g: Gallery; onBack: () => void }) {
               {m.url ? (m.kind === 'video' ? <Video className="text-white" /> : <img src={m.url} alt={m.caption} loading="lazy" className="h-full w-full object-cover" />) : <span className="text-xs text-white/70">placeholder</span>}
             </div>
             <div className="flex flex-col gap-1.5 p-2">
-              <select aria-label="Collection" value={m.collection} onChange={(e) => save('media_items', { id: m.id, collection: e.target.value })} className="h-8 rounded-lg border border-basil-edge bg-white px-1 text-xs">{g.collections.map((c) => <option key={c}>{c}</option>)}</select>
+              <select aria-label="Collection" value={m.collection} onChange={(e) => patchRow('media_items', m, { collection: e.target.value }).catch((er: Error) => toast(er.message, 'error'))} className="h-8 rounded-lg border border-basil-edge bg-white px-1 text-xs">{g.collections.map((c) => <option key={c}>{c}</option>)}</select>
               <div className="flex gap-1">
-                <button type="button" onClick={() => save('galleries', { id: g.id, cover_url: m.url }).then(() => toast('Cover set'))} disabled={!m.url} className="h-8 flex-1 rounded-lg border border-basil-edge bg-white text-xs font-bold text-basil-deep disabled:opacity-40">Set cover</button>
-                <IconBtn label="Delete" danger onClick={() => confirm('Delete this item?') && remove('media_items', m.id)}>✕</IconBtn>
+                <button type="button" onClick={() => patchRow('galleries', g, { cover_url: m.url, pin: '' }).then(() => toast('Cover set'), (er: Error) => toast(er.message, 'error'))} disabled={!m.url} className="h-8 flex-1 rounded-lg border border-basil-edge bg-white text-xs font-bold text-basil-deep disabled:opacity-40">Set cover</button>
+                <IconBtn label="Delete" danger onClick={() => confirm('Delete this item?') && remove('media_items', m.id).catch((er: Error) => toast(er.message, 'error'))}>✕</IconBtn>
               </div>
             </div>
           </div>

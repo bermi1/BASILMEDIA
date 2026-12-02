@@ -78,13 +78,15 @@ function TransportPage() {
   ), TRANSPORT_ROLES);
 }
 
+/** Store pages in the menu: not the Boss (the Guard on each page still lets the Boss open them). */
+const STORE_MENU = STORE_ROLES.filter((r) => r !== 'boss');
 const overdueBadge = async () => (await fetchRows<Checkout>('gear_checkouts', { eq: { status: 'out' } })).filter(isOverdue).length;
 
 export const storeModule: OsModule = {
   key: 'store',
   section: 'OPERATIONS',
   nav: [
-    { to: '/os/store', label: 'Media store', icon: Warehouse, roles: STORE_ROLES, badge: overdueBadge },
+    { to: '/os/store', label: 'Media store', icon: Warehouse, roles: STORE_MENU, badge: overdueBadge },
     { to: '/os/store/gear', label: 'Gear register', icon: Camera, roles: ['storekeeper'] },
     { to: '/os/store/checkout', label: 'Check out', icon: PackageCheck, roles: ['storekeeper'] },
     { to: '/os/store/returns', label: 'Returns', icon: ClipboardList, roles: ['storekeeper'] },
@@ -94,7 +96,7 @@ export const storeModule: OsModule = {
     { to: '/os/store/consumables', label: 'Consumables', icon: Droplets, roles: ['storekeeper'] },
     { to: '/os/store/stocktake', label: 'Stock-take', icon: QrCode, roles: ['storekeeper'] },
     { to: '/os/store/rentals', label: 'Outside rentals', icon: HandCoins, roles: ['storekeeper'] },
-    { to: '/os/store/roi', label: 'Gear ROI', icon: TrendingUp, roles: STORE_ROLES },
+    { to: '/os/store/roi', label: 'Gear ROI', icon: TrendingUp, roles: STORE_MENU },
     { to: '/os/reception', label: 'Reception', icon: ConciergeBell, roles: ['receptionist'] },
     { to: '/os/transport', label: 'Transport', icon: Truck, roles: ['driver', 'gm_cfo'] },
   ],

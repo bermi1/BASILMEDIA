@@ -9,6 +9,12 @@ import { useToast } from './toast';
 
 type AnyRow = Record<string, unknown> & { id: string };
 
+/** Change some fields of an existing row. The whole row is sent with the change: an upsert of only a few
+ *  columns is refused by the database whenever the table has required columns (title, name, contact…). */
+export function patchRow<T extends TableName>(table: T, row: Tables[T] | AnyRow, patch: Record<string, unknown>) {
+  return save(table, { ...(row as Record<string, unknown>), ...patch } as Partial<Tables[T]>);
+}
+
 export interface ResourceConfig<T extends TableName> {
   table: T;
   title: string;
@@ -80,10 +86,22 @@ export function ResourceManager<T extends TableName>(cfg: ResourceConfig<T>) {
   const move = async (i: number, dir: -1 | 1) => {
     const a = filtered[i], b = filtered[i + dir];
     if (!a || !b) return;
-    await save(cfg.table, { id: a.id, sort_order: b.sort_order } as unknown as Partial<Tables[T]>);
-    await save(cfg.table, { id: b.id, sort_order: a.sort_order } as unknown as Partial<Tables[T]>);
+    try {
+      if (Number(a.sort_order ?? 0) !== Number(b.sort_order ?? 0)) {
+        await patchRow(cfg.table, a, { sort_order: b.sort_order });
+        await patchRow(cfg.table, b, { sort_order: a.sort_order });
+      } else {
+        // Same position number (e.g. rows added outside the CMS): number the whole list 1, 2, 3… in the new order.
+        const order = [...filtered];
+        [order[i], order[i + dir]] = [order[i + dir], order[i]];
+        for (const [k, r] of order.entries()) if (Number(r.sort_order) !== k + 1) await patchRow(cfg.table, r, { sort_order: k + 1 });
+      }
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    }
   };
-  const togglePublish = (r: AnyRow) => save(cfg.table, { id: r.id, published: !r.published } as unknown as Partial<Tables[T]>).then(() => toast(r.published ? 'Hidden from website' : 'Published ✓'));
+  const togglePublish = (r: AnyRow) =>
+    patchRow(cfg.table, r, { published: !r.published }).then(() => toast(r.published ? 'Hidden from website' : 'Published ✓'), (e: Error) => toast(e.message, 'error'));
 
   const editor = draft && (
     <div className="rounded-2xl border-2 border-basil/40 bg-white p-5 shadow-card">
@@ -124,15 +142,18 @@ export function ResourceManager<T extends TableName>(cfg: ResourceConfig<T>) {
             return editing === r.id ? (
               <li key={r.id}>{editor}</li>
             ) : (
-              <li key={r.id} className="flex items-center gap-3 rounded-2xl border border-basil-line bg-white p-3">
-                {cfg.thumb && <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-basil-bright to-basil-deep">{th && <img src={th} alt="" className="h-full w-full object-cover" />}</div>}
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-bold">{a}</div>
-                  <div className="truncate text-sm text-basil-muted">{b}</div>
+              <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-basil-line bg-white p-3">
+                {/* on phones the buttons drop to their own line so the title stays readable */}
+                <div className="flex min-w-0 flex-[1_1_240px] items-center gap-3">
+                  {cfg.thumb && <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-basil-bright to-basil-deep">{th && <img src={th} alt="" className="h-full w-full object-cover" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />}</div>}
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-bold">{a}</div>
+                    <div className="truncate text-sm text-basil-muted">{b}</div>
+                  </div>
+                  {cfg.publishable && r.published === false && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">Hidden</span>}
                 </div>
-                {cfg.publishable && r.published === false && <span className="hidden rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900 sm:inline">Hidden</span>}
                 {cfg.extraActions?.(r as unknown as Tables[T])}
-                <div className="flex shrink-0 gap-1">
+                <div className="ml-auto flex shrink-0 gap-1">
                   {cfg.sortable && !q && (
                     <>
                       <IconBtn label="Move up" onClick={() => move(i, -1)} disabled={i === 0}><ArrowUp size={16} /></IconBtn>

@@ -12,11 +12,13 @@ import {
   type BudgetLine, type Category, type FinSettings, type PayrollRun, type Payslip, type PriceItem, type SalaryProfile,
 } from './lib';
 import { HBars, IncomeExpenseBars, StepUpSheet, errMsg, useNames } from './components';
+import { BossDecisions } from '@/os/modules/growth/boss';
 import { ApprovalsInbox, BudgetsGlance, MyMoneyRequests, PayQueue, PayslipBody, ReconcileList, RequestsRegister } from './phone';
 
 // ---------------------------------------------------------------- overview
 export function FinanceOverview() {
   const fin = useFinance();
+  const { role } = useActing();
   const month = today().slice(0, 7);
   const byCat = Object.entries(fin.expenses.filter((e) => e.date.startsWith(month)).reduce<Record<string, number>>((a, e) => ((a[e.category] = (a[e.category] ?? 0) + Number(e.amount)), a), {})).sort((a, b) => b[1] - a[1]);
   const aged = [['Not yet due', 0, -1e9], ['1–30 days', 1, 30], ['31–60 days', 31, 60], ['61–90 days', 61, 90], ['90+ days', 91, 1e9]] as const;
@@ -25,8 +27,8 @@ export function FinanceOverview() {
   const profit = fin.incomeMonth - fin.expenseMonth;
   return (
     <div>
-      <PageTitle tag="MONEY" title="Finance overview" sub={`Today ${fmtDate(today())} · all amounts in TSH`}>
-        <div className="flex flex-wrap gap-2"><Link to="/os/finance/invoices" className="btn-outline min-h-[44px]">Invoices</Link><Link to="/os/finance/pay" className="btn-primary min-h-[44px]">Ready to pay · {fin.readyToPay.length}</Link></div>
+      <PageTitle tag="MONEY" title={role === 'boss' ? 'Money' : 'Finance overview'} sub={`Today ${fmtDate(today())} · all amounts in TSH`}>
+        <div className="flex flex-wrap gap-2"><Link to="/os/finance/invoices" className="btn-outline min-h-[44px]">Invoices</Link>{role !== 'boss' && <Link to="/os/finance/pay" className="btn-primary min-h-[44px]">Ready to pay · {fin.readyToPay.length}</Link>}</div>
       </PageTitle>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Cash at hand" value={tshShort(fin.cash)} sub="Petty cash box" />
@@ -60,13 +62,13 @@ export function FinanceOverview() {
 // ---------------------------------------------------------------- approvals (desktop)
 export function ApprovalsPage() {
   const { role, canAny, setRole } = useActing();
-  const label = role === 'boss' ? 'Waiting for your approval' : role === 'gm_cfo' ? 'Waiting for your review' : 'Your money requests';
+  const label = role === 'boss' ? 'Money requests, payroll and proposal discounts waiting for you' : role === 'gm_cfo' ? 'Waiting for your review' : 'Your money requests';
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle tag="MONEY" title="Approvals" sub={`${label} · requester → GM/CFO → Boss → Finance → receipts → reconcile`}>
-        {canAny('boss', 'gm_cfo') && <div className="flex gap-2">{(['boss', 'gm_cfo'] as const).filter((r) => canAny(r)).map((r) => <button key={r} type="button" onClick={() => setRole(r)} aria-pressed={role === r} className={`min-h-[40px] rounded-full px-3 text-sm font-bold ${role === r ? 'border-0 bg-basil text-white' : 'border border-basil-edge bg-white'}`}>{r === 'boss' ? 'As Boss' : 'As GM/CFO'}</button>)}</div>}
+      <PageTitle tag="MONEY" title="Approvals" sub={role === 'boss' ? label : `${label} · requester → GM/CFO → Boss → Finance → receipts → reconcile`}>
+        {canAny('boss') && canAny('gm_cfo') && <div className="flex gap-2">{(['boss', 'gm_cfo'] as const).filter((r) => canAny(r)).map((r) => <button key={r} type="button" onClick={() => setRole(r)} aria-pressed={role === r} className={`min-h-[40px] rounded-full px-3 text-sm font-bold ${role === r ? 'border-0 bg-basil text-white' : 'border border-basil-edge bg-white'}`}>{r === 'boss' ? 'As Boss' : 'As GM/CFO'}</button>)}</div>}
       </PageTitle>
-      <ApprovalsInbox />
+      {role === 'boss' ? <BossDecisions title="Waiting for you" /> : <ApprovalsInbox />}
     </div>
   );
 }

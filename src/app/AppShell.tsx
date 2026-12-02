@@ -50,9 +50,19 @@ function Shell() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0A2F5C');
   }, [app]);
   useEffect(() => void (scrollTo({ top: 0 }), setExtra(null)), [tab, role]);
+  // ?open=<key> opens one of the role's "More" screens directly (e.g. a figure on the Boss's Today tab).
+  const openKey = params.get('open');
+  useEffect(() => {
+    if (!openKey) return;
+    const e = app?.more?.find((x) => x.key === openKey);
+    if (e) setExtra(e);
+    setParams((p) => (p.delete('open'), p), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openKey]);
   const go = (k: string) => setParams((p) => (p.set('tab', k), p), { replace: true });
   const switchRole = (r: AppRole) => (setRole(r), setParams((p) => (p.set('tab', PHONE_APPS[r]?.tabs[0]?.key ?? 'home'), p), { replace: true }));
-  const leaderExtras: PhoneExtra[] = canAny('boss', 'gm_cfo') ? [{ key: 'access', label: 'Portal access', icon: KeyRound, sub: 'Give someone a portal for a project', element: <PortalAccessPanel /> }] : [];
+  // Portal access is the GM/CFO's job; the Boss app keeps only the Boss's few essentials.
+  const leaderExtras: PhoneExtra[] = canAny('boss', 'gm_cfo') && role !== 'boss' ? [{ key: 'access', label: 'Portal access', icon: KeyRound, sub: 'Give someone a portal for a project', element: <PortalAccessPanel /> }] : [];
 
   const current = tabs.find((t) => t.key === tab)!;
   const first = (user?.name || user?.email || '').split(/[ @]/)[0];

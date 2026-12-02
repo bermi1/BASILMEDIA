@@ -1,15 +1,19 @@
-// Boss cockpit: today at a glance, Monday briefing (printable), company scoreboard and decision log.
+// Boss views: Today (desktop home + phone), one combined decisions list, money and clients & leads;
+// plus the Monday briefing (printable), company scoreboard and decision log used by the GM/CFO.
 import { useEffect, useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowRight, Briefcase, CalendarClock, Check, ChevronRight, CircleDollarSign, Gavel, Inbox, Lightbulb, Plus, Target as TargetIcon, TrendingUp, Undo2, Users } from 'lucide-react';
+import { ArrowRight, Briefcase, Check, ChevronRight, CircleDollarSign, Inbox, Lightbulb, Plus, TrendingUp, Undo2 } from 'lucide-react';
 import { useActing } from '@/os/lib/session';
-import { fetchRows, insertRow, onChange, rpc, updateRow, usePeople, personName, useTable } from '@/os/lib/store';
+import { countRows, fetchRows, insertRow, onChange, rpc, updateRow, usePeople, personName, useTable } from '@/os/lib/store';
 import { useFinance } from '@/os/modules/finance/lib';
 import { useToast } from '@/os/cms/toast';
 import { Card, Empty, Field, Pill, Sheet, inputCls, tsh, tshShort, type Tone } from '@/os/ui';
-import { ApprovalsInbox, CashGlance } from '@/os/modules/finance/phone';
+import { BossInbox, CashGlance } from '@/os/modules/finance/phone';
+import { IncomeExpenseBars } from '@/os/modules/finance/components';
+import { ProjectsGlance } from '@/os/modules/projects/phone';
+import { projectHealth } from '@/os/modules/projects/lib';
 import { DAY, daysBetween, dmy, fmtUnit, isoPlus, monthKey, renewalBand, rowAmount, rowDate, todayIso, type CalItem, type Decision, type LeadActivity, type Proposal, type Target, type Tender } from './lib';
 import { GoLink, PageHead, Ring, PrintArea, PrintButton, useBookings, useClients, useInPhone } from './kit';
-import { pipelineTotals, useCrm, useLeadHeat } from './crm';
+import { BookingsInbox, Pipeline, pipelineTotals, useCrm, useLeadHeat } from './crm';
 import { useRenewals } from './docs';
 import { useRetainerData } from './retainers';
 import { proposalTotals } from './docs';
@@ -144,115 +148,28 @@ export function attention(b: BossData): { score: number; title: string; why: str
   return out.sort((a, b2) => b2.score - a.score).slice(0, 3);
 }
 
-function Tile({ icon, label, value, sub, tone, onClick, to }: { icon: ReactNode; label: string; value: ReactNode; sub?: ReactNode; tone?: Tone; onClick?: () => void; to?: string }) {
-  const Link = GoLink;
-  const body = (
-    <>
-      <span className="flex items-center justify-between text-[13px] text-basil-muted"><span className="flex items-center gap-1.5">{icon}{label}</span>{(onClick || to) && <ChevronRight size={16} />}</span>
-      <span className={`font-display text-2xl font-extrabold ${tone === 'red' ? 'text-red-700' : tone === 'amber' ? 'text-amber-700' : tone === 'green' ? 'text-emerald-700' : tone === 'gold' ? 'text-[#8a6d1f]' : 'text-basil-ink'}`}>{value}</span>
-      {sub && <span className="text-xs text-basil-muted">{sub}</span>}
-    </>
-  );
-  const cls = 'flex min-h-[96px] min-w-0 flex-col gap-1 rounded-2xl border border-basil-line bg-white p-4 text-left text-basil-ink no-underline';
-  return to ? <Link to={to} className={cls}>{body}</Link> : onClick ? <button type="button" onClick={onClick} className={cls}>{body}</button> : <div className={cls}>{body}</div>;
+// ---------- Boss: today, decisions, money, clients & leads ----------
+// The Boss sees a few things only: a calm Today page, one list of everything waiting for a decision,
+// a money summary, projects, clients & leads, and the calendar. Everything else is run by the GM/CFO and the team.
+
+/** Proposals whose discount waits for the Boss. */
+export const useProposalsWaiting = () => useTable<Proposal>('proposals', { order: 'created_at' }).rows.filter((p) => p.status === 'awaiting_approval');
+
+/** Live count for the Boss's "Approvals" menu item: money requests, payroll runs and proposal discounts. */
+export async function bossDecisionCount() {
+  const [money, payroll, proposals] = await Promise.all([
+    countRows('money_requests', { eq: { status: 'boss_approval' } }).catch(() => 0),
+    countRows('payroll_runs', { eq: { status: 'reviewed' } }).catch(() => 0),
+    countRows('proposals', { eq: { status: 'awaiting_approval' } }).catch(() => 0),
+  ]);
+  return money + payroll + proposals;
 }
 
-/** "Today at a glance" — used on the Boss phone Home tab and the desktop cockpit. */
-export function TodayGlance({ onApprovals, onProjects, desktop = false }: { onApprovals?: () => void; onProjects?: () => void; desktop?: boolean }) {
-  const b = useBoss();
-  const phone = useInPhone();
-  const Link = GoLink;
-  // On the phone, links into the approvals/projects tabs switch tab instead of leaving the app.
-  const tabLink = (to: string): { to?: string; onClick?: () => void } => (to.startsWith('/app?tab=approvals') ? { onClick: onApprovals } : phone && to === '/os' ? { onClick: onProjects } : { to });
-  const { userId } = useActing();
-  const first = personName(b.people, userId).split(' ')[0];
-  const pct = b.monthTarget ? Math.round((b.monthActual / b.monthTarget) * 100) : 0;
-  const things = attention(b);
-  const oldest = b.approvals[0];
-  return (
-    <div className="flex flex-col gap-4">
-      {!desktop && (
-        <div>
-          <div className="font-mono text-[11px] tracking-[0.16em] text-[#8a6d1f]">BOSS · {new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase()}</div>
-          <h1 className="m-0 font-display text-2xl font-extrabold">Habari, {first}</h1>
-        </div>
-      )}
-      <button type="button" onClick={onApprovals} className="flex items-center gap-3 rounded-[22px] border-0 p-4 text-left text-white" style={{ background: 'linear-gradient(135deg,#B8860B,#7A5E12)' }}>
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 font-display text-xl font-extrabold">{b.approvals.length}</span>
-        <span className="min-w-0 flex-1"><b className="block">Needs your approval</b><span className="block truncate text-sm text-white/85">{oldest ? `Oldest: ${oldest.title}${oldest.amount ? ` · ${tshShort(oldest.amount)}` : ''} · ${dmy(oldest.at)}` : 'Nothing waiting — all clear'}</span></span>
-        <ChevronRight />
-      </button>
-      <CashGlance />
-      <div className={`grid gap-3 ${desktop ? 'grid-cols-2 xl:grid-cols-4' : 'grid-cols-2'}`}>
-        <div className="col-span-2 flex items-center gap-4 rounded-2xl border border-basil-line bg-white p-4 xl:col-span-1">
-          <Ring value={b.monthActual} max={b.monthTarget || 1} size={72} color="#B8860B" />
-          <span className="min-w-0"><span className="block text-[13px] text-basil-muted">This month vs target</span><b className="font-display text-xl">{tshShort(b.monthActual)}</b><span className="block text-xs text-basil-muted">of {tshShort(b.monthTarget)} · {pct}%{!b.usingIncome && ' · from retainers (no income posted yet)'}</span></span>
-        </div>
-        <Tile icon={<Briefcase size={15} />} label="Projects" value={b.active.length} sub={<><span className="text-emerald-700">{b.active.length - b.red.length - b.amber.length} ok</span> · <span className="text-amber-700">{b.amber.length} risk</span> · <span className="text-red-700">{b.red.length} red</span></>} tone={b.red.length ? 'red' : undefined} {...tabLink('/os')} />
-        <Tile icon={<TrendingUp size={15} />} label="Pipeline" value={tshShort(b.pipe.value)} sub={`${b.pipe.count} open leads`} tone="gold" to="/os/growth" />
-        <Tile icon={<Users size={15} />} label="Retainers at risk" value={b.atRisk.length} sub={`of ${b.ret.retainers.length} · ${b.renewals.length} renewal${b.renewals.length === 1 ? '' : 's'} due`} tone={b.atRisk.length ? 'amber' : 'green'} to={desktop ? '/os/retainers' : '/os/boss/risk'} />
-      </div>
-      <Card title={<span className="flex items-center gap-2"><Users size={16} />People today</span>}>
-        <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
-          {b.onShoot.map((s, i) => <li key={i} className="flex items-start gap-2"><span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${s.live ? 'bg-red-500' : 'bg-emerald-500'}`} /><span><b>{s.who}</b> <span className="text-basil-muted">· {s.where}</span></span>{s.live && <Pill tone="red">On shoot</Pill>}</li>)}
-          {b.onShoot.length === 0 && <li className="text-basil-muted">Nobody on a shoot today.</li>}
-          {b.pulse.leave.map((x) => <li key={x} className="text-basil-muted">On leave: <b className="text-basil-ink">{x}</b></li>)}
-          {b.pulse.reportsMissing.length > 0 && <li className="text-amber-800">Yesterday’s report missing: <b>{b.pulse.reportsMissing.join(', ')}</b></li>}
-        </ul>
-      </Card>
-      <Card title={<span className="flex items-center gap-2"><Lightbulb size={16} className="text-[#B8860B]" />Three things that need your attention</span>}>
-        <ol className="m-0 flex list-none flex-col gap-2 p-0">
-          {things.map((t, i) => {
-            const tl = tabLink(t.link);
-            const cls = 'flex w-full gap-3 rounded-xl border-0 bg-[#FBF4E2] p-3 text-left text-basil-ink no-underline';
-            const inner = <><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#B8860B] text-sm font-bold text-white">{i + 1}</span><span className="text-sm"><b className="block">{t.title}</b><span className="text-basil-muted">{t.why}</span></span></>;
-            return <li key={i}>{tl.to ? <Link to={tl.to} className={cls}>{inner}</Link> : <button type="button" onClick={tl.onClick} className={cls}>{inner}</button>}</li>;
-          })}
-          {things.length === 0 && <li className="text-sm text-basil-muted">Nothing pressing. Good week.</li>}
-        </ol>
-      </Card>
-      {b.alerts.length > 0 && (
-        <Card title={<span className="flex items-center gap-2"><AlertTriangle size={16} />Alerts</span>}>
-          <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-            {b.alerts.slice(0, desktop ? 12 : 6).map((a, i) => {
-              const tl = tabLink(a.link);
-              const cls = 'flex min-h-[44px] w-full items-center gap-2 border-0 bg-transparent p-0 text-left text-sm text-basil-ink no-underline';
-              const inner = <><span className={`h-2 w-2 shrink-0 rounded-full ${a.tone === 'red' ? 'bg-red-600' : a.tone === 'amber' ? 'bg-amber-500' : 'bg-basil'}`} /><span className="flex-1">{a.text}</span><ChevronRight size={16} className="shrink-0 text-basil-muted" /></>;
-              return <li key={i}>{tl.to ? <Link to={tl.to} className={cls}>{inner}</Link> : <button type="button" onClick={tl.onClick} className={cls}>{inner}</button>}</li>;
-            })}
-          </ul>
-        </Card>
-      )}
-    </div>
-  );
-}
-
-export function BossCockpit() {
-  const scroll = () => document.getElementById('approvals')?.scrollIntoView({ behavior: 'smooth' });
-  return (
-    <div>
-      <PageHead tag="BOSS · COCKPIT" title="Today at a glance" sub={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Dar_es_Salaam' })}>
-        <div className="flex flex-wrap gap-2"><GoLink to="/os/boss/briefing" className="btn-outline"><CalendarClock size={16} />Monday briefing</GoLink><GoLink to="/os/boss/scoreboard" className="btn-outline"><TargetIcon size={16} />Scoreboard</GoLink><GoLink to="/os/boss/decisions" className="btn-outline"><Gavel size={16} />Decisions</GoLink></div>
-      </PageHead>
-      <div className="grid gap-4 xl:grid-cols-[1fr_420px]">
-        <TodayGlance desktop onApprovals={scroll} />
-        <div className="flex flex-col gap-4">
-          <section id="approvals" className="rounded-2xl border border-basil-line bg-white p-4"><h2 className="m-0 mb-3 text-base font-extrabold">Approvals</h2><ApprovalsInbox /><ProposalApprovals /></section>
-          <ScoreboardMini />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Proposal discounts waiting for the boss, decided in place. Money approvals live in ApprovalsInbox. */
-export function ProposalApprovals() {
-  const { rows } = useTable<Proposal>('proposals', { order: 'created_at' });
+/** Proposal discounts waiting for the Boss, decided in place (same card style as money requests). */
+function ProposalDecisionCards({ items }: { items: Proposal[] }) {
   const { can } = useActing();
   const people = usePeople();
   const toast = useToast();
-  const items = rows.filter((p) => p.status === 'awaiting_approval');
-  if (!items.length) return null;
   const decide = async (p: Proposal, ok: boolean) => {
     try {
       await rpc('approve_proposal', { _id: p.id, _approve: ok });
@@ -262,22 +179,167 @@ export function ProposalApprovals() {
     }
   };
   return (
-    <div className="mt-3 flex flex-col gap-2 border-t border-basil-line pt-3">
-      <b className="text-sm">Proposal discounts</b>
+    <>
       {items.map((p) => {
         const t = proposalTotals(p);
         return (
-          <div key={p.id} className="flex flex-col gap-2 rounded-2xl bg-[#FBF4E2] p-3 text-sm">
-            <GoLink to={`/os/growth/proposals/${p.id}`} className="flex items-start justify-between gap-2 text-basil-ink no-underline"><span className="min-w-0"><b className="block">{p.client_name} · {p.discount_pct}% off</b><span className="text-basil-muted">{p.title} · by {personName(people, p.created_by)}</span></span><span className="shrink-0 text-right"><b className="block">{tshShort(t.total)}</b><span className="text-xs text-amber-800">−{tshShort(t.disc)}</span></span></GoLink>
+          <div key={p.id} className="flex flex-col gap-3 rounded-3xl border border-basil-line bg-white p-4 shadow-[0_8px_24px_rgba(10,47,92,0.08)]">
+            <GoLink to={`/os/growth/proposals/${p.id}`} className="flex items-start justify-between gap-3 text-basil-ink no-underline">
+              <span className="min-w-0">
+                <span className="block text-xs text-basil-muted">Proposal discount · by {personName(people, p.created_by)}</span>
+                <b className="block font-display text-2xl">{tsh(t.total)}</b>
+                <span className="block text-[15px] font-semibold">{p.client_name} · {p.discount_pct}% off</span>
+                <span className="block truncate text-xs text-basil-muted">{p.title} · discount {tshShort(t.disc)}</span>
+              </span>
+              <Pill tone="gold">Discount</Pill>
+            </GoLink>
             {can('boss') && (
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" className="btn-outline bg-white" onClick={() => decide(p, false)}><Undo2 size={16} />Send back</button>
-                <button type="button" className="btn-primary" onClick={() => decide(p, true)}><Check size={16} />Approve</button>
+              <div className="grid grid-cols-[1fr_1.6fr] gap-2">
+                <button type="button" className="btn-outline min-h-[48px] justify-center whitespace-nowrap" onClick={() => decide(p, false)}><Undo2 size={16} />Send back</button>
+                <button type="button" className="btn-primary min-h-[48px] justify-center !bg-emerald-600" onClick={() => decide(p, true)}><Check size={16} />Approve discount</button>
               </div>
             )}
           </div>
         );
       })}
+    </>
+  );
+}
+
+/** Everything waiting for the Boss in one list: money requests, payroll and proposal discounts. */
+export function BossDecisions({ title = 'Needs your decision' }: { title?: string }) {
+  const fin = useFinance();
+  const proposals = useProposalsWaiting();
+  const extra = { count: proposals.length, total: proposals.reduce((s, p) => s + proposalTotals(p).total, 0), node: <ProposalDecisionCards items={proposals} /> };
+  return <BossInbox fin={fin} extra={extra} title={title} />;
+}
+
+/** The handful of figures the Boss checks every day. */
+function useToday() {
+  const fin = useFinance();
+  const { rows: tasks } = useTable<{ id: string; project_id: string; status: string; due_date: string }>('tasks');
+  const { rows: bookings } = useBookings();
+  const { leads } = useCrm();
+  const proposals = useProposalsWaiting();
+  const month = todayIso().slice(0, 7);
+  const active = fin.projects.filter((p) => !['Archive', 'Invoice'].includes(p.stage));
+  const tones = active.map((p) => projectHealth(p as unknown as Parameters<typeof projectHealth>[0], tasks as unknown as Parameters<typeof projectHealth>[1]).tone);
+  const pipe = pipelineTotals(leads);
+  return {
+    fin,
+    decisions: fin.waitingBoss.length + fin.runs.filter((r) => r.status === 'reviewed').length + proposals.length,
+    active,
+    red: tones.filter((t) => t === 'red').length,
+    amber: tones.filter((t) => t === 'amber').length,
+    newBookings: bookings.filter((b) => b.status === 'new').length,
+    newLeads: leads.filter((l) => l.created_at?.startsWith(month)).length,
+    pipe,
+  };
+}
+
+function Figure({ label, value, sub, tone, onClick, to }: { label: string; value: ReactNode; sub?: ReactNode; tone?: Tone; onClick?: () => void; to?: string }) {
+  const body = (
+    <>
+      <span className="flex items-center justify-between gap-2 text-[13px] font-semibold text-basil-muted">{label}{(onClick || to) && <ChevronRight size={16} className="shrink-0" />}</span>
+      <span className={`truncate font-display text-[26px] font-extrabold leading-tight ${tone === 'red' ? 'text-red-700' : tone === 'green' ? 'text-emerald-700' : 'text-basil-ink'}`}>{value}</span>
+      {sub && <span className="text-xs leading-snug text-basil-muted">{sub}</span>}
+    </>
+  );
+  const cls = 'flex min-w-0 flex-col gap-1 rounded-2xl border border-basil-line bg-white p-4 text-left text-basil-ink no-underline transition hover:border-basil-soft';
+  return to ? <GoLink to={to} className={cls}>{body}</GoLink> : onClick ? <button type="button" onClick={onClick} className={cls}>{body}</button> : <div className={cls}>{body}</div>;
+}
+
+/** Four key figures. On the phone, `go` switches tabs; on the desktop the figures link to their pages. */
+function KeyFigures({ t, go }: { t: ReturnType<typeof useToday>; go?: (tab: string) => void }) {
+  const { fin } = t;
+  const net = fin.incomeMonth - fin.expenseMonth;
+  const link = (tab: string, to: string) => (go ? { onClick: () => go(tab) } : { to });
+  return (
+    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <Figure label="This month" value={<span className="flex flex-wrap items-baseline gap-x-2"><span className="text-emerald-700">{tshShort(fin.incomeMonth)}</span><span className="text-base font-bold text-basil-muted">in</span></span>}
+        sub={<>{tshShort(fin.expenseMonth)} out · <b className={net < 0 ? 'text-red-700' : 'text-emerald-700'}>{net < 0 ? '−' : '+'}{tshShort(Math.abs(net))}</b> net</>} {...link('money', '/os/finance')} />
+      <Figure label="Cash now" value={tshShort(fin.cash + fin.bank)} sub={<>Owed to us {tshShort(fin.outstanding)}{fin.overdue > 0 && <> · <b className="text-red-700">{tshShort(fin.overdue)} overdue</b></>}</>} {...link('money', '/os/finance')} />
+      <Figure label="Active projects" value={t.active.length} tone={t.red ? 'red' : undefined} sub={t.active.length ? (t.red + t.amber ? <><b className="text-red-700">{t.red} behind</b> · {t.amber} to watch</> : 'All on track') : 'None running'} {...link('projects', '/os/projects')} />
+      <Figure label="New enquiries" value={t.newBookings + t.newLeads} sub={`${t.newBookings} from the website · ${t.newLeads} new lead${t.newLeads === 1 ? '' : 's'} this month`} {...(go ? { onClick: () => go('clients') } : { to: '/os/boss/clients' })} />
+    </div>
+  );
+}
+
+/** Desktop Today page for the Boss (shown on /os when the Boss portal is open). */
+export function BossToday() {
+  const t = useToday();
+  return (
+    <div className="flex flex-col gap-5">
+      <KeyFigures t={t} />
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_460px]">
+        <Card title="Projects" action={<GoLink to="/os/projects" className="inline-flex min-h-[40px] items-center gap-1 text-sm font-bold">All projects <ArrowRight size={14} /></GoLink>}>
+          <ProjectsGlance limit={6} />
+        </Card>
+        <section className="flex flex-col gap-3 rounded-2xl border border-basil-line bg-[#FBF7EC] p-4 sm:p-5">
+          <BossDecisions />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/** Phone Today tab: greeting, one tap to decisions, the key figures. */
+export function BossTodayPhone({ go }: { go: (tab: string) => void }) {
+  const t = useToday();
+  const { userId } = useActing();
+  const people = usePeople();
+  const first = personName(people, userId).split(' ')[0];
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <div className="font-mono text-[11px] tracking-[0.16em] text-[#8a6d1f]">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Dar_es_Salaam' }).toUpperCase()}</div>
+        <h1 className="m-0 font-display text-2xl font-extrabold">Habari{first && first !== '—' ? `, ${first}` : ''}</h1>
+      </div>
+      <button type="button" onClick={() => go('approvals')} className="flex items-center gap-3 rounded-[22px] border-0 p-4 text-left text-white" style={{ background: t.decisions ? 'linear-gradient(135deg,#B8860B,#7A5E12)' : 'linear-gradient(135deg,#0F766E,#065F46)' }}>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 font-display text-xl font-extrabold">{t.decisions || <Check size={22} />}</span>
+        <span className="min-w-0 flex-1"><b className="block">{t.decisions ? 'Needs your decision' : 'All clear'}</b><span className="block truncate text-sm text-white/85">{t.decisions ? 'Money, payroll and discounts waiting for you' : 'Nothing is waiting for you'}</span></span>
+        <ChevronRight />
+      </button>
+      <KeyFigures t={t} go={go} />
+    </div>
+  );
+}
+
+/** Phone Money tab: cash, the last six months and who owes us. */
+export function BossMoney() {
+  const fin = useFinance();
+  const late = [...fin.overdueRows].sort((a, b) => b.balance - a.balance).slice(0, 5);
+  return (
+    <div className="flex flex-col gap-4">
+      <CashGlance />
+      <Card title="Money in and out · 6 months"><IncomeExpenseBars data={fin.monthly} /></Card>
+      <Card title="Overdue invoices">
+        {late.length ? (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm">
+            {late.map((r) => <li key={r.inv.id} className="flex items-start justify-between gap-3 border-b border-basil-line pb-2 last:border-0 last:pb-0"><span className="min-w-0"><b className="block truncate">{fin.client(r.inv.client_id)?.name ?? r.inv.title}</b><span className="text-xs text-basil-muted">{r.inv.number} · {r.daysOverdue} days late</span></span><b className="shrink-0 text-red-700">{tshShort(r.balance)}</b></li>)}
+          </ul>
+        ) : <p className="m-0 text-sm text-basil-muted">No overdue invoices. Everyone has paid on time.</p>}
+      </Card>
+    </div>
+  );
+}
+
+/** Clients & leads in one place: new website enquiries on top, then the leads pipeline. */
+export function ClientsAndLeads() {
+  const phone = useInPhone();
+  return (
+    <div>
+      <PageHead tag="BOSS · CLIENTS & LEADS" title="Clients & leads" sub="New enquiries from the website, and every lead from first call to won." />
+      <div className="flex flex-col gap-5">
+        <section className="flex flex-col gap-2">
+          <h2 className="m-0 text-base font-extrabold">New website enquiries</h2>
+          <BookingsInbox />
+        </section>
+        <section className="flex flex-col gap-2">
+          <h2 className="m-0 text-base font-extrabold">Pipeline</h2>
+          <Pipeline compact={phone} />
+        </section>
+      </div>
     </div>
   );
 }
@@ -350,14 +412,6 @@ export function MondayBriefing() {
 // ---------- scoreboard ----------
 function useTargets() {
   return useTable<Target>('scoreboard_targets', { eq: { year: new Date().getFullYear() }, order: 'sort_order' }).rows;
-}
-function ScoreboardMini() {
-  const rows = useTargets();
-  return (
-    <Card title="Scoreboard" action={<GoLink to="/os/boss/scoreboard" className="inline-flex min-h-[44px] items-center text-sm font-bold">Open <ArrowRight size={14} className="inline" /></GoLink>}>
-      <div className="grid grid-cols-3 gap-3">{rows.slice(0, 6).map((t) => <Ring key={t.id} value={t.actual} max={t.target} size={64} color="#B8860B" label={t.label} />)}</div>
-    </Card>
-  );
 }
 export function Scoreboard() {
   const rows = useTargets();

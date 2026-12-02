@@ -10,6 +10,7 @@ export type { CalendarAppProps, CalView } from './CalendarApp';
 export const calendarModule: OsModule = {
   key: 'calendar',
   section: 'CALENDAR',
-  nav: [{ to: '/os/calendar', label: 'Calendar', icon: CalendarDays, roles: ALL_ROLES }],
+  // The Boss reaches the calendar from his own menu (growth/bossModule).
+  nav: [{ to: '/os/calendar', label: 'Calendar', icon: CalendarDays, roles: ALL_ROLES.filter((r) => r !== 'boss') }],
   routes: [{ path: 'calendar', element: <CalendarApp /> }],
 };
