@@ -4,14 +4,19 @@ import { Accent } from '@/components/Accent';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { submit } from '@/lib/db';
-import { isEmail, normaliseTzPhone } from '@/lib/format';
+import { isEmail, normaliseTzPhone, waLink } from '@/lib/format';
 import { useI18n } from '@/lib/i18n';
-import { useRows } from '@/hooks/useData';
+import { useRows, useSettings } from '@/hooks/useData';
+import { WhatsApp } from './icons';
+
+const WhatsAppIcon = () => <WhatsApp width={18} height={18} />;
 
 /** `interest`: opened from a film or gallery — a compact, stacked form with the piece named in the message. */
 export function BookingForm({ interest }: { interest?: { title: string; category?: string } } = {}) {
   const { t } = useI18n();
   const { rows: services } = useRows('services', { publishedOnly: true });
+  const site = useSettings();
+  const [waUrl, setWaUrl] = useState('');
   const [f, setF] = useState({ name: '', contact: '', service: '', date: '', message: interest ? `I'd like something like "${interest.title}"${interest.category ? ` (${interest.category})` : ''}. ` : '' });
   const [err, setErr] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -22,20 +27,38 @@ export function BookingForm({ interest }: { interest?: { title: string; category
     if (!isEmail(f.contact) && !normaliseTzPhone(f.contact)) return setErr('Add a phone number (07…) or an email.');
     setErr('');
     setState('sending');
+    // The booking is saved in the system AND sent on WhatsApp. The WhatsApp window is opened right away (while
+    // the tap still counts, so browsers don't block it) and pointed at the prepared message once it is saved.
+    const contact = normaliseTzPhone(f.contact) ?? f.contact.trim();
+    const number = site.whatsapp || site.phone;
+    const win = number ? window.open('', '_blank') : null;
     try {
       await submit('bookings', {
-        name: f.name.trim(), contact: normaliseTzPhone(f.contact) ?? f.contact.trim(), service: f.service || 'Not sure yet',
+        name: f.name.trim(), contact, service: f.service || 'Not sure yet',
         preferred_date: f.date || null, message: f.message.trim(), source: 'booking', status: 'new',
       });
+      const text = [
+        'Hello Basil Media, I would like to book a session.',
+        `Name: ${f.name.trim()}`,
+        `Contact: ${contact}`,
+        `Service: ${f.service || 'Not sure yet'}`,
+        f.date ? `Preferred date: ${f.date}` : '',
+        f.message.trim() ? `Details: ${f.message.trim()}` : '',
+        '(Also sent through basilmedia.vercel.app)',
+      ].filter(Boolean).join('\n');
+      const url = number ? waLink(number, text) : '';
+      setWaUrl(url);
+      if (win && url) win.location.href = url; else win?.close();
       setState('sent');
     } catch (e) {
+      win?.close();
       setErr((e as Error).message);
       setState('idle');
     }
   };
 
   // In the film pop-up: the compact dark card. On the page: white fields on the logo-blue booking panel.
-  if (interest) return <InterestForm {...{ t, f, set, state, err, send }} />;
+  if (interest) return <InterestForm {...{ t, f, set, state, err, send, waUrl }} />;
   const field = 'h-12 w-full rounded-[6px] border border-transparent bg-white px-4 text-[15px] text-basil-ink shadow-[0_1px_0_rgba(6,30,61,0.08)] outline-none transition placeholder:text-basil-muted focus:shadow-[0_0_0_3px_rgba(255,255,255,0.35)]';
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
@@ -48,7 +71,10 @@ export function BookingForm({ interest }: { interest?: { title: string; category
       <AnimatePresence mode="wait">
         {state === 'sent' ? (
           <motion.div key="ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} role="status" className="keep-light flex items-center gap-3 rounded-[6px] bg-white p-5 text-[15px] text-basil-ink">
-            <CheckCircle2 className="shrink-0 text-basil" /><span><b>{t('thanks')}</b> {t('thanksSub')}</span>
+            <CheckCircle2 className="shrink-0 text-basil" />
+            <span className="min-w-0 flex-1"><b>{t('thanks')}</b> {t('thanksSub')}
+              {waUrl && <a href={waUrl} target="_blank" rel="noreferrer" className="mt-3 flex h-11 w-fit items-center gap-2 rounded-full bg-[#1FA855] px-5 text-[14px] font-semibold text-white no-underline hover:bg-[#178A45] hover:text-white"><WhatsAppIcon />Send on WhatsApp too</a>}
+            </span>
           </motion.div>
         ) : (
           <motion.form key="f" exit={{ opacity: 0 }} onSubmit={(e) => (e.preventDefault(), send())} noValidate className="grid grid-cols-1 gap-3 text-left sm:grid-cols-2">
@@ -83,9 +109,10 @@ type FormBits = {
   state: 'idle' | 'sending' | 'sent';
   err: string;
   send: () => void;
+  waUrl: string;
 };
 /** The compact dark form inside the film pop-up ("Want something like this?"). */
-function InterestForm({ t, f, set, state, err, send }: FormBits) {
+function InterestForm({ t, f, set, state, err, send, waUrl }: FormBits) {
   const input = 'h-11 w-full rounded-[4px] border-0 bg-white px-3.5 text-[14.5px] text-basil-ink outline-none placeholder:text-basil-muted/70 focus:ring-2 focus:ring-basil-sky';
   return (
     <div className="on-dark rounded-[4px] border border-white/15 p-4 text-white">
@@ -94,7 +121,10 @@ function InterestForm({ t, f, set, state, err, send }: FormBits) {
       <AnimatePresence mode="wait">
         {state === 'sent' ? (
           <motion.div key="ok" initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="status" className="mt-3 flex items-center gap-3 rounded-2xl bg-white/[0.1] p-4 text-[15px]">
-            <CheckCircle2 className="shrink-0 text-basil-sky" /><span><b>{t('thanks')}</b> {t('thanksSub')}</span>
+            <CheckCircle2 className="shrink-0 text-basil-sky" />
+            <span className="min-w-0 flex-1"><b>{t('thanks')}</b> {t('thanksSub')}
+              {waUrl && <a href={waUrl} target="_blank" rel="noreferrer" className="mt-3 flex h-10 w-fit items-center gap-2 rounded-full bg-[#1FA855] px-4 text-[13px] font-semibold text-white no-underline hover:bg-[#178A45] hover:text-white"><WhatsAppIcon />Send on WhatsApp too</a>}
+            </span>
           </motion.div>
         ) : (
           <motion.form key="f" exit={{ opacity: 0 }} onSubmit={(e) => (e.preventDefault(), send())} noValidate className="mt-3 grid grid-cols-2 gap-2.5">
