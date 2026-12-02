@@ -7,7 +7,7 @@ import { MODULES } from './modules';
 import UsersAdmin from './UsersAdmin';
 import AccessAdmin from './AccessAdmin';
 import { BookingsCms, CmsOverview, GalleriesCms, SettingsCms, SubscribersCms } from './cms/pages';
-import { EventsCms, NewsCms, OpportunitiesCms, PartnersCms, ProjectsCms, ServicesCms, TeamCms, TestimonialsCms } from './cms/resources';
+import { EventsCms, NewsCms, OpportunitiesCms, PartnersCms, ProjectsCms, ServicesCms, TestimonialsCms } from './cms/resources';
 
 const cms = (el: JSX.Element) => <RequireCms>{el}</RequireCms>;
 
@@ -23,7 +23,6 @@ export default function OsRoutes() {
           <Route path="website/projects" element={cms(<ProjectsCms />)} />
           <Route path="website/services" element={cms(<ServicesCms />)} />
           <Route path="website/partners" element={cms(<PartnersCms />)} />
-          <Route path="website/team" element={cms(<TeamCms />)} />
           <Route path="website/testimonials" element={cms(<TestimonialsCms />)} />
           <Route path="website/galleries" element={cms(<GalleriesCms />)} />
           <Route path="website/news" element={cms(<NewsCms />)} />

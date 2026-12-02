@@ -26,6 +26,7 @@ function Rise({ children, className = '', as = 'div' }: { children: React.ReactN
   return <M className={className} variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: '0px 0px -10% 0px' }}>{children}</M>;
 }
 
+// Built-in photos used only while a service has no picture in the admin
 const TILES = [
   { name: 'Video Production', img: '/media/work/work-1-poster.webp' },
   { name: 'Photography', img: '/img/services/photographer-event.webp' },
@@ -47,6 +48,9 @@ export default function Landing() {
     .filter((p) => parseVideo(p.video_url).kind !== 'none' && p.category !== 'Photo Stories')
     .map((p) => ({ id: p.id, title: p.title, category: p.category, url: p.video_url, poster: p.image_url, portrait: videoOrientation(p.video_url, (p as { orientation?: string }).orientation) === 'portrait' })), [projects]);
   const [open, setOpen] = useState<number | null>(null);
+  // Service tiles come from Website → Services in the admin: the first six published services, in the admin's
+  // order, each with its own picture (a built-in photo stands in until one is uploaded).
+  const serviceTiles = services.slice(0, 6).map((x, k) => ({ id: x.id, slug: x.slug, name: x.title, img: x.image_url || TILES[k % TILES.length].img }));
   const { rows: testimonials } = useRows('testimonials', { publishedOnly: true, columns: 'id,company,quote,rating,sort_order,published' });
   const galleries = projects.filter((p) => p.category === 'Photo Stories' || /pixieset\.com/i.test(p.external_url ?? ''));
   useSeo('Basil Media — Film, Photography & Live Streaming in Dar es Salaam', s.hero_subtitle);
@@ -105,10 +109,10 @@ export default function Landing() {
             <Link to="/services" className="hidden items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] text-[#0C71B9] no-underline sm:inline-flex">All services <ArrowRight size={15} /></Link>
           </motion.div>
           <div className="grid grid-cols-2 gap-1.5 sm:gap-2 lg:grid-cols-3">
-            {TILES.map((t) => (
-              <motion.div variants={rise} key={t.name}>
-                <Link to="/services" className="group relative block aspect-[4/3] overflow-hidden bg-[#072B4E] no-underline">
-                  <img src={t.img} alt="" className="h-full w-full object-cover opacity-90 transition duration-700 ease-out group-hover:scale-[1.07] group-hover:opacity-100" />
+            {serviceTiles.map((t) => (
+              <motion.div variants={rise} key={t.id}>
+                <Link to={`/services#${t.slug}`} className="group relative block aspect-[4/3] overflow-hidden bg-[#072B4E] no-underline">
+                  <img src={t.img} alt={t.name} className="h-full w-full object-cover opacity-90 transition duration-700 ease-out group-hover:scale-[1.07] group-hover:opacity-100" />
                   <span className="absolute inset-0 bg-gradient-to-t from-[#072B4E]/90 via-[#072B4E]/25 to-transparent" />
                   <span className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 sm:bottom-5 sm:left-5 sm:right-5">
                     <span className="leading-none text-white" style={{ ...display, fontSize: 'clamp(20px, 2.4vw, 34px)' }}>{t.name}</span>
@@ -150,22 +154,6 @@ export default function Landing() {
         </Rise>
       </section>
 
-      {/* FIGURES — counted from the site's own data */}
-      <section className="py-16 sm:py-20">
-        <Rise className="mx-auto grid max-w-[1200px] grid-cols-2 gap-y-10 px-5 sm:px-8 lg:grid-cols-4">
-          {[
-            [partners.length, 'Partner institutions'],
-            [services.length, 'Services under one roof'],
-            [films.length, 'Recent films on show'],
-            [2, 'Languages · EN & SW'],
-          ].map(([n, label]) => (
-            <motion.div variants={rise} key={label as string} className="border-l border-[#E4E0D8] pl-5">
-              <div className="leading-none text-[#072B4E]" style={{ ...display, fontSize: 'clamp(48px, 6vw, 84px)' }}>{String(n).padStart(2, '0')}</div>
-              <div className="mt-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-[#556070]">{label}</div>
-            </motion.div>
-          ))}
-        </Rise>
-      </section>
 
       {/* WORDS FROM OUR PARTNERS — editorial quotes */}
       {testimonials.length > 0 && (

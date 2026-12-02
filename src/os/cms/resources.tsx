@@ -78,21 +78,6 @@ export const PartnersCms = () => (
   />
 );
 
-export const TeamCms = () => (
-  <ResourceManager
-    table="team" tag="WEBSITE · ABOUT" title="Team" sortable publishable
-    fields={[
-      { key: 'name', label: 'Name', type: 'text', required: true },
-      { key: 'role', label: 'Role', type: 'text' },
-      { key: 'photo_url', label: 'Photo', type: 'image', folder: 'team' },
-      { key: 'bio', label: 'Short bio', type: 'textarea' },
-      { key: 'published', label: 'Published', type: 'boolean' },
-    ]}
-    blank={() => ({ name: '', role: '', photo_url: '', bio: '', published: true })}
-    summary={(r) => [r.name, r.role]}
-    thumb={(r) => r.photo_url}
-  />
-);
 
 export const TestimonialsCms = () => (
   <ResourceManager
