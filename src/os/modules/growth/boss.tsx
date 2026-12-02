@@ -1,5 +1,5 @@
 // Boss views: Today (desktop home + phone), one combined decisions list, money and clients & leads;
-// plus the Monday briefing (printable), company scoreboard and decision log used by the GM/CFO.
+// plus the Monday briefing (printable), company scoreboard and decision log used by the GM.
 import { useEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, Briefcase, Check, ChevronRight, CircleDollarSign, Inbox, Lightbulb, Plus, TrendingUp, Undo2 } from 'lucide-react';
 import { useActing } from '@/os/lib/session';
@@ -70,8 +70,8 @@ export function useBoss() {
   const reportRows = useTable<{ author_id: string; week_start: string }>('weekly_reports').rows;
 
   const approvals: ApprovalItem[] = [
-    ...fin.waitingBoss.map((m) => ({ id: m.id, title: m.purpose || 'Money request', sub: `${personName(people, m.requester_id)} · recommended by GM/CFO`, amount: Number(m.amount), at: String(m.stage_at ?? m.submitted_at ?? m.created_at ?? ''), kind: 'money' as const })),
-    ...fin.runs.filter((r) => r.status === 'reviewed').map((r) => ({ id: r.id, title: `Payroll ${r.period}`, sub: `${r.headcount} people · checked by GM/CFO`, amount: Number(r.net), at: String(r.reviewed_at ?? r.created_at ?? ''), kind: 'payroll' as const })),
+    ...fin.waitingBoss.map((m) => ({ id: m.id, title: m.purpose || 'Money request', sub: `${personName(people, m.requester_id)} · recommended by GM`, amount: Number(m.amount), at: String(m.stage_at ?? m.submitted_at ?? m.created_at ?? ''), kind: 'money' as const })),
+    ...fin.runs.filter((r) => r.status === 'reviewed').map((r) => ({ id: r.id, title: `Payroll ${r.period}`, sub: `${r.headcount} people · checked by GM`, amount: Number(r.net), at: String(r.reviewed_at ?? r.created_at ?? ''), kind: 'payroll' as const })),
     ...proposals.filter((p) => p.status === 'awaiting_approval').map((p) => ({ id: p.id, title: `Proposal discount ${p.discount_pct}% · ${p.client_name}`, sub: p.title, amount: proposalTotals(p).total, at: p.created_at, kind: 'proposal' as const, link: `/os/growth/proposals/${p.id}` })),
   ];
   if (!fin.requests.length) notes.filter((n) => n.kind === 'approval' && !n.read_at && !proposals.some((p) => n.link.includes(p.id))).forEach((n) => approvals.push({ id: n.id, title: n.title, sub: n.body, amount: 0, at: n.created_at, kind: 'other', link: n.link }));
@@ -150,7 +150,7 @@ export function attention(b: BossData): { score: number; title: string; why: str
 
 // ---------- Boss: today, decisions, money, clients & leads ----------
 // The Boss sees a few things only: a calm Today page, one list of everything waiting for a decision,
-// a money summary, projects, clients & leads, and the calendar. Everything else is run by the GM/CFO and the team.
+// a money summary, projects, clients & leads, and the calendar. Everything else is run by the GM and the team.
 
 /** Proposals whose discount waits for the Boss. */
 export const useProposalsWaiting = () => useTable<Proposal>('proposals', { order: 'created_at' }).rows.filter((p) => p.status === 'awaiting_approval');
@@ -329,7 +329,7 @@ export function ClientsAndLeads() {
   const phone = useInPhone();
   return (
     <div>
-      <PageHead tag="BOSS · CLIENTS & LEADS" title="Clients & leads" sub="New enquiries from the website, and every lead from first call to won." />
+      <PageHead tag="CLIENTS & LEADS" title="Clients & leads" sub="New enquiries from the website, and every lead from first call to won." />
       <div className="flex flex-col gap-5">
         <section className="flex flex-col gap-2">
           <h2 className="m-0 text-base font-extrabold">New website enquiries</h2>

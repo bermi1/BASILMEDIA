@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Globe2, Loader2, type LucideIcon } from 'lucide-react';
-import { PORTAL_BLURB, sortPortals } from '@/lib/roles';
+import { PORTALS, PORTAL_BLURB, sortPortals } from '@/lib/roles';
 import { portalMeta } from '@/os/PortalSwitcher';
 import { useAuth } from '@/lib/auth';
 import { useSeo } from '@/hooks/useSeo';
@@ -11,7 +11,8 @@ import type { AppRole } from '@/lib/types';
 
 type Portal = { role: AppRole | 'website'; name: string; line: string; to: string; Icon: LucideIcon; accent: string };
 const WEBSITE: Portal = { role: 'website', name: 'Website CMS', line: 'Edit pages, pictures, videos and news', to: '/os/website', Icon: Globe2, accent: '#0A2F5C' };
-const ALL: AppRole[] = ['boss', 'gm_cfo', 'finance', 'account_manager', 'growth', 'receptionist', 'project_lead', 'staff', 'storekeeper', 'driver', 'client'];
+// The Super Admin may open every portal: Boss, GM & Finance and Client (the Website portal has its own card)
+const ALL: AppRole[] = sortPortals(PORTALS);
 
 export default function Login() {
   useSeo('Sign in · Basil Media OS');

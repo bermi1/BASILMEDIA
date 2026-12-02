@@ -101,10 +101,13 @@ export const FINANCE_ROLES: AppRole[] = ['boss', 'gm_cfo', 'finance'];
 export const LEADER_ROLES: AppRole[] = ['boss', 'gm_cfo'];
 const CLIENT_LAYERS: LayerKey[] = ['events', 'projects', 'shoots', 'retainers', 'posts'];
 
+/** Layers of retired features (transport, meeting rooms, staff leave): no longer shown. */
+const RETIRED_LAYERS: LayerKey[] = ['trips', 'rooms', 'leave'];
+
 /** Layers this role may see at all. */
 export function layersFor(role: AppRole): Layer[] {
   if (role === 'client') return LAYERS.filter((l) => CLIENT_LAYERS.includes(l.key));
-  return LAYERS.filter((l) => l.key !== 'finance' || FINANCE_ROLES.includes(role));
+  return LAYERS.filter((l) => !RETIRED_LAYERS.includes(l.key) && (l.key !== 'finance' || FINANCE_ROLES.includes(role)));
 }
 
 export const EVENT_COLORS = [

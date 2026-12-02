@@ -2,30 +2,24 @@
 // Desktop: a portal picker at the top of the sidebar. Phone: tap the title in the header.
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import {
-  BadgeDollarSign, Briefcase, Building2, Car, Check, ChevronsUpDown, Crown, FolderKanban, Globe2, Handshake, Package, TrendingUp, User, BarChart3,
-  type LucideIcon,
-} from 'lucide-react';
+import { BarChart3, Briefcase, Check, ChevronsUpDown, Crown, Globe2, KeyRound, type LucideIcon } from 'lucide-react';
 import type { AppRole } from '@/lib/types';
 import { PORTAL_BLURB } from '@/lib/roles';
 import { useAuth } from '@/lib/auth';
 import { useActing } from './lib/session';
 import { useTable } from './lib/store';
 
-export const PORTAL_META: Record<Exclude<AppRole, 'super_admin'>, { label: string; accent: string; Icon: LucideIcon }> = {
+type Meta = { label: string; accent: string; Icon: LucideIcon };
+/** The four portals. 'growth' is the Website portal (the CMS editor). */
+export const PORTAL_META: Partial<Record<AppRole, Meta>> = {
   boss: { label: 'Boss', accent: '#B8860B', Icon: Crown },
-  gm_cfo: { label: 'GM/CFO', accent: '#0F6EC2', Icon: BarChart3 },
-  finance: { label: 'Finance', accent: '#059669', Icon: BadgeDollarSign },
-  account_manager: { label: 'Account Manager', accent: '#E8573F', Icon: Handshake },
-  growth: { label: 'Growth', accent: '#E8573F', Icon: TrendingUp },
-  receptionist: { label: 'Reception', accent: '#0D9488', Icon: Building2 },
-  project_lead: { label: 'Project Lead', accent: '#0284C7', Icon: FolderKanban },
-  staff: { label: 'Staff', accent: '#7C3AED', Icon: User },
-  storekeeper: { label: 'Store', accent: '#D97706', Icon: Package },
-  driver: { label: 'Driver', accent: '#475569', Icon: Car },
+  gm_cfo: { label: 'GM & Finance', accent: '#0F6EC2', Icon: BarChart3 },
+  growth: { label: 'Website', accent: '#0A2F5C', Icon: Globe2 },
   client: { label: 'Client', accent: '#0F766E', Icon: Briefcase },
 };
-export const portalMeta = (r: AppRole) => PORTAL_META[r as Exclude<AppRole, 'super_admin'>] ?? PORTAL_META.staff;
+/** Retired roles (still in old database rows) get a neutral look wherever they are listed for clean-up. */
+const RETIRED: Meta = { label: 'Retired portal', accent: '#94A3B8', Icon: KeyRound };
+export const portalMeta = (r: AppRole): Meta => PORTAL_META[r] ?? { ...RETIRED, label: `${r.replace(/_/g, ' ')} (retired)` };
 
 /** "Project Lead · Wedding film" when the portal is limited to some projects. */
 function useScopeLabel() {
@@ -47,9 +41,10 @@ function useItems(onRole: (r: AppRole) => void, opts: { website?: { active: bool
   const items: Item[] = roles.map((r) => {
     const m = portalMeta(r);
     const lim = scopeLabel(r);
-    return { key: r, label: m.label, sub: lim ? `Only: ${lim}` : PORTAL_BLURB[r] ?? '', accent: m.accent, Icon: m.Icon, active: !opts.website?.active && r === role, onPick: () => onRole(r) };
+    return { key: r, label: m.label, sub: lim ? `Only: ${lim}` : PORTAL_BLURB[r] ?? '', accent: m.accent, Icon: m.Icon, active: opts.website?.active ? r === 'growth' : r === role, onPick: () => onRole(r) };
   });
-  if (opts.website) items.push({ key: 'website', label: 'Website CMS', sub: 'Pages, photos, videos and news', accent: '#0A2F5C', Icon: Globe2, active: opts.website.active, onPick: opts.website.onPick });
+  // A CMS editor without the Website portal itself (the GM) still gets the Website as a separate entry.
+  if (opts.website && !roles.includes('growth')) items.push({ key: 'website', label: 'Website', sub: PORTAL_BLURB.growth ?? '', accent: PORTAL_META.growth!.accent, Icon: Globe2, active: opts.website.active, onPick: opts.website.onPick });
   return items;
 }
 
@@ -91,7 +86,7 @@ export function PortalMenu({ onRole, website }: { onRole: (r: AppRole) => void; 
     addEventListener('keydown', esc);
     return () => (removeEventListener('mousedown', off), removeEventListener('keydown', esc));
   }, [open]);
-  const cur = website?.active ? items.find((i) => i.key === 'website')! : items.find((i) => i.key === role) ?? items[0];
+  const cur = items.find((i) => i.active) ?? items[0];
   if (!cur) return null;
   const lim = !website?.active && scopeLabel(role);
   return (

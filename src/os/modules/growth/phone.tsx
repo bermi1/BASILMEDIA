@@ -1,10 +1,9 @@
-// Growth / Account Manager phone app definition (shared by both roles; coral accent), plus the in-app
+// Client inbox (GM & Finance) plus the in-app
 // stack that opens growth details (proposal, retainer, showcase, deal room…) without leaving the phone app.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { matchPath } from 'react-router-dom';
-import { ChevronLeft, FileText, Inbox, Kanban, LifeBuoy, Repeat } from 'lucide-react';
-import type { PhoneRoleApp } from '../types';
+import { ChevronLeft, LifeBuoy } from 'lucide-react';
 import { BookingsInbox, Organisations, Pipeline } from './crm';
 import { ContractsList, EventsList, ProposalDoc, ProposalsList, TendersList } from './docs';
 import { ConcernsBoard, RequestBoard, RetainerDetail, RetainersAtRisk, RetainersList, useRetainerData } from './retainers';
@@ -51,7 +50,6 @@ function resolve(to: string): ReactNode | null {
  * In-app navigation stack for a phone tab: GoLink / useGo push a path here; the screen opens with a back
  * button (the phone's own back gesture works too), and the tab underneath keeps its state.
  */
-import { ProposalLog } from './proposal-log';
 export function PhoneStack({ children }: { children: ReactNode }) {
   const [stack, setStack] = useState<string[]>([]);
   const [, setParams] = useSearchParams();
@@ -97,7 +95,6 @@ export function PhoneStack({ children }: { children: ReactNode }) {
     </StackCtx.Provider>
   );
 }
-const stacked = (el: ReactNode) => <PhoneStack>{el}</PhoneStack>;
 
 /** Open client concerns, answered from the inbox. */
 function ConcernsGlance() {
@@ -123,17 +120,3 @@ export function GrowthInbox() {
     </div>
   );
 }
-
-export const growthPhone = (title: string): PhoneRoleApp => ({
-  title,
-  accent: '#E8573F',
-  tabs: [
-    { key: 'pipeline', label: 'Pipeline', icon: Kanban, element: stacked(<Pipeline compact />) },
-    { key: 'inbox', label: 'Inbox', icon: Inbox, element: stacked(<GrowthInbox />) },
-    { key: 'retainers', label: 'Retainers', icon: Repeat, element: stacked(<RetainersList compact />) },
-    { key: 'proposals', label: 'Proposals', icon: FileText, element: stacked(<ProposalLog />) },
-  ],
-  more: [
-    { key: 'concerns', label: 'Client concerns', icon: LifeBuoy, element: stacked(<ConcernsBoard />), sub: 'Answer and resolve client tickets' },
-  ],
-});

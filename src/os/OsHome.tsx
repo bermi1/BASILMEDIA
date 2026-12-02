@@ -1,68 +1,45 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Globe2, Inbox, KeyRound, Newspaper, ShieldCheck, Smartphone, Users, UserRound } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth';
 import { PORTAL_BLURB } from '@/lib/roles';
 import { useRows } from '@/hooks/useData';
-import { NavBadge, PageTitle, usePortalNav } from './OsLayout';
+import { PageTitle } from './OsLayout';
 import { useActing } from './lib/session';
-import { portalMeta } from './PortalSwitcher';
+import { PORTAL_META, portalMeta } from './PortalSwitcher';
 import { BossToday } from './modules/growth/boss';
+import { GmToday } from './modules/finance/gm-home';
+import { ClientHomeDesktop } from './modules/growth/client-pages';
 import type { AppRole } from '@/lib/types';
 
-/** Desktop home: the current portal's sections as tiles (the Boss gets his Today page instead), plus the other portals one tap away. */
+/** Desktop home: each portal has its own home page (Boss Today, GM dashboard, client home; the Website portal opens the CMS). */
 export default function OsHome() {
   const { user, canEditWebsite } = useAuth();
   const { role, roles, setRole } = useActing();
   const go = useNavigate();
-  const nav = usePortalNav(role);
-  const { rows: bookings } = useRows('bookings');
-  const { rows: subs } = useRows('subscribers');
-  const fresh = bookings.filter((b) => b.status === 'new').length;
+  if (role === 'growth') return <Navigate to="/os/website" replace />;
   const meta = portalMeta(role);
   const others = roles.filter((r) => r !== role);
   const first = (user?.name || user?.email || '').split(/[ @]/)[0];
-  const switchTo = (r: AppRole) => (setRole(r), scrollTo({ top: 0 }), go('/os'));
+  const switchTo = (r: AppRole) => (setRole(r), scrollTo({ top: 0 }), go(r === 'growth' ? '/os/website' : '/os'));
+  const website = canEditWebsite && !roles.includes('growth');
 
   return (
     <>
-      <PageTitle tag={role === 'boss' ? 'TODAY' : `${meta.label.toUpperCase()} PORTAL`} title={`Habari, ${first}`} sub={role === 'boss' ? new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Dar_es_Salaam' }) : PORTAL_BLURB[role] ?? 'Run the office. Reach the audience. Tell the story.'}>
-        <a href={`/app`} className="btn-outline"><Smartphone size={16} />Open on phone</a>
+      <PageTitle tag={role === 'boss' ? 'TODAY' : `${meta.label.toUpperCase()}`} title={`Habari, ${first}`} sub={role === 'boss' || role === 'gm_cfo' ? new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Dar_es_Salaam' }) : PORTAL_BLURB[role]}>
+        <a href="/app" className="btn-outline"><Smartphone size={16} />Open on phone</a>
       </PageTitle>
 
-      {user?.roles.includes('super_admin') && <AdminOverview fresh={fresh} subs={subs.length} />}
+      {user?.roles.includes('super_admin') && <AdminOverview />}
 
-      {role === 'boss' ? <BossToday /> : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {nav.flatMap((m) => m.nav).map((n, i) => (
-          <motion.div key={n.to} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.025, 0.3) }}>
-            <Link to={n.to} className="group flex h-full items-center gap-4 rounded-2xl border border-basil-line bg-white p-4 text-basil-ink no-underline transition hover:-translate-y-0.5 hover:border-basil-soft hover:shadow-card">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white" style={{ background: meta.accent }}><n.icon size={20} /></span>
-              <b className="min-w-0 flex-1 truncate">{n.label}</b>
-              {n.badge && <NavBadge get={n.badge} />}
-              <ArrowRight size={16} className="text-basil-muted transition group-hover:translate-x-0.5" />
-            </Link>
-          </motion.div>
-        ))}
-      </div>}
+      {role === 'boss' ? <BossToday /> : role === 'gm_cfo' ? <GmToday /> : <ClientHomeDesktop />}
 
-      {canEditWebsite && role !== 'boss' && (
-        <>
-          <h2 className="mb-3 mt-8 text-base font-extrabold">Website</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Link to="/os/website" className="card flex items-center gap-4 p-5 text-basil-ink no-underline hover:shadow-card"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-basil text-white"><Globe2 /></span><span><b className="block">Website CMS</b><span className="text-sm text-basil-muted">Pages, photos, videos, news</span></span></Link>
-            <Link to="/os/website/bookings" className="card flex items-center gap-4 p-5 text-basil-ink no-underline hover:shadow-card"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-basil-ice text-basil"><Inbox /></span><span><b className="block">{fresh} new bookings</b><span className="text-sm text-basil-muted">{bookings.length} in total</span></span></Link>
-            <Link to="/os/website/subscribers" className="card flex items-center gap-4 p-5 text-basil-ink no-underline hover:shadow-card"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-basil-ice text-basil"><Users /></span><span><b className="block">{subs.length} subscribers</b><span className="text-sm text-basil-muted">Basil Health Brief</span></span></Link>
-          </div>
-        </>
-      )}
-
-      {others.length > 0 && (
+      {(others.length > 0 || website) && (
         <>
           <h2 className="mb-1 mt-8 text-base font-extrabold">Your other portals</h2>
           <p className="m-0 mb-3 text-sm text-basil-muted">Each portal keeps its own menu. Switch any time from the top of the sidebar.</p>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
             {others.map((r) => {
               const m = portalMeta(r);
               return (
@@ -72,6 +49,12 @@ export default function OsHome() {
                 </button>
               );
             })}
+            {website && (
+              <Link to="/os/website" className="flex items-center gap-3 rounded-2xl border border-basil-line bg-white p-3.5 text-basil-ink no-underline hover:border-basil-soft hover:shadow-card">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white" style={{ background: PORTAL_META.growth!.accent }}><Globe2 size={18} /></span>
+                <span className="min-w-0"><b className="block truncate text-sm">Website</b><span className="block truncate text-xs text-basil-muted">{PORTAL_BLURB.growth}</span></span>
+              </Link>
+            )}
           </div>
         </>
       )}
@@ -79,10 +62,12 @@ export default function OsHome() {
   );
 }
 
-/** Super Admin overview: live figures and the five things an admin opens most. */
-function AdminOverview({ fresh, subs }: { fresh: number; subs: number }) {
+/** Super Admin overview: live figures and the things an admin opens most. */
+function AdminOverview() {
   const [users, setUsers] = useState<number | null>(null);
   const [news, setNews] = useState<number | null>(null);
+  const { rows: bookings } = useRows('bookings');
+  const { rows: subs } = useRows('subscribers');
   useEffect(() => {
     supabase.rpc('admin_list_users').then(({ data }) => setUsers(Array.isArray(data) ? data.length : null));
     supabase.from('health_feed_items').select('id', { count: 'exact', head: true }).gte('published_at', new Date(Date.now() - 48 * 36e5).toISOString())
@@ -90,14 +75,14 @@ function AdminOverview({ fresh, subs }: { fresh: number; subs: number }) {
   }, []);
   const stats: [string, string | number, typeof Users][] = [
     ['People with accounts', users ?? '·', UserRound],
-    ['New bookings', fresh, Inbox],
-    ['Health Brief subscribers', subs, Users],
+    ['New bookings', bookings.filter((b) => b.status === 'new').length, Inbox],
+    ['Health Brief subscribers', subs.length, Users],
     ['News stories · 48 h', news ?? '·', Newspaper],
   ];
   const links: [string, string, string, typeof Users][] = [
-    ['Website CMS', 'Pages, photos, partners, events', '/os/website', Globe2],
+    ['Website', 'Pages, photos, partners, events', '/os/website', Globe2],
     ['Users & roles', 'Give or remove access', '/os/admin/users', ShieldCheck],
-    ['Portal access', 'Project-only portals', '/os/admin/access', KeyRound],
+    ['Team access', 'Give someone the Website portal', '/os/admin/access', KeyRound],
     ['Phone app', 'Every portal on mobile', '/app', Smartphone],
     ['View website', 'basilmedia.vercel.app', '/', ArrowRight],
   ];

@@ -1,4 +1,4 @@
-// Role-based phone app (installable PWA) at /app. Each role gets four tabs plus "More",
+// Phone app (installable PWA) at /app: one app per portal (Boss, GM & Finance, Website, Client), four tabs plus "More",
 // in a floating bottom bar with a sliding indicator, its own accent colour and live badges.
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -31,14 +31,35 @@ export default function PhoneApp() {
   );
 }
 
+/** Signed in, but none of the four portals (only a retired role such as Staff or Driver). */
+function NoPortal({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#F1F5FB] p-4">
+      <div className="max-w-sm rounded-3xl bg-white p-6 text-center">
+        <h1 className="m-0 text-xl font-extrabold">No portal yet</h1>
+        <p className="text-sm text-basil-muted">Your account has no portal. Ask the GM or the Super Admin to give you access.</p>
+        <button type="button" onClick={onSignOut} className="btn-outline">Sign out</button>
+      </div>
+    </div>
+  );
+}
+
 function Shell() {
+  const { roles: portals } = useActing();
+  const { signOut } = useAuth();
+  if (!portals.length) return <NoPortal onSignOut={signOut} />;
+  return <PortalShell />;
+}
+
+function PortalShell() {
   const { user, signOut } = useAuth();
-  const { role, roles, setRole, userId, canAny } = useActing();
+  const { role, roles, setRole, userId } = useActing();
   const [portalsOpen, setPortalsOpen] = useState(false);
   const [params, setParams] = useSearchParams();
   const app = PHONE_APPS[role];
   const tabs = useMemo(() => [...(app?.tabs ?? []).slice(0, 4), { key: 'more', label: 'More', icon: MoreHorizontal, element: null }], [app]);
-  const tab = tabs.some((t) => t.key === params.get('tab')) ? params.get('tab')! : tabs[0].key;
+  const want = params.get('tab') ?? '';
+  const tab = (tabs.find((t) => t.key === want) ?? app?.tabs.find((t) => t.aliases?.includes(want)) ?? tabs[0]).key;
   const [extra, setExtra] = useState<PhoneExtra | null>(null);
   const [alertsOpen, setAlertsOpen] = useState(false);
   const { rows: notes } = useTable<{ id: string; read_at: string | null }>('notifications', { eq: { user_id: userId } });
@@ -61,8 +82,10 @@ function Shell() {
   }, [openKey]);
   const go = (k: string) => setParams((p) => (p.set('tab', k), p), { replace: true });
   const switchRole = (r: AppRole) => (setRole(r), setParams((p) => (p.set('tab', PHONE_APPS[r]?.tabs[0]?.key ?? 'home'), p), { replace: true }));
-  // Portal access is the GM/CFO's job; the Boss app keeps only the Boss's few essentials.
-  const leaderExtras: PhoneExtra[] = canAny('boss', 'gm_cfo') && role !== 'boss' ? [{ key: 'access', label: 'Portal access', icon: KeyRound, sub: 'Give someone a portal for a project', element: <PortalAccessPanel /> }] : [];
+  // Team access is the GM's job; the Boss app keeps only the Boss's few essentials.
+  const leaderExtras: PhoneExtra[] = role === 'gm_cfo' ? [{ key: 'access', label: 'Team access', icon: KeyRound, sub: 'Give someone the Website portal', element: <PortalAccessPanel /> }] : [];
+  // The shared calendar is for the Boss and the GM; clients have their own Schedule tab.
+  const showCalendar = role === 'boss' || role === 'gm_cfo';
 
   const current = tabs.find((t) => t.key === tab)!;
   const first = (user?.name || user?.email || '').split(/[ @]/)[0];
@@ -76,9 +99,9 @@ function Shell() {
             <div className="truncate font-display text-[15px] font-extrabold">{extra ? extra.label : current.key === 'more' ? 'More' : current.label}</div>
             <div className="flex items-center gap-1 truncate text-[11px] text-basil-haze"><span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: accent }} /><span className="truncate">{app?.title ?? ROLE_LABEL[role]} · {first}</span>{roles.length > 1 && <ChevronDown size={13} className="shrink-0" />}</div>
           </button>
-          <button type="button" onClick={() => setExtra(extra?.key === 'calendar' ? null : { key: 'calendar', label: 'Calendar', icon: CalendarDays, element: <CalendarPhone /> })} aria-label="Shared calendar" aria-pressed={extra?.key === 'calendar'} className={`flex h-11 w-11 items-center justify-center rounded-full border-0 text-white ${extra?.key === 'calendar' ? 'bg-white/25' : 'bg-white/10'}`}>
+          {showCalendar && <button type="button" onClick={() => setExtra(extra?.key === 'calendar' ? null : { key: 'calendar', label: 'Calendar', icon: CalendarDays, element: <CalendarPhone /> })} aria-label="Shared calendar" aria-pressed={extra?.key === 'calendar'} className={`flex h-11 w-11 items-center justify-center rounded-full border-0 text-white ${extra?.key === 'calendar' ? 'bg-white/25' : 'bg-white/10'}`}>
             <CalendarDays size={20} />
-          </button>
+          </button>}
           <button type="button" onClick={() => setAlertsOpen(true)} aria-label={`Alerts, ${unread} unread`} className="relative flex h-11 w-11 items-center justify-center rounded-full border-0 bg-white/10 text-white">
             <Bell size={20} />
             {unread > 0 && <span className="absolute right-1.5 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold">{unread}</span>}

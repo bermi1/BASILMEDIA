@@ -121,7 +121,7 @@ export function docTotals(d: { items: LineItem[]; discount: number; vat_on: bool
 }
 
 export const STATUS_LABEL: Record<string, string> = {
-  draft: 'Draft', submitted: 'Submitted', gm_review: 'GM/CFO review', boss_approval: 'Boss approval', approved: 'Ready to pay',
+  draft: 'Draft', submitted: 'Submitted', gm_review: 'GM review', boss_approval: 'Boss approval', approved: 'Ready to pay',
   paid: 'Paid · retire receipts', retired: 'Retired · reconcile', reconciled: 'Reconciled', returned: 'Returned', rejected: 'Rejected',
   sent: 'Sent', viewed: 'Viewed', partially_paid: 'Partially paid', overdue: 'Overdue', cancelled: 'Cancelled', accepted: 'Accepted', declined: 'Declined', expired: 'Expired',
   prepared: 'Prepared', reviewed: 'Reviewed',
@@ -157,7 +157,7 @@ export function proformaStatus(p: Proforma): ProStatus {
 }
 /** Who may raise and convert money documents (mirrors the SQL convert functions). */
 export const MONEY_DOC_ROLES: AppRole[] = ['gm_cfo', 'finance', 'boss'];
-/** Who may record a client payment against an invoice (Finance, and the GM/CFO who owns money documents). */
+/** Who may record a client payment against an invoice (Finance, and the GM who owns money documents). */
 export const PAYMENT_ROLES: AppRole[] = ['finance', 'gm_cfo'];
 
 export function paye(taxable: number, bands: [number | null, number][]) {
@@ -295,7 +295,7 @@ export function unretiredFor(reqs: MoneyRequest[], userId: string, days: number)
 export const retireDue = (r: MoneyRequest, days: number) => (r.paid_at ? new Date(new Date(r.paid_at).getTime() + days * 864e5).toISOString() : null);
 
 // ---------------------------------------------------------------- request stage tracker
-export const REQ_STAGES = ['Requested', 'GM/CFO review', 'Boss approval', 'Paid', 'Receipts retired', 'Reconciled'];
+export const REQ_STAGES = ['Requested', 'GM review', 'Boss approval', 'Paid', 'Receipts retired', 'Reconciled'];
 export function requestStage(r: MoneyRequest, steps: Step[], name: (id?: string | null) => string) {
   const who = (s?: Step) => (s ? `${name(s.actor_id).split(' ')[0]} · ${fmtShort(s.at)}` : undefined);
   const last = (step: string) => [...steps].reverse().find((s) => s.step === step);
@@ -303,7 +303,7 @@ export function requestStage(r: MoneyRequest, steps: Step[], name: (id?: string 
   const skippedReview = !rev && (r.status === 'boss_approval' || !!app);
   const meta: (string | undefined)[] = [
     who(sub) ?? (r.status === 'draft' ? 'Draft' : undefined),
-    skippedReview ? 'Skipped · GM/CFO request' : who(rev),
+    skippedReview ? 'Skipped · GM request' : who(rev),
     r.approved_alone ? 'Not needed · under limit' : app ? `${who(app)}${app.verified_by === 'passkey' ? ' · fingerprint' : app.verified_by === 'pin' ? ' · PIN' : ''}` : undefined,
     pay ? `${who(pay)}` : undefined,
     who(ret),
@@ -394,7 +394,7 @@ export function approvePayroll(id: string, decision: 'approve' | 'return', comme
 export function payPayroll(id: string, reference: string, account_id: string | null, _actor: Actor) {
   return rpc('pay_payroll_run', { _id: id, _reference: reference, _account_id: account_id });
 }
-export const RUN_STAGES = ['Prepared', 'GM/CFO reviewed', 'Boss approved', 'Paid', 'Payslips released'];
+export const RUN_STAGES = ['Prepared', 'GM reviewed', 'Boss approved', 'Paid', 'Payslips released'];
 export function runStage(r: PayrollRun, name: (id?: string | null) => string) {
   const w = (id: string | null, at: string | null) => (id && at ? `${name(id).split(' ')[0]} · ${fmtShort(at)}` : undefined);
   const idx: Record<RunStatus, number> = { prepared: 1, reviewed: 2, approved: 3, paid: 5, returned: 0 };

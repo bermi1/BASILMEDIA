@@ -306,6 +306,8 @@ export function TeamContacts() {
   const crewIds = [...new Set(c.items.flatMap((i) => i.crew.map((x) => x.user_id)))];
   const bossId = people.find((p) => p.roles.includes('boss'))?.id;
   const team = [c.retainer?.account_manager_id, bossId, ...crewIds].filter((x, i, a) => x && a.indexOf(x) === i) as string[];
+  if (!c.loading && !c.clientId) return <NoClient />;
+  if (!team.some((id) => people.some((p) => p.id === id))) return <Empty title="Your team appears here" sub="Once your retainer starts you will see who works on your account, with a call button." />;
   return (
     <div className="flex flex-col gap-2">
       {team.map((id) => {

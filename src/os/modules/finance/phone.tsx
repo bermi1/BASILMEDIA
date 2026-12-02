@@ -1,5 +1,5 @@
 // Stable exports used by other roles' phone apps: ApprovalsInbox, MyMoneyRequests, CashGlance, MyPayslips.
-// Plus finance-only phone screens used by the GM/CFO and Finance apps.
+// Plus finance-only phone screens used by the GM and Finance apps.
 import { useMemo, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, ChevronRight, Fingerprint, Inbox, Plus, Receipt, Wallet } from 'lucide-react';
 import { useActing } from '@/os/lib/session';
@@ -47,7 +47,7 @@ export function BossInbox({ fin, extra, title = 'Approvals' }: { fin: Fin; extra
   const doApprove = async (by: 'pin' | 'passkey') => {
     const list = approve ?? [];
     for (const r of list) await bossDecide(r.id, 'approve', { verified_by: by }, { role, userId });
-    toast(list.length > 1 ? `${list.length} requests approved · Finance pays next` : `Approved · Finance will pay ${name(list[0]?.requester_id).split(' ')[0]}`);
+    toast(list.length > 1 ? `${list.length} requests approved · the GM pays next` : `Approved · the GM will pay ${name(list[0]?.requester_id).split(' ')[0]}`);
     setSel([]); setSelecting(false);
   };
   return (
@@ -58,7 +58,7 @@ export function BossInbox({ fin, extra, title = 'Approvals' }: { fin: Fin; extra
       </div>
       {payroll.map((run) => <PayrollApprovalCard key={run.id} run={run} />)}
       {extra?.node}
-      {!waiting && <Empty icon={<CheckCircle2 />} title="All clear" sub="Nothing is waiting for your decision. New requests appear here as soon as the GM/CFO sends them." />}
+      {!waiting && <Empty icon={<CheckCircle2 />} title="All clear" sub="Nothing is waiting for your decision. New requests appear here as soon as the GM sends them." />}
       {selecting
         ? items.map((r) => <RequestRow key={r.id} r={r} fin={fin} onOpen={() => setOpen(r.id)} selected={sel.includes(r.id)} onSelect={() => setSel(sel.includes(r.id) ? sel.filter((x) => x !== r.id) : [...sel, r.id])} />)
         : items.map((r) => <SwipeApproveCard key={r.id} r={r} fin={fin} onOpen={() => setOpen(r.id)} onApprove={() => (r.question ? toast('Waiting for an answer to your question', 'error') : setApprove([r]))} onReject={() => setOpen(r.id)} />)}
@@ -103,11 +103,11 @@ function GmInbox({ fin }: { fin: Fin }) {
       <div><h2 className="m-0 text-xl font-extrabold">Reviews</h2><p className="m-0 text-sm text-basil-muted">{items.length} waiting · {tsh(items.reduce((s, r) => s + Number(r.amount), 0))} · verify, then recommend to the Boss. Under {tshShort(fin.settings.approval_limits.gm_cfo_alone_below)} you approve alone.</p></div>
       {payroll.map((run) => (
         <Card key={run.id} title={`Payroll ${monthLabel(run.period)} · ${tsh(run.net)} net`}>
-          <p className="m-0 mb-3 text-sm text-basil-muted">{run.headcount} people · prepared by Finance</p>
-          <div className="grid grid-cols-2 gap-2">
+          <p className="m-0 mb-3 text-sm text-basil-muted">{run.headcount} people · prepared {run.prepared_by === userId ? 'by you' : ''}</p>
+          {run.prepared_by === userId ? <p className="m-0 text-sm text-amber-800">You prepared this run. The database needs another person (e.g. the Super Admin) to review it.</p> : <div className="grid grid-cols-2 gap-2">
             <button type="button" className="btn-outline" onClick={async () => { const c = prompt('What needs fixing?'); if (!c) return; try { await reviewPayroll(run.id, 'return', c, { role, userId }); toast('Returned'); } catch (e) { toast(errMsg(e), 'error'); } }}>Return</button>
             <button type="button" className="btn-primary" onClick={async () => { try { await reviewPayroll(run.id, 'ok', '', { role, userId }); toast('Sent to the Boss'); } catch (e) { toast(errMsg(e), 'error'); } }}>Reviewed · send</button>
-          </div>
+          </div>}
         </Card>
       ))}
       {!items.length && !payroll.length && <Empty icon={<CheckCircle2 />} title="All clear" sub="Nothing waiting for your review." />}
@@ -227,7 +227,7 @@ export function PayQueue() {
   const total = fin.readyToPay.reduce((s, x) => s + Number(x.approved_amount ?? x.amount), 0);
   return (
     <div className="flex flex-col gap-3">
-      <div><h2 className="m-0 text-xl font-extrabold">Ready to pay</h2><p className="m-0 text-sm text-basil-muted">{fin.readyToPay.length} approved · {tsh(total)} · Finance pays only approved requests</p></div>
+      <div><h2 className="m-0 text-xl font-extrabold">Ready to pay</h2><p className="m-0 text-sm text-basil-muted">{fin.readyToPay.length} approved · {tsh(total)} · only approved requests are paid requests</p></div>
       {!fin.readyToPay.length && <Empty icon={<CheckCircle2 />} title="Queue clear" sub="Every approved request is paid. Requesters retire receipts next." />}
       {fin.readyToPay.map((x) => <RequestRow key={x.id} r={x} fin={fin} onOpen={() => setOpen(x.id)} right={<button type="button" onClick={() => setPay(x.id)} className="min-h-[44px] shrink-0 rounded-xl border-0 bg-emerald-600 px-3 text-sm font-bold text-white">Pay</button>} />)}
       {paidToday.length > 0 && <><h3 className="m-0 mt-2 text-sm font-bold text-basil-muted">Paid today</h3>{paidToday.map((x) => <RequestRow key={x.id} r={x} fin={fin} onOpen={() => setOpen(x.id)} />)}</>}
@@ -257,7 +257,7 @@ export function RequestsRegister() {
   );
 }
 
-/** GM/CFO: retired receipts to reconcile. */
+/** GM: retired receipts to reconcile. */
 export function ReconcileList() {
   const fin = useFinance();
   const [open, setOpen] = useState<string | null>(null);
@@ -291,7 +291,7 @@ export function BudgetsGlance({ limit }: { limit?: number }) {
   );
 }
 
-/** GM/CFO phone home: the cockpit. */
+/** GM phone home: the cockpit. */
 export function GmCockpit({ onGo }: { onGo?: (tab: string) => void }) {
   const fin = useFinance();
   const name = useNames();

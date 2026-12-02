@@ -6,12 +6,12 @@ import {
   MessageSquareQuote, Newspaper, Settings2, Users, Video, BriefcaseBusiness, X, ExternalLink, Loader2,
 } from 'lucide-react';
 import { useAuth, ROLE_LABEL } from '@/lib/auth';
-import { MODULES } from './modules';
 import { useActing } from './lib/session';
-import { Smartphone, ShieldCheck, KeyRound } from 'lucide-react';
+import { Smartphone, ShieldCheck } from 'lucide-react';
 import { PortalMenu } from './PortalSwitcher';
 import type { AppRole } from '@/lib/types';
-import { IMPLIED_ROLES } from '@/lib/roles';
+import { isPortal } from '@/lib/roles';
+import { usePortalNav } from './nav';
 
 // Website CMS menu: only sections that drive something live on the public website, plus the two inboxes.
 const CMS_NAV: { group?: string; items: { to: string; label: string; Icon: typeof LayoutDashboard; end?: boolean }[] }[] = [
@@ -37,35 +37,28 @@ const CMS_NAV: { group?: string; items: { to: string; label: string; Icon: typeo
   ] },
 ];
 
-/** Nav items of one portal (role). Each portal keeps its own menu. */
-export function usePortalNav(role: AppRole) {
-  const { user } = useAuth();
-  // A portal that comes with another role (GM ⇒ Finance, Account Manager, Reception) shows only its own work:
-  // items the parent portal already has are left there, so nothing is listed twice.
-  const parents = (user?.roles ?? []).filter((p) => p !== 'super_admin' && IMPLIED_ROLES[p]?.includes(role));
-  return MODULES.map((m) => ({ ...m, nav: m.nav.filter((n) => n.roles.includes(role) && !parents.some((p) => n.roles.includes(p))) })).filter((m) => m.nav.length);
-}
-
 export function OsLayout() {
   const { user, loading, signOut, canEditWebsite } = useAuth();
-  const { role, setRole, canAny } = useActing();
+  const { role, roles, setRole } = useActing();
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   const go = useNavigate();
   const portalNav = usePortalNav(role);
   if (loading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="animate-spin text-basil" size={36} /></div>;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />;
-  const inCms = loc.pathname.startsWith('/os/website');
-  const pick = (r: AppRole) => (setRole(r), setOpen(false), go('/os'));
+  if (!roles.length) return <NoPortal onSignOut={signOut} />;
+  // The Website portal ('growth') always shows the CMS menu; the GM opens the CMS from the portal switcher.
+  const inCms = canEditWebsite && (role === 'growth' || loc.pathname.startsWith('/os/website'));
+  const pick = (r: AppRole) => (setRole(r), setOpen(false), go(r === 'growth' ? '/os/website' : '/os'));
 
   const nav = (
     <nav aria-label="OS" className="flex flex-col gap-0.5">
-      <NavLink to="/os" end className={itemCls} onClick={() => setOpen(false)}><LayoutDashboard size={18} />Home</NavLink>
-      {inCms && canEditWebsite ? (
+      {!inCms && <NavLink to="/os" end className={itemCls} onClick={() => setOpen(false)}><LayoutDashboard size={18} />Home</NavLink>}
+      {inCms ? (
         <>
           {CMS_NAV.map(({ group, items }) => (
             <div key={group ?? 'cms'}>
-              <div className="mb-1 mt-5 px-3 font-mono text-[10px] tracking-[0.18em] text-basil-haze/70">{group ? `WEBSITE · ${group}` : 'WEBSITE CMS'}</div>
+              <div className={`mb-1 px-3 font-mono text-[10px] tracking-[0.18em] text-basil-haze/70 ${group ? 'mt-5' : 'mt-1'}`}>{group ? `WEBSITE · ${group}` : 'WEBSITE'}</div>
               {items.map(({ to, label, Icon, end }) => <NavLink key={to} to={to} end={end} className={itemCls} onClick={() => setOpen(false)}><Icon size={18} />{label}</NavLink>)}
             </div>
           ))}
@@ -82,7 +75,7 @@ export function OsLayout() {
       )}
       <div className="mb-1 mt-5 px-3 font-mono text-[10px] tracking-[0.18em] text-basil-haze/70">PLATFORM</div>
       <a href="/app" className={itemCls({ isActive: false })}><Smartphone size={18} />Phone app</a>
-      {canAny('boss', 'gm_cfo') && <NavLink to="/os/admin/access" className={itemCls} onClick={() => setOpen(false)}><KeyRound size={18} />Portal access</NavLink>}
+      {inCms && <NavLink to="/os/security" className={itemCls} onClick={() => setOpen(false)}><ShieldCheck size={18} />Security</NavLink>}
       {user.roles.includes('super_admin') && <NavLink to="/os/admin/users" className={itemCls} onClick={() => setOpen(false)}><ShieldCheck size={18} />Users &amp; roles</NavLink>}
     </nav>
   );
@@ -98,7 +91,7 @@ export function OsLayout() {
         <div className="min-h-0 flex-1 overflow-y-auto">{nav}</div>
         <div className="mt-4 rounded-2xl bg-white/[0.07] p-3">
           <div className="truncate text-sm font-bold">{user.name || user.email}</div>
-          <div className="truncate text-xs text-basil-haze">{user.roles.map((r) => ROLE_LABEL[r]).join(' · ') || 'No role yet'}</div>
+          <div className="truncate text-xs text-basil-haze">{user.roles.filter((r) => r === 'super_admin' || isPortal(r)).map((r) => ROLE_LABEL[r]).join(' · ') || 'No role yet'}</div>
           <button type="button" onClick={signOut} className="mt-2 flex items-center gap-2 border-0 bg-transparent p-0 text-sm font-bold text-basil-sky"><LogOut size={16} />Sign out</button>
         </div>
       </aside>
@@ -133,7 +126,7 @@ export function NavBadge({ get, className = 'rounded-full bg-basil px-2 text-xs 
 
 export function RequireCms({ children }: { children: React.ReactNode }) {
   const { canEditWebsite } = useAuth();
-  if (!canEditWebsite) return <div className="card p-8"><h1 className="m-0 text-2xl font-extrabold">No access</h1><p className="text-basil-muted">The Website CMS is for the Super Admin, GM/CFO and Growth roles.</p></div>;
+  if (!canEditWebsite) return <div className="card p-8"><h1 className="m-0 text-2xl font-extrabold">No access</h1><p className="text-basil-muted">The Website portal is for the Super Admin, the GM and Website editors.</p></div>;
   return <>{children}</>;
 }
 
@@ -146,6 +139,19 @@ export function PageTitle({ tag, title, sub, children }: { tag: string; title: s
         {sub && <p className="m-0 mt-1 text-basil-muted">{sub}</p>}
       </div>
       {children}
+    </div>
+  );
+}
+
+/** Signed in, but none of the four portals (e.g. an account that only had a retired role such as Staff or Driver). */
+function NoPortal({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-[#F3F7FC] p-4">
+      <div className="card max-w-md p-8 text-center">
+        <h1 className="m-0 text-2xl font-extrabold">No portal yet</h1>
+        <p className="text-basil-muted">Your account has no portal. Ask the GM or the Super Admin to give you access.</p>
+        <button type="button" onClick={onSignOut} className="btn-outline">Sign out</button>
+      </div>
     </div>
   );
 }

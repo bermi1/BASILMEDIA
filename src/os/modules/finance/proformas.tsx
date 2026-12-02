@@ -99,7 +99,7 @@ export function ProformaDetail({ id, fin, onEdit, onInvoice }: { id: string; fin
         {!p.invoice_id && !['cancelled'].includes(st) && <button type="button" className={`btn-outline ${btn} !text-red-700`} onClick={() => confirm('Cancel this proforma?') && set({ status: 'cancelled', cancelled_at: nowIso() }, 'Proforma cancelled')}><XCircle size={16} />Cancel</button>}
         {inv && onInvoice && <button type="button" className={`btn-outline ${btn}`} onClick={() => onInvoice(inv.id)}><FileText size={16} />Open {inv.number}</button>}
       </div>
-      {!canConvert && ['sent', 'accepted'].includes(st) && !p.invoice_id && <p className="m-0 text-xs text-basil-muted">The GM/CFO or Finance converts proformas into tax invoices.</p>}
+      {!canConvert && ['sent', 'accepted'].includes(st) && !p.invoice_id && <p className="m-0 text-xs text-basil-muted">The GM or Finance converts proformas into tax invoices.</p>}
     </div>
   );
 }

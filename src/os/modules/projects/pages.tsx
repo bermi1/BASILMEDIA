@@ -8,11 +8,11 @@ import { deleteRow, insertRow, usePeople } from '@/os/lib/store';
 import { useToast } from '@/os/cms/toast';
 import { Avatar, Card, Empty, Field, inputCls, Pill, Progress, Sheet, StageTracker, Stat, Tabs, tsh, tshShort } from '@/os/ui';
 import {
-  addDays, cardState, CREW_ROLES, daysBetween, fmtDate, fmtDay, footageAtRisk, HEALTH_DOT, isOverdue, PROJECT_STAGES, projectHealth, today,
+  addDays, CREW_ROLES, daysBetween, fmtDate, fmtDay, footageAtRisk, HEALTH_DOT, isOverdue, PROJECT_STAGES, projectHealth, today,
   type Project, type Shoot,
 } from './lib';
 import {
-  bookings, moveStage, useCards, useClients, useCopies, useCrew, useDeliverables, useGateCtx, useLeave, useProjects, useShootCrew, useShoots,
+  moveStage, useCards, useClients, useCopies, useCrew, useDeliverables, useGateCtx, useProjects, useShootCrew, useShoots,
   useTasks, visibleProjects, wrapShoot,
 } from './data';
 import { BudgetBar, CallSheet, CardSafety, firstName, HealthDot, nameOf, NewProjectSheet, PostRow, TaskList } from './components';
@@ -319,7 +319,7 @@ function NewShootSheet({ open, onClose, project }: { open: boolean; onClose: () 
   async function save() {
     if (!f.title.trim()) return toast('Give the shoot day a title', 'error');
     const { shots, ...rest } = f;
-    await insertRow('shoots', { ...rest, project_id: project.id, shot_list: shots.split('\n').map((t) => t.trim()).filter(Boolean).map((text) => ({ text, done: false })), emergency_contacts: 'Police · Fire · Ambulance 112 · Saul (GM/CFO) +255712000002', status: 'Planned', wrapped_at: null });
+    await insertRow('shoots', { ...rest, project_id: project.id, shot_list: shots.split('\n').map((t) => t.trim()).filter(Boolean).map((text) => ({ text, done: false })), emergency_contacts: 'Police · Fire · Ambulance 112 · Saul (GM) +255712000002', status: 'Planned', wrapped_at: null });
     toast('Shoot scheduled — add crew on the call sheet');
     onClose();
   }
@@ -402,96 +402,3 @@ export function TasksPage() {
 }
 
 // ================= Shoots & crew calendar =================
-export function ShootsPage() {
-  const { projects } = useScope();
-  const { rows: shoots } = useShoots();
-  const { rows: crew } = useShootCrew();
-  const { rows: leave } = useLeave();
-  const people = usePeople();
-  const [open, setOpen] = useState<Shoot | null>(null);
-  const pids = new Set(projects.map((p) => p.id));
-  const mineShoots = shoots.filter((s) => pids.has(s.project_id));
-  const upcoming = mineShoots.filter((s) => s.shoot_date >= today());
-  const days = Array.from({ length: 14 }, (_, i) => addDays(today(), i));
-  const staff = people.filter((p) => p.roles.some((r) => ['staff', 'project_lead', 'driver', 'growth'].includes(r)));
-  const doubles = staff.flatMap((p) => days.filter((d) => { const b = bookings(p.id, d, shoots, crew, leave); return b.onShoots.length + b.onLeave.length > 1; }).map((d) => ({ p, d })));
-  return (
-    <>
-      <PageTitle tag="WORK · SHOOTS" title="Shoots & crew calendar" sub="Call sheets for the next two weeks, crew confirmations and double-booking warnings." />
-      {doubles.length > 0 && <div className="mb-4 flex flex-col gap-1 rounded-2xl bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200">{doubles.map(({ p, d }) => <span key={p.id + d}><AlertTriangle size={14} className="mr-1 inline" /><b>{p.full_name}</b> is double-booked on {fmtDay(d)}: {[...bookings(p.id, d, shoots, crew, leave).onShoots.map((s) => s.title), ...bookings(p.id, d, shoots, crew, leave).onLeave.map((l) => `${l.leave_type} leave`)].join(' + ')}</span>)}</div>}
-      <Card title="Crew availability · next 14 days" className="mb-4">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-separate border-spacing-1 text-xs">
-            <thead><tr><th className="w-36 text-left">Crew</th>{days.map((d) => <th key={d} className={`font-semibold ${d === today() ? 'text-basil' : 'text-basil-muted'}`}>{fmtDay(d).replace(' ', '\n')}</th>)}</tr></thead>
-            <tbody>
-              {staff.map((p) => (
-                <tr key={p.id}>
-                  <td className="truncate text-sm font-bold">{p.full_name}</td>
-                  {days.map((d) => {
-                    const b = bookings(p.id, d, shoots, crew, leave);
-                    const n = b.onShoots.length + b.onLeave.length;
-                    const label = [...b.onShoots.map((s) => s.title), ...b.onLeave.map((l) => `${l.leave_type} leave (${l.status})`)].join(' · ');
-                    return <td key={d} title={label || 'Free'} className={`h-9 rounded text-center font-bold ${n > 1 ? 'bg-red-600 text-white' : b.onLeave.length ? 'bg-amber-200 text-amber-900' : n ? 'bg-basil text-white' : 'bg-basil-mist text-basil-muted'}`}>{n > 1 ? '!!' : b.onLeave.length ? 'L' : n ? '●' : ''}</td>;
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="m-0 mt-2 text-xs text-basil-muted">● on a shoot · L leave · !! double-booked</p>
-      </Card>
-      <h2 className="mb-2 text-base font-extrabold">Upcoming shoots</h2>
-      <div className="flex flex-col gap-2">{upcoming.map((s) => <ShootRow key={s.id} s={s} onOpen={() => setOpen(s)} />)}</div>
-      {!upcoming.length && <Empty title="No shoots scheduled" />}
-      <Sheet open={!!open} onClose={() => setOpen(null)} title="Call sheet">{open && <CallSheet shoot={shoots.find((s) => s.id === open.id) ?? open} project={projects.find((p) => p.id === open.project_id)} compact />}</Sheet>
-    </>
-  );
-}
-
-// ================= Post-production =================
-export function PostPage() {
-  const { projects } = useScope();
-  const { rows: dels } = useDeliverables();
-  const { can, userId } = useActing();
-  const people = usePeople();
-  const [f, setF] = useState<'active' | 'review' | 'done'>('active');
-  const pids = new Set(projects.map((p) => p.id));
-  const mine = dels.filter((d) => pids.has(d.project_id));
-  const list = mine.filter((d) => (f === 'done' ? d.delivered_at : f === 'review' ? !d.delivered_at && d.post_status === 'Ready for review' : !d.delivered_at && d.post_status !== 'Ready for review'));
-  return (
-    <>
-      <PageTitle tag="WORK · POST-PRODUCTION" title="Post-production tracker" sub="Not started → Rough cut → Fine cut → Colour → Sound → Graphics → Export → Ready for review. Revision rounds are counted." />
-      <div className="mb-4"><Tabs value={f} onChange={setF} items={[{ value: 'active', label: 'In the edit', count: mine.filter((d) => !d.delivered_at && d.post_status !== 'Ready for review').length }, { value: 'review', label: 'With client', count: mine.filter((d) => !d.delivered_at && d.post_status === 'Ready for review').length }, { value: 'done', label: 'Delivered', count: mine.filter((d) => d.delivered_at).length }]} /></div>
-      <div className="flex flex-col gap-3">{list.map((d) => { const p = projects.find((x) => x.id === d.project_id); return <PostRow key={d.id} d={d} people={people} project={p} canEdit={can('boss', 'gm_cfo', 'project_lead') || d.owner_id === userId || p?.lead_id === userId} />; })}</div>
-      {!list.length && <Empty title="Nothing here" />}
-    </>
-  );
-}
-
-// ================= Footage safety =================
-export function FootagePage() {
-  const { projects } = useScope();
-  const { rows: shoots } = useShoots();
-  const { rows: cards } = useCards();
-  const { rows: copies } = useCopies();
-  const people = usePeople();
-  const pids = new Set(projects.map((p) => p.id));
-  const mine = cards.filter((m) => pids.has(m.project_id));
-  const risk = footageAtRisk(mine, shoots, copies);
-  const states = mine.map((m) => cardState(m, shoots.find((s) => s.id === m.shoot_id), copies));
-  const sorted = [...mine].sort((a, b) => ['risk', 'pending', 'safe'].indexOf(cardState(a, shoots.find((s) => s.id === a.shoot_id), copies)) - ['risk', 'pending', 'safe'].indexOf(cardState(b, shoots.find((s) => s.id === b.shoot_id), copies)));
-  return (
-    <>
-      <PageTitle tag="WORK · FOOTAGE SAFETY" title="Footage safety" sub="Memory cards and drives with their backup copies. Two verified copies within 24 hours of wrap, always." />
-      <div className="mb-4 grid grid-cols-3 gap-3">
-        <Stat label="Safe" value={states.filter((s) => s === 'safe').length} tone="green" />
-        <Stat label="Backing up" value={states.filter((s) => s === 'pending').length} tone="amber" sub="Within 24 h of wrap" />
-        <Stat label="At risk" value={risk.length} tone="red" sub="< 2 copies after 24 h" />
-      </div>
-      <div className="flex flex-col gap-2">
-        {sorted.map((m) => <div key={m.id}><div className="mb-1 text-xs font-bold text-basil-muted">{projects.find((p) => p.id === m.project_id)?.name}</div><CardSafety m={m} shoot={shoots.find((s) => s.id === m.shoot_id)} copies={copies} people={people} canEdit /></div>)}
-      </div>
-    </>
-  );
-}
-

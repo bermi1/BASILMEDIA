@@ -69,7 +69,7 @@ export default function SecurityPage() {
       <PageTitle tag="ACCOUNT · SECURITY" title="Security" sub="Two-factor, passkeys, your approval PIN and where you are signed in." />
 
       <Card title={<span className="flex items-center gap-2"><ShieldCheck size={18} className="text-basil" />Two-factor (authenticator app)</span>} action={factors.length ? <Pill tone="green">On{aal === 'aal2' ? ' · verified now' : ''}</Pill> : <Pill tone="amber">Off</Pill>}>
-        {isDemo && <p className="mt-0 text-sm text-basil-muted">Demo mode: authenticator apps need a connected Supabase project. The sign-in gate still appears for Boss, GM/CFO, Finance and Super Admin, with a “Demo: skip” button.</p>}
+        {isDemo && <p className="mt-0 text-sm text-basil-muted">Demo mode: authenticator apps need a connected Supabase project. The sign-in gate still appears for Boss, GM, Finance and Super Admin, with a “Demo: skip” button.</p>}
         {factors.map((f) => (
           <div key={f.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-basil-line py-2 last:border-0">
             <span><b>{f.friendly_name || 'Authenticator app'}</b><span className="block text-xs text-basil-muted">Added {when(f.created_at)}</span></span>

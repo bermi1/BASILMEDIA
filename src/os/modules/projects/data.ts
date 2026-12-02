@@ -1,10 +1,9 @@
 // Data hooks and workflow actions for the projects module; rules live in the SQL functions of 0005_projects.sql.
-import { insertRow, nowIso, rpc, updateRow, useTable, type Person } from '@/os/lib/store';
+import { insertRow, nowIso, rpc, updateRow, useTable } from '@/os/lib/store';
 import {
-  addDays, checkMove, PROJECT_STAGES, today, TEMPLATES,
-  type AnnouncementAck, type Announcement, type Attendance, type Client, type Crew, type Deliverable, type FootageCopy,
-  type GateCtx, type LeaveBalance, type LeaveRequest, type MediaCard, type Project, type Shoot, type ShootCrew,
-  type StaffDetail, type Suggestion, type Task, type TaskComment, type WeeklyReport,
+  addDays, checkMove, PROJECT_STAGES, TEMPLATES,
+  type Client, type Crew, type Deliverable, type FootageCopy, type GateCtx, type LeaveRequest, type MediaCard, type Project, type Shoot,
+  type ShootCrew, type Task, type TaskComment,
 } from './lib';
 
 export const useProjects = () => useTable<Project>('projects', { order: 'end_date' });
@@ -17,14 +16,7 @@ export const useDeliverables = () => useTable<Deliverable>('deliverables', { ord
 export const useCards = () => useTable<MediaCard>('media_cards', { order: 'created_at' });
 export const useCopies = () => useTable<FootageCopy>('footage_copies', { order: 'created_at' });
 export const useComments = (taskId: string) => useTable<TaskComment>('task_comments', { eq: { task_id: taskId }, order: 'created_at' });
-export const useReports = () => useTable<WeeklyReport>('weekly_reports', { order: 'week_start', ascending: false });
-export const useSuggestions = () => useTable<Suggestion>('suggestions', { order: 'created_at', ascending: false });
 export const useLeave = () => useTable<LeaveRequest>('leave_requests', { order: 'start_date', ascending: false });
-export const useLeaveBalances = () => useTable<LeaveBalance>('leave_balances');
-export const useAttendance = () => useTable<Attendance>('attendance', { order: 'clock_in', ascending: false });
-export const useAnnouncements = () => useTable<Announcement>('announcements', { order: 'created_at', ascending: false });
-export const useAcks = () => useTable<AnnouncementAck>('announcement_acks');
-export const useStaffDetails = () => useTable<StaffDetail>('staff_details');
 
 /** Everything the stage gates need. */
 export function useGateCtx(): GateCtx {
@@ -102,38 +94,3 @@ export const setPostStatus = (d: Deliverable, post_status: string) => updateRow(
 export const sendBackForRevision = (d: Deliverable) => updateRow('deliverables', d.id, { post_status: 'Fine cut', revision_round: (d.revision_round ?? 0) + 1 });
 export const markDelivered = (d: Deliverable) => updateRow('deliverables', d.id, { delivered_at: nowIso() });
 export const verifyCopy = (c: FootageCopy, by: string) => updateRow('footage_copies', c.id, { verified: true, verified_by: by });
-
-// ---------- people ----------
-export async function decideLeave(l: LeaveRequest, approve: boolean, note: string, actor: string) {
-  if (l.user_id === actor) throw new Error('You cannot approve your own leave.');
-  return rpc('decide_leave', { _id: l.id, _approve: approve, _note: note });
-}
-export async function submitLeave(row: Omit<LeaveRequest, 'id' | 'created_at' | 'status' | 'decided_by' | 'decided_at' | 'decision_note'>) {
-  const r = await insertRow<LeaveRequest>('leave_requests', { ...row, status: 'Pending', decided_by: null, decided_at: null, decision_note: '' });
-  // leave_requested_notify (SQL trigger) tells the GM/CFO.
-  return r;
-}
-/** Anonymous suggestions never store the author (SQL trigger also nulls it). */
-export const submitSuggestion = (author: string, anonymous: boolean, category: string, body: string) =>
-  insertRow('suggestions', { author_id: anonymous ? null : author, anonymous, category, body, status: 'Under review', reply: '', replied_by: null, replied_at: null });
-export async function replySuggestion(s: Suggestion, status: string, reply: string, _actor: string) {
-  return rpc('reply_suggestion', { _id: s.id, _status: status, _reply: reply });
-}
-
-export function leaveUsed(userId: string, leave: LeaveRequest[], year = new Date().getFullYear()) {
-  return leave.filter((l) => l.user_id === userId && l.leave_type === 'Annual' && l.status === 'Approved' && l.start_date.startsWith(String(year))).reduce((s, l) => s + Number(l.days), 0);
-}
-
-export async function clockIn(userId: string) {
-  const pos = await new Promise<GeolocationPosition | null>((res) => {
-    if (!('geolocation' in navigator)) return res(null);
-    navigator.geolocation.getCurrentPosition(res, () => res(null), { timeout: 6000, maximumAge: 60000 });
-  });
-  return insertRow<Attendance>('attendance', {
-    user_id: userId, day: today(), clock_in: nowIso(), clock_out: null,
-    lat: pos?.coords.latitude ?? null, lng: pos?.coords.longitude ?? null, place: pos ? `GPS ±${Math.round(pos.coords.accuracy)} m` : '',
-  });
-}
-export const clockOut = (a: Attendance) => updateRow('attendance', a.id, { clock_out: nowIso() });
-
-export const personById = (people: Person[], id?: string | null) => people.find((p) => p.id === id);

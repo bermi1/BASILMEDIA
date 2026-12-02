@@ -141,10 +141,10 @@ export function InvoiceDetail({ id, fin, onEdit }: { id: string; fin: Fin; onEdi
         {st === 'draft' && <button type="button" className="btn-primary col-span-2 min-h-[44px]" onClick={() => set({ status: 'sent', sent_at: nowIso() }, 'Marked as sent')}>Mark sent</button>}
         {st === 'sent' && <button type="button" className="btn-outline min-h-[44px]" onClick={() => set({ status: 'viewed', viewed_at: nowIso() }, 'Marked as viewed')}>Client viewed</button>}
         {['sent', 'viewed', 'partially_paid', 'overdue'].includes(st) && PAYMENT_ROLES.includes(role) && <button type="button" className="btn-primary min-h-[44px] !bg-emerald-600" onClick={() => setPay(true)}>Record payment</button>}
-        {st === 'overdue' && <button type="button" className="btn-outline min-h-[44px]" onClick={() => { void notifyRole('account_manager', `Chase ${inv.number}`, `${fin.client(inv.client_id)?.name} · ${tsh(total - paid)} overdue`, '', 'alert'); toast('Reminder sent to the client and account manager'); }}><Bell size={16} />Send reminder</button>}
+        {st === 'overdue' && <button type="button" className="btn-outline min-h-[44px]" onClick={() => { void notifyRole('gm_cfo', `Chase ${inv.number}`, `${fin.client(inv.client_id)?.name} · ${tsh(total - paid)} overdue`, '', 'alert'); toast('Reminder sent to the client and the GM'); }}><Bell size={16} />Send reminder</button>}
         {!['paid', 'cancelled'].includes(st) && paid === 0 && <button type="button" className="btn-outline min-h-[44px] !text-red-700" onClick={() => confirm('Cancel this invoice?') && set({ status: 'cancelled', cancelled_at: nowIso() }, 'Invoice cancelled')}>Cancel</button>}
       </div>
-      {!PAYMENT_ROLES.includes(role) && ['sent', 'viewed', 'partially_paid', 'overdue'].includes(st) && <p className="m-0 text-xs text-basil-muted">Only Finance or the GM/CFO records payments.</p>}
+      {!PAYMENT_ROLES.includes(role) && ['sent', 'viewed', 'partially_paid', 'overdue'].includes(st) && <p className="m-0 text-xs text-basil-muted">Only the GM records payments.</p>}
       <Sheet open={pay} onClose={() => setPay(false)} title="Record payment"><PaymentForm inv={inv} fin={fin} balance={total - paid} onDone={() => setPay(false)} actor={{ role, userId }} /></Sheet>
     </div>
   );

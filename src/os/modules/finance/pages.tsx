@@ -65,15 +65,16 @@ export function ApprovalsPage() {
   const label = role === 'boss' ? 'Money requests, payroll and proposal discounts waiting for you' : role === 'gm_cfo' ? 'Waiting for your review' : 'Your money requests';
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle tag="MONEY" title="Approvals" sub={role === 'boss' ? label : `${label} · requester → GM/CFO → Boss → Finance → receipts → reconcile`}>
-        {canAny('boss') && canAny('gm_cfo') && <div className="flex gap-2">{(['boss', 'gm_cfo'] as const).filter((r) => canAny(r)).map((r) => <button key={r} type="button" onClick={() => setRole(r)} aria-pressed={role === r} className={`min-h-[40px] rounded-full px-3 text-sm font-bold ${role === r ? 'border-0 bg-basil text-white' : 'border border-basil-edge bg-white'}`}>{r === 'boss' ? 'As Boss' : 'As GM/CFO'}</button>)}</div>}
+      <PageTitle tag="MONEY" title="Approvals" sub={role === 'boss' ? label : `${label} · you review → the Boss approves → you pay → receipts → you reconcile`}>
+        {role === 'gm_cfo' && <div className="flex flex-wrap gap-2"><Link to="/os/finance/requests" className="btn-outline min-h-[40px]">All requests</Link><Link to="/os/approvals/mine" className="btn-outline min-h-[40px]">My requests</Link></div>}
+        {canAny('boss') && canAny('gm_cfo') && <div className="flex gap-2">{(['boss', 'gm_cfo'] as const).filter((r) => canAny(r)).map((r) => <button key={r} type="button" onClick={() => setRole(r)} aria-pressed={role === r} className={`min-h-[40px] rounded-full px-3 text-sm font-bold ${role === r ? 'border-0 bg-basil text-white' : 'border border-basil-edge bg-white'}`}>{r === 'boss' ? 'As Boss' : 'As GM'}</button>)}</div>}
       </PageTitle>
       {role === 'boss' ? <BossDecisions title="Waiting for you" /> : <ApprovalsInbox />}
     </div>
   );
 }
 export const MyRequestsPage = () => <div className="mx-auto max-w-3xl"><PageTitle tag="MONEY" title="My money requests" sub="Request, track every step, and retire receipts." /><MyMoneyRequests /></div>;
-export const PayPage = () => <div className="mx-auto max-w-3xl"><PageTitle tag="MONEY" title="Pay queue" sub="Approved requests ready to pay. Finance never approves." /><PayQueue /></div>;
+export const PayPage = () => <div className="mx-auto max-w-3xl"><PageTitle tag="MONEY" title="Pay queue" sub="Approved by the Boss (or by you within your limit) and ready to pay." /><PayQueue /></div>;
 export const RegisterPage = () => <div className="mx-auto max-w-3xl"><PageTitle tag="MONEY" title="All money requests" /><RequestsRegister /></div>;
 export const ReconcilePage = () => <div className="mx-auto max-w-3xl"><PageTitle tag="MONEY" title="Reconcile" /><ReconcileList /></div>;
 
@@ -141,16 +142,17 @@ export function PayrollPanel() {
       <Tabs value={tab} onChange={setTab} items={[{ value: 'runs', label: 'Payroll runs' }, { value: 'people', label: 'Salary profiles' }]} />
       {tab === 'runs' ? (<>
         <div className="flex flex-wrap gap-2">{fin.runs.map((r) => <button key={r.id} type="button" onClick={() => setSel(r.id)} className={`min-h-[40px] rounded-full px-3 text-sm font-bold ${run?.id === r.id ? 'border-0 bg-basil text-white' : 'border border-basil-edge bg-white'}`}>{monthLabel(r.period)} · {r.status}</button>)}</div>
-        {role === 'finance' && (!run || ['paid'].includes(run.status)) && (
-          <Card title={`Prepare ${monthLabel(nextPeriod)}`}><p className="m-0 mb-3 text-sm text-basil-muted">{preview.headcount} people · gross {tsh(preview.gross)} · net {tsh(preview.net)} (current rates)</p><button type="button" className="btn-primary" onClick={() => act(() => preparePayroll(nextPeriod, `${nextPeriod}-25`, actor), 'Payroll prepared · sent to GM/CFO')}>Prepare payroll</button></Card>
+        {role === 'gm_cfo' && (!run || ['paid'].includes(run.status)) && (
+          <Card title={`Prepare ${monthLabel(nextPeriod)}`}><p className="m-0 mb-3 text-sm text-basil-muted">{preview.headcount} people · gross {tsh(preview.gross)} · net {tsh(preview.net)} (current rates)</p><button type="button" className="btn-primary" onClick={() => act(() => preparePayroll(nextPeriod, `${nextPeriod}-25`, actor), 'Payroll prepared · waiting for review')}>Prepare payroll</button></Card>
         )}
         {run && <RunCard run={run} />}
         {run && (
           <div className="flex flex-wrap gap-2">
-            {role === 'finance' && ['prepared', 'returned'].includes(run.status) && <button type="button" className="btn-outline" onClick={() => act(() => preparePayroll(run.period, run.pay_day, actor), 'Recalculated')}>Recalculate</button>}
-            {role === 'gm_cfo' && run.status === 'prepared' && <><button type="button" className="btn-primary" onClick={() => act(() => reviewPayroll(run.id, 'ok', '', actor), 'Reviewed · sent to the Boss')}>Reviewed · send to Boss</button><button type="button" className="btn-outline" onClick={() => { const c = prompt('What needs fixing?'); if (c) void act(() => reviewPayroll(run.id, 'return', c, actor), 'Returned'); }}>Return</button></>}
+            {role === 'gm_cfo' && ['prepared', 'returned'].includes(run.status) && <button type="button" className="btn-outline" onClick={() => act(() => preparePayroll(run.period, run.pay_day, actor), 'Recalculated')}>Recalculate</button>}
+            {role === 'gm_cfo' && run.status === 'prepared' && run.prepared_by !== userId && <><button type="button" className="btn-primary" onClick={() => act(() => reviewPayroll(run.id, 'ok', '', actor), 'Reviewed · sent to the Boss')}>Reviewed · send to Boss</button><button type="button" className="btn-outline" onClick={() => { const c = prompt('What needs fixing?'); if (c) void act(() => reviewPayroll(run.id, 'return', c, actor), 'Returned'); }}>Return</button></>}
+            {role === 'gm_cfo' && run.status === 'prepared' && run.prepared_by === userId && <p className="m-0 text-sm text-amber-800">You prepared this run. The database needs another person (e.g. the Super Admin) to review it before it goes to the Boss.</p>}
             {role === 'boss' && run.status === 'reviewed' && <button type="button" className="btn-primary !bg-emerald-600" onClick={() => setStep(true)}><Fingerprint size={18} />Approve payroll</button>}
-            {role === 'finance' && run.status === 'approved' && <button type="button" className="btn-primary !bg-emerald-600" onClick={() => { const ref = prompt('Bank bulk-payment reference'); if (ref) void act(() => payPayroll(run.id, ref, fin.accounts.find((a) => a.kind === 'bank')?.id ?? null, actor), 'Payroll paid · payslips released'); }}>Mark payroll paid</button>}
+            {role === 'gm_cfo' && run.status === 'approved' && run.approved_by !== userId && <button type="button" className="btn-primary !bg-emerald-600" onClick={() => { const ref = prompt('Bank bulk-payment reference'); if (ref) void act(() => payPayroll(run.id, ref, fin.accounts.find((a) => a.kind === 'bank')?.id ?? null, actor), 'Payroll paid · payslips released'); }}>Mark payroll paid</button>}
           </div>
         )}
         {run && (
@@ -163,7 +165,7 @@ export function PayrollPanel() {
         )}
         <StepUpSheet open={step} onClose={() => setStep(false)} title={`Approving payroll ${tsh(run?.net)}`} sub={`${run?.headcount} people`} onVerified={async (by) => { await approvePayroll(run!.id, 'approve', '', by, actor); toast('Payroll approved'); }} />
         <Sheet open={!!slip} onClose={() => setSlip(null)} title="Payslip">{slip && <PayslipBody s={slip} />}</Sheet>
-      </>) : <SalaryProfiles profiles={profiles} editable={role === 'finance' || role === 'gm_cfo'} />}
+      </>) : <SalaryProfiles profiles={profiles} editable={role === 'gm_cfo'} />}
     </div>
   );
 }
@@ -196,7 +198,7 @@ function SalaryProfiles({ profiles, editable }: { profiles: SalaryProfile[]; edi
     </Card>
   );
 }
-export const PayrollPage = () => <div><PageTitle tag="MONEY" title="Payroll" sub="Finance prepares → GM/CFO reviews → Boss approves → Finance pays → payslips released." /><PayrollPanel /></div>;
+export const PayrollPage = () => <div><PageTitle tag="MONEY" title="Payroll" sub="Prepare → review → the Boss approves → pay → payslips released. The database needs a different person to review a run than the one who prepared it." /><PayrollPanel /></div>;
 
 // ---------------------------------------------------------------- settings (rates, categories, price list)
 export function FinanceSettingsPage() {
@@ -229,7 +231,7 @@ export function FinanceSettingsPage() {
         <Card title="VAT & approval limits">
           <Field label="VAT rate %"><input className={inputCls} value={vat ?? fin.settings.vat_rate} onChange={(e) => setVat(e.target.value)} /></Field>
           <button type="button" className="btn-outline mt-2" onClick={() => save('vat_rate', Number(vat ?? fin.settings.vat_rate))}>Save VAT</button>
-          <p className="mb-0 mt-4 text-sm text-basil-muted">GM/CFO approves alone below <b>{tsh(fin.settings.approval_limits.gm_cfo_alone_below)}</b> (daily cap {tsh(fin.settings.approval_limits.gm_cfo_daily_cap)}). Receipts due within <b>{fin.settings.retirement_days} days</b>; new requests {fin.settings.block_on_unretired ? 'are blocked' : 'are not blocked'} while an advance is overdue.</p>
+          <p className="mb-0 mt-4 text-sm text-basil-muted">GM approves alone below <b>{tsh(fin.settings.approval_limits.gm_cfo_alone_below)}</b> (daily cap {tsh(fin.settings.approval_limits.gm_cfo_daily_cap)}). Receipts due within <b>{fin.settings.retirement_days} days</b>; new requests {fin.settings.block_on_unretired ? 'are blocked' : 'are not blocked'} while an advance is overdue.</p>
         </Card>
         <Card title="Expense categories">
           <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">{cats.map((c) => <li key={c.id}><button type="button" onClick={() => updateRow('expense_categories', c.id, { active: !c.active })} className={`min-h-[36px] rounded-full px-3 text-sm ${c.active ? 'border border-basil-edge bg-white' : 'border-0 bg-slate-100 text-slate-400 line-through'}`}>{c.name}</button></li>)}</ul>

@@ -213,7 +213,9 @@ export function RequestDetail({ r, fin, onDone }: { r: MoneyRequest; fin: Fin; o
   const mine = r.requester_id === userId;
   const canReview = role === 'gm_cfo' && r.status === 'gm_review' && !mine;
   const canApprove = role === 'boss' && r.status === 'boss_approval' && !mine;
-  const canPay = role === 'finance' && r.status === 'approved' && !mine;
+  // The GM also pays (Finance merged into the GM). The database still refuses a payment by the person who approved it.
+  const approvedByMe = r.approved_by === userId;
+  const canPay = role === 'gm_cfo' && r.status === 'approved' && !mine && !approvedByMe;
   const canReconcile = role === 'gm_cfo' && r.status === 'retired' && !mine;
   const amt = Number(r.approved_amount ?? r.amount);
 
@@ -252,7 +254,7 @@ export function RequestDetail({ r, fin, onDone }: { r: MoneyRequest; fin: Fin; o
           <div className="text-basil-muted">{hist.count} requests · {tsh(hist.total)} · {hist.onTimePct}% receipts retired on time{hist.rejected ? ` · ${hist.rejected} rejected` : ''}{hist.unretired ? ` · ${hist.unretired} awaiting receipts` : ''}</div>
         </div>
       )}
-      {r.recommendation && <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900"><b className="block">{r.approved_alone ? 'GM/CFO approved within limit' : 'GM/CFO recommends'}</b>{r.recommendation}</div>}
+      {r.recommendation && <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900"><b className="block">{r.approved_alone ? 'GM approved within limit' : 'GM recommends'}</b>{r.recommendation}</div>}
 
       {ret && (
         <div className="rounded-xl border border-basil-line p-3 text-sm">
@@ -315,6 +317,7 @@ export function RequestDetail({ r, fin, onDone }: { r: MoneyRequest; fin: Fin; o
       <StepUpSheet open={!!stepUp} onClose={() => setStepUp(null)} title={`Approving ${tsh(stepUp?.amount ?? r.amount)}`} sub={`to ${name(r.requester_id)} · ${r.purpose}`}
         onVerified={async (by) => { await bossDecide(r.id, stepUp?.amount && stepUp.amount !== Number(r.amount) ? 'approve_changed' : 'approve', { amount: stepUp?.amount, comment: text, verified_by: by }, actor); toast(`Approved · Finance will pay ${name(r.requester_id).split(' ')[0]}`); setMode(null); onDone?.(); }} />
 
+      {role === 'gm_cfo' && r.status === 'approved' && !mine && approvedByMe && <p className="m-0 text-center text-xs text-basil-muted"><ShieldCheck size={12} className="inline" /> You approved this within your limit, so someone else (e.g. the Super Admin) must pay it.</p>}
       {canPay && <button type="button" onClick={() => setPay(true)} className="btn-primary min-h-[52px] !bg-emerald-600"><CheckCircle2 size={20} />Mark as paid</button>}
       <Sheet open={pay} onClose={() => setPay(false)} title={`Pay ${tsh(amt)}`}><PayForm r={r} fin={fin} onDone={() => { setPay(false); onDone?.(); }} /></Sheet>
 
@@ -370,7 +373,7 @@ export function PayForm({ r, fin, onDone }: { r: MoneyRequest; fin: Fin; onDone:
       <Field label={method === 'Cash' ? 'Reference (optional)' : 'Transaction reference'} hint={method === 'Bank transfer' ? 'Bank transfer reference' : method === 'Cash' ? 'Cash voucher number' : 'Mobile money confirmation code, e.g. QJ71K8XP2'}><input className={inputCls} value={reference} onChange={(e) => setReference(e.target.value.toUpperCase())} required={method !== 'Cash'} /></Field>
       <Field label="Proof of payment (photo or PDF link)"><input className={inputCls} type="url" value={proof} onChange={(e) => setProof(e.target.value)} placeholder="https://…" /></Field>
       <button type="submit" disabled={busy} className="btn-primary min-h-[52px] !bg-emerald-600"><CheckCircle2 size={20} />Mark as paid</button>
-      <p className="m-0 text-center text-xs text-basil-muted"><ShieldCheck size={12} className="inline" /> Finance pays only what has been approved — never your own request.</p>
+      <p className="m-0 text-center text-xs text-basil-muted"><ShieldCheck size={12} className="inline" /> The GM pays only what has been approved — never your own request.</p>
     </form>
   );
 }
@@ -387,7 +390,7 @@ export function RetireForm({ r, onDone }: { r: MoneyRequest; onDone: () => void 
   return (
     <form className="flex flex-col gap-3" onSubmit={async (e) => {
       e.preventDefault(); setBusy(true);
-      try { await retireRequest(r.id, rows.filter((x) => x.url || Number(x.amount)).map((x) => ({ url: x.url, amount: Number(x.amount) || 0, note: x.note })), change, note, { role, userId }); toast('Receipts retired · GM/CFO will reconcile'); onDone(); } catch (x) { toast(errMsg(x), 'error'); } finally { setBusy(false); }
+      try { await retireRequest(r.id, rows.filter((x) => x.url || Number(x.amount)).map((x) => ({ url: x.url, amount: Number(x.amount) || 0, note: x.note })), change, note, { role, userId }); toast('Receipts retired · GM will reconcile'); onDone(); } catch (x) { toast(errMsg(x), 'error'); } finally { setBusy(false); }
     }}>
       <div className="rounded-xl bg-basil-mist p-3 text-sm">Paid {tsh(amt)} · {r.purpose}</div>
       {rows.map((x, i) => (
@@ -426,7 +429,7 @@ export function RequestForm({ fin, existing, onDone }: { fin: Fin; existing?: Mo
     try {
       const data = { ...f, amount: Number(f.amount), category: fin.line(f.budget_line_id)?.line ?? f.category };
       if (asDraft) { await saveDraft(data, existing?.id ?? null, { role, userId }); toast('Draft saved'); }
-      else { await submitRequest(data, existing?.id ?? null, { role, userId }); toast(role === 'gm_cfo' ? 'Sent to the Boss' : 'Sent to GM/CFO for review'); }
+      else { await submitRequest(data, existing?.id ?? null, { role, userId }); toast(role === 'gm_cfo' ? 'Sent to the Boss' : 'Sent to GM for review'); }
       onDone();
     } catch (e) { toast(errMsg(e), 'error'); } finally { setBusy(false); }
   };
@@ -462,7 +465,7 @@ export function RequestForm({ fin, existing, onDone }: { fin: Fin; existing?: Mo
         <button type="button" disabled={busy} onClick={() => submit(true)} className="btn-outline min-h-[52px]">Save draft</button>
         <button type="submit" disabled={busy || checks.blocked} className="btn-primary min-h-[52px]"><Send size={18} />Submit request</button>
       </div>
-      <p className="m-0 text-center text-xs text-basil-muted">{role === 'gm_cfo' ? 'Your requests go straight to the Boss.' : 'GM/CFO checks it first, then the Boss approves. Finance pays.'}</p>
+      <p className="m-0 text-center text-xs text-basil-muted">{role === 'gm_cfo' ? 'Your requests go straight to the Boss.' : 'The GM checks it first, then the Boss approves. The GM pays.'}</p>
     </form>
   );
 }
@@ -499,7 +502,7 @@ export function SwipeApproveCard({ r, fin, onOpen, onApprove, onReject }: { r: M
         </button>
         <div className="mt-3 flex flex-wrap gap-1.5">
           {left !== null && <Pill tone={left - Number(r.amount) < 0 ? 'red' : 'green'}>{left - Number(r.amount) < 0 ? 'Over line' : `${tshShort(left)} left on line`}</Pill>}
-          {r.reviewed_by ? <Pill tone="green"><Check size={12} />GM/CFO recommends</Pill> : <Pill tone="blue">From GM/CFO</Pill>}
+          {r.reviewed_by ? <Pill tone="green"><Check size={12} />GM recommends</Pill> : <Pill tone="blue">From GM</Pill>}
           <EscalationPill r={r} />
           {r.urgency !== 'normal' && <Pill tone="amber">Urgent</Pill>}
           {r.question && <Pill tone="blue"><HelpCircle size={12} />Waiting for answer</Pill>}

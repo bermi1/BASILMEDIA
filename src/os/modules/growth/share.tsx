@@ -45,7 +45,7 @@ export function ReferenceLibrary() {
         await notifyRole('gm_cfo', 'Reference waiting to be cleared', row.title, '/os/share', 'approval');
       }
       setEdit(null);
-      toast(edit.id ? 'Saved' : 'Added — waiting for the GM/CFO to clear it');
+      toast(edit.id ? 'Saved' : 'Added — waiting for the GM to clear it');
     } catch (e) {
       toast((e as Error).message, 'error');
     }
@@ -53,7 +53,7 @@ export function ReferenceLibrary() {
   const list = rows.filter((r) => (tab === 'cleared' ? r.cleared : !r.cleared));
   return (
     <div>
-      <PageHead tag="SHARE STUDIO" title="Reference library" sub="Only work cleared for sharing by the Boss or GM/CFO can go into a showcase.">
+      <PageHead tag="SHARE STUDIO" title="Reference library" sub="Only work cleared for sharing by the Boss or GM can go into a showcase.">
         <div className="flex flex-wrap gap-2"><GoLink to="/os/share/showcases" className="btn-outline"><Sparkles size={16} />Showcases</GoLink><button type="button" className="btn-primary" onClick={() => setEdit({ kind: 'Film', year: new Date().getFullYear() })}><Plus size={16} />Add reference</button></div>
       </PageHead>
       <Tabs value={tab} onChange={setTab} items={[{ value: 'cleared', label: 'Cleared for sharing', count: rows.filter((r) => r.cleared).length }, { value: 'pending', label: 'Not cleared', count: rows.filter((r) => !r.cleared).length }]} />
@@ -67,7 +67,7 @@ export function ReferenceLibrary() {
             {clearer && <button type="button" className={`mt-3 min-h-[44px] ${r.cleared ? 'btn-outline' : 'btn-primary'}`} onClick={() => setCleared(r, !r.cleared)}>{r.cleared ? 'Withdraw clearance' : 'Clear for sharing'}</button>}
           </Card>
         ))}
-        {list.length === 0 && <Empty icon={<ShieldCheck />} title={tab === 'cleared' ? 'Nothing cleared yet' : 'Nothing waiting to be cleared'} sub={tab === 'cleared' ? 'Add finished work, then the Boss or GM/CFO clears it for sharing.' : undefined} />}
+        {list.length === 0 && <Empty icon={<ShieldCheck />} title={tab === 'cleared' ? 'Nothing cleared yet' : 'Nothing waiting to be cleared'} sub={tab === 'cleared' ? 'Add finished work, then the Boss or GM clears it for sharing.' : undefined} />}
       </div>
       <Sheet open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? 'Edit reference' : 'Add reference'}>
         {edit && (
@@ -207,7 +207,7 @@ export function ShowcaseBuilder({ id: idArg }: { id?: string } = {}) {
           </Card>
           <Card title={`Pick items (${s.item_ids.length}/12)`}>
             <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-              {refs.length === 0 && <li className="text-sm text-basil-muted">No cleared references yet — add work in the reference library and ask the Boss or GM/CFO to clear it.</li>}
+              {refs.length === 0 && <li className="text-sm text-basil-muted">No cleared references yet — add work in the reference library and ask the Boss or GM to clear it.</li>}
               {refs.map((r) => {
                 const on = s.item_ids.includes(r.id);
                 return (

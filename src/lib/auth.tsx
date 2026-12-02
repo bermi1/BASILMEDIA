@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
 import { CMS_ROLES, type AppRole } from './types';
-import { accessFromRoles, sortPortals, type PortalAccess } from './roles';
+import { accessFromRoles, type PortalAccess } from './roles';
 
 export interface AuthUser {
   id: string;
@@ -9,8 +9,8 @@ export interface AuthUser {
   name: string;
   /** Roles given directly (user_roles). */
   roles: AppRole[];
-  /** Every portal the person can switch between: implied roles (GM ⇒ Finance, Account Manager, Reception),
-   *  company-wide or project-limited grants, projects they lead and trips they drive. */
+  /** Everything my_portals() returns: implied roles (GM ⇒ Finance, Account Manager, Reception) and grants.
+   *  Only the four portals (Boss, GM & Finance, Website, Client) are shown; see portalsOf() in roles.ts. */
   access: PortalAccess[];
 }
 
@@ -49,7 +49,7 @@ async function loadRoles(userId: string): Promise<{ roles: AppRole[]; access: Po
 }
 /** Roles the person effectively holds company-wide (base + implied + company-wide grants). */
 export const effectiveRoles = (u: AuthUser | null): AppRole[] =>
-  u ? sortPortals([...u.roles, ...u.access.filter((a) => a.project_id === null).map((a) => a.role)]) : [];
+  u ? [...new Set([...u.roles, ...u.access.filter((a) => a.project_id === null).map((a) => a.role)])] : [];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -111,14 +111,15 @@ export function useAuth() {
 export const ROLE_LABEL: Record<AppRole, string> = {
   super_admin: 'Super Admin',
   boss: 'Boss (CEO)',
-  gm_cfo: 'GM / CFO',
-  finance: 'Finance Officer',
-  project_lead: 'Project Lead',
-  staff: 'Staff / Crew',
-  storekeeper: 'Storekeeper',
-  growth: 'Growth',
-  account_manager: 'Account Manager',
-  receptionist: 'Reception',
-  driver: 'Driver',
+  gm_cfo: 'GM & Finance',
+  growth: 'Website',
+  // Retired roles: still in the database for old rows, no longer offered in the app.
+  finance: 'Finance (retired)',
+  project_lead: 'Project Lead (retired)',
+  staff: 'Staff (retired)',
+  storekeeper: 'Storekeeper (retired)',
+  account_manager: 'Account Manager (retired)',
+  receptionist: 'Reception (retired)',
+  driver: 'Driver (retired)',
   client: 'Client',
 };

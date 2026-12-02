@@ -1,33 +1,27 @@
-import { Banknote, FileBadge2, FileSpreadsheet, FileText, HandCoins, LayoutDashboard, PiggyBank, Settings2, Stamp, Users, Wallet, ArrowLeftRight, ClipboardCheck } from 'lucide-react';
-import { countRows } from '@/os/lib/store';
+// Money pages (/os/finance/*, /os/approvals): run by the GM & Finance portal; the Boss sees Approvals and Money.
+import { NavLink } from 'react-router-dom';
 import type { OsModule } from '../types';
 import { InvoicesList, MoneyInOut, PrintDoc, QuotationsList } from './docs';
 import { ProformasList } from './proformas';
 import { ApprovalsPage, BudgetsPage, FinanceOverview, FinanceSettingsPage, MyRequestsPage, PayPage, PayrollPage, ReconcilePage, RegisterPage } from './pages';
 import { PageTitle } from '@/os/OsLayout';
 
-const count = (statuses: string[]) => () => countRows('money_requests', { in: { status: statuses } });
-// The Boss has his own short menu (growth/bossModule: Approvals, Money); the rest of finance is run by the GM/CFO and Finance.
 const wrap = (title: string, el: JSX.Element) => <div className="mx-auto max-w-3xl"><PageTitle tag="MONEY" title={title} />{el}</div>;
+
+/** Invoices, proformas and quotations: one menu item, three tabs. */
+const DOC_TABS = [['/os/finance/invoices', 'Invoices'], ['/os/finance/proformas', 'Proformas'], ['/os/finance/quotations', 'Quotations']] as const;
+const docs = (title: string, el: JSX.Element) => (
+  <div className="mx-auto max-w-3xl">
+    <PageTitle tag="MONEY · INVOICES & QUOTES" title={title} />
+    <nav aria-label="Money documents" className="mb-4 flex flex-wrap gap-1.5">
+      {DOC_TABS.map(([to, label]) => <NavLink key={to} to={to} className={({ isActive }) => `min-h-[40px] rounded-full px-4 py-2 text-sm font-bold no-underline ${isActive ? 'bg-basil text-white' : 'border border-basil-edge bg-white text-basil-deep'}`}>{label}</NavLink>)}
+    </nav>
+    {el}
+  </div>
+);
 
 export const financeModule: OsModule = {
   key: 'finance',
-  section: 'MONEY',
-  nav: [
-    { to: '/os/approvals', label: 'Approvals', icon: Stamp, roles: ['gm_cfo'], badge: count(['gm_review']) },
-    { to: '/os/approvals/mine', label: 'My money requests', icon: HandCoins, roles: ['gm_cfo', 'finance', 'project_lead', 'staff'] },
-    { to: '/os/finance', label: 'Finance overview', icon: LayoutDashboard, roles: ['gm_cfo', 'finance'] },
-    { to: '/os/finance/pay', label: 'Pay queue', icon: Banknote, roles: ['finance'], badge: count(['approved']) },
-    { to: '/os/finance/requests', label: 'All requests', icon: Wallet, roles: ['gm_cfo', 'finance'] },
-    { to: '/os/finance/reconcile', label: 'Reconcile', icon: ClipboardCheck, roles: ['gm_cfo'], badge: count(['retired']) },
-    { to: '/os/finance/invoices', label: 'Invoices', icon: FileText, roles: ['finance'] },
-    { to: '/os/finance/quotations', label: 'Quotations', icon: FileSpreadsheet, roles: ['finance', 'account_manager'] },
-    { to: '/os/finance/proformas', label: 'Proformas', icon: FileBadge2, roles: ['finance', 'account_manager'] },
-    { to: '/os/finance/money', label: 'Income & expenses', icon: ArrowLeftRight, roles: ['finance'] },
-    { to: '/os/finance/budgets', label: 'Budgets', icon: PiggyBank, roles: ['gm_cfo', 'finance'] },
-    { to: '/os/finance/payroll', label: 'Payroll', icon: Users, roles: ['gm_cfo', 'finance'] },
-    { to: '/os/finance/settings', label: 'Finance settings', icon: Settings2, roles: ['finance'] },
-  ],
   routes: [
     { path: 'approvals', element: <ApprovalsPage /> },
     { path: 'approvals/mine', element: <MyRequestsPage /> },
@@ -35,9 +29,9 @@ export const financeModule: OsModule = {
     { path: 'finance/pay', element: <PayPage /> },
     { path: 'finance/requests', element: <RegisterPage /> },
     { path: 'finance/reconcile', element: <ReconcilePage /> },
-    { path: 'finance/invoices', element: wrap('Invoices', <InvoicesList />) },
-    { path: 'finance/quotations', element: wrap('Quotations', <QuotationsList />) },
-    { path: 'finance/proformas', element: wrap('Proforma invoices', <ProformasList />) },
+    { path: 'finance/invoices', element: docs('Invoices', <InvoicesList />) },
+    { path: 'finance/quotations', element: docs('Quotations', <QuotationsList />) },
+    { path: 'finance/proformas', element: docs('Proforma invoices', <ProformasList />) },
     { path: 'finance/money', element: wrap('Income & expenses', <MoneyInOut />) },
     { path: 'finance/budgets', element: <BudgetsPage /> },
     { path: 'finance/payroll', element: <PayrollPage /> },

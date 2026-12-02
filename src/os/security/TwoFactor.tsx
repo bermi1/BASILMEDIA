@@ -195,7 +195,7 @@ export function TwoFactorGate({ children }: { children: ReactNode }) {
   if (state === 'demo')
     return (
       <Panel>
-        <Head kicker="TWO-STEP VERIFICATION" title="Two-factor is required" sub="Your role (Boss, GM/CFO, Finance or Super Admin) must use an authenticator app before opening Basil Media OS." />
+        <Head kicker="TWO-STEP VERIFICATION" title="Two-factor is required" sub="Your role (Boss, GM & Finance or Super Admin) must use an authenticator app before opening Basil Media OS." />
         <TotpEnrol onDone={() => void check()} />
         <button type="button" className="btn-outline min-h-[48px]" onClick={() => { try { sessionStorage.setItem(SKIP, '1'); } catch { /* ignore */ } void check(); }}>Demo: skip</button>
         {out}

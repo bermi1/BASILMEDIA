@@ -1,4 +1,4 @@
-// Phone "Money" screen for the GM/CFO (and Finance): every money document in one place.
+// Phone "Money" screen for the GM (and Finance): every money document in one place.
 // Sticky segmented control (Invoices · Proformas · Quotations), search + status chips, a floating
 // "+ New" button that opens a bottom-sheet form, and detail sheets with send / print / convert.
 import { useMemo, useState, type ReactNode } from 'react';

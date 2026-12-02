@@ -1,8 +1,8 @@
-// Portal access: the Boss or GM/CFO gives a person an extra portal — company-wide or for ONE project
+// Portal access: the Boss or GM gives a person an extra portal — company-wide or for ONE project
 // (e.g. a crew member who leads a project, or drives for it). Supabase: grant_portal / revoke_portal.
 import { useState } from 'react';
 import { CalendarClock, KeyRound, Plus, Trash2 } from 'lucide-react';
-import { GRANTABLE, IMPLIED_ROLES } from '@/lib/roles';
+import { GRANTABLE, isPortal } from '@/lib/roles';
 import type { AppRole } from '@/lib/types';
 import { PageTitle } from './OsLayout';
 import { useToast } from './cms/toast';
@@ -25,18 +25,18 @@ export function PortalAccessPanel() {
   const { rows: projects } = useTable<{ id: string; name: string; stage: string }>('projects', { order: 'name' });
   const toast = useToast();
   const [open, setOpen] = useState(false);
-  const blank = { user_id: '', role: 'project_lead' as AppRole, project_id: '', expires_at: '', note: '' };
+  const blank = { user_id: '', role: GRANTABLE[0], project_id: '', expires_at: '', note: '' };
   const [f, setF] = useState(blank);
   const today = new Date().toISOString().slice(0, 10);
   const staff = people.filter((p) => !p.roles.every((r) => r === 'client') && p.id !== userId);
 
-  if (!canAny('boss', 'gm_cfo')) return <Empty icon={<KeyRound />} title="Only the Boss or GM/CFO gives portal access" />;
+  if (!canAny('gm_cfo')) return <Empty icon={<KeyRound />} title="Only the GM gives team access" />;
 
   const save = async () => {
     if (!f.user_id) return toast('Choose a person', 'error');
     try {
       await grantPortal({ user_id: f.user_id, role: f.role, project_id: f.project_id || null, expires_at: f.expires_at || null, note: f.note });
-      toast(`${personName(people, f.user_id)} can now open ${portalMeta(f.role).label}${f.project_id ? ` for ${projects.find((p) => p.id === f.project_id)?.name}` : ''}`);
+      toast(`${personName(people, f.user_id)} can now open the ${portalMeta(f.role).label} portal`);
       setOpen(false);
       setF(blank);
     } catch (e) {
@@ -47,20 +47,15 @@ export function PortalAccessPanel() {
   return (
     <div className="flex flex-col gap-4">
       <Card>
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <b>GM/CFO also covers:</b>
-          {(IMPLIED_ROLES.gm_cfo ?? []).map((r) => <Pill key={r} tone="blue">{portalMeta(r).label}</Pill>)}
-          <Pill tone="blue">Logistics &amp; transport</Pill>
-          <span className="text-basil-muted">— one person, separate portals, switch at the top.</span>
-        </div>
+        <p className="m-0 text-sm text-basil-muted"><b className="text-basil-ink">Four portals:</b> Boss, GM &amp; Finance, Website and Client. The GM &amp; Finance portal covers money, payroll, projects and clients. Give a team member the <b className="text-basil-ink">Website</b> portal so they can edit the website and answer bookings.</p>
       </Card>
 
       <div className="flex items-center justify-between gap-2">
-        <h2 className="m-0 text-base font-extrabold">Extra portals given ({grants.length})</h2>
+        <h2 className="m-0 text-base font-extrabold">Access given ({grants.length})</h2>
         <button type="button" className="btn-primary" onClick={() => setOpen(true)}><Plus size={18} />Give access</button>
       </div>
 
-      {grants.length === 0 && <Empty icon={<KeyRound />} title="No extra portals yet" sub="Give a crew member the Project Lead portal for one project, or the Driver portal for trips." />}
+      {grants.length === 0 && <Empty icon={<KeyRound />} title="No access given yet" sub="Give a team member the Website portal to edit the website." />}
       <div className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
         {grants.map((g) => {
           const m = portalMeta(g.role);
@@ -73,7 +68,8 @@ export function PortalAccessPanel() {
                 <b className="block truncate">{personName(people, g.user_id)}</b>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
                   <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: m.accent }}><m.Icon size={12} />{m.label}</span>
-                  <span className="max-w-full truncate"><Pill tone={g.project_id ? 'gold' : 'grey'}>{g.project_id ? `Only ${proj?.name ?? 'one project'}` : 'Whole company'}</Pill></span>
+                  {g.project_id && <span className="max-w-full truncate"><Pill tone="gold">Only {proj?.name ?? 'one project'}</Pill></span>}
+                  {!isPortal(g.role) && <Pill tone="grey">No longer used · remove</Pill>}
                   {g.expires_at && <Pill tone={expired ? 'red' : 'amber'}><CalendarClock size={12} />{expired ? 'Expired' : 'Until'} {g.expires_at}</Pill>}
                 </div>
                 {g.note && <p className="m-0 mt-1.5 text-sm text-basil-muted">{g.note}</p>}
@@ -84,7 +80,7 @@ export function PortalAccessPanel() {
         })}
       </div>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="Give portal access">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Give team access">
         <div className="flex flex-col gap-3.5">
           <Field label="Person">
             <select className={inputCls} value={f.user_id} onChange={(e) => setF({ ...f, user_id: e.target.value })}>
@@ -105,14 +101,9 @@ export function PortalAccessPanel() {
               })}
             </div>
           </Field>
-          <Field label="Limit to one project" hint="Leave as “Whole company” for full access to this portal.">
-            <select className={inputCls} value={f.project_id} onChange={(e) => setF({ ...f, project_id: e.target.value })}>
-              <option value="">Whole company</option>
-              {projects.filter((p) => p.stage !== 'Archive').map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-          </Field>
+
           <Field label="Until (optional)"><input type="date" className={inputCls} min={today} value={f.expires_at} onChange={(e) => setF({ ...f, expires_at: e.target.value })} /></Field>
-          <Field label="Why (optional)"><input className={inputCls} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="e.g. Leads the bank shoot while Enock is away" /></Field>
+          <Field label="Why (optional)"><input className={inputCls} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="e.g. Keeps the news page up to date" /></Field>
           <button type="button" className="btn-primary mt-1" onClick={save}>Give access</button>
         </div>
       </Sheet>
@@ -123,7 +114,7 @@ export function PortalAccessPanel() {
 export default function AccessAdmin() {
   return (
     <>
-      <PageTitle tag="PLATFORM · ACCESS" title="Portal access" sub="Give a person an extra portal for the whole company or for one project. They switch portals from the top of the app." />
+      <PageTitle tag="SETTINGS · TEAM ACCESS" title="Team access" sub="Give a team member the Website portal. They switch portals from the top of the app." />
       <PortalAccessPanel />
     </>
   );

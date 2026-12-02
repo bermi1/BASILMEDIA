@@ -1,13 +1,9 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import type { AppRole } from '@/lib/types';
 
-/** A desktop OS module: its sidebar group and its routes under /os. */
+/** A desktop OS module: its routes under /os. The menus of the four portals live in src/os/nav.tsx. */
 export interface OsModule {
   key: string;
-  section: string;
-  nav: { to: string; label: string; icon: LucideIcon; roles: AppRole[]; /** Live count shown next to the item (asked from the database). */
-  badge?: () => Promise<number> }[];
   routes: { path: string; element: ReactNode }[];
 }
 
@@ -17,6 +13,8 @@ export interface PhoneTab {
   label: string;
   icon: LucideIcon;
   element: ReactNode;
+  /** Other ?tab= values that open this tab (links in older notifications). */
+  aliases?: string[];
 }
 export interface PhoneExtra {
   key: string;
@@ -27,7 +25,7 @@ export interface PhoneExtra {
 }
 export interface PhoneRoleApp {
   title: string;
-  /** Portal accent: Boss gold, Finance emerald, Projects sky, Staff violet, Store amber, Growth coral, Client teal. */
+  /** Portal accent: Boss gold, GM & Finance blue, Website navy, Client teal. */
   accent: string;
   tabs: PhoneTab[];
   more?: PhoneExtra[];
