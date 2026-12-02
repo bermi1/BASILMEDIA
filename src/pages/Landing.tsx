@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useScroll, useTransform, type Variants } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
-import { useRows, useSettings } from '@/hooks/useData';
+import { settingsReady, useRows, useSettings } from '@/hooks/useData';
 import { useSeo } from '@/hooks/useSeo';
 import { useCover } from '@/lib/useCover';
 import { BookingForm } from '@/components/BookingForm';
@@ -150,7 +150,11 @@ export default function Landing() {
       <section className="bg-[#0C71B9] py-20 text-white sm:py-28">
         <Rise className="mx-auto max-w-[980px] px-5 text-center sm:px-8">
           <motion.p variants={rise} className="m-0 font-display text-[clamp(24px,3.2vw,42px)] italic leading-[1.3]">“{quote}”</motion.p>
-          <motion.p variants={rise} className="m-0 mt-8 text-[12px] font-semibold uppercase tracking-[0.22em] text-white/80">{s.ceo_name || 'Emmanuel Basil'} · Founder &amp; CEO</motion.p>
+          <motion.figure variants={rise} className="m-0 mt-9 flex flex-col items-center gap-3">
+            {/* the founder's portrait (Site settings → CEO photo); shown on every screen size */}
+            {(s.ceo_photo_url || settingsReady()) && <img src={s.ceo_photo_url || '/img/team/ceo.webp'} alt={s.ceo_name || 'Emmanuel Basil'} className="aspect-[4/5] w-24 rounded-xl object-cover object-top shadow-[0_18px_40px_-18px_rgba(0,0,0,0.55)] ring-1 ring-white/40 sm:w-28" />}
+            <figcaption className="text-[12px] font-semibold uppercase tracking-[0.22em] text-white/85">{s.ceo_name || 'Emmanuel Basil'} · {s.ceo_title || 'Founder & CEO'}</figcaption>
+          </motion.figure>
         </Rise>
       </section>
 
