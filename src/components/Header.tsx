@@ -6,12 +6,10 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Menu, X } from 'lucide-react';
-import { useSettings } from '@/hooks/useData';
 import { useI18n } from '@/lib/i18n';
 
 export function Header() {
   const { t, lang, setLang } = useI18n();
-  const s = useSettings();
   const loc = useLocation();
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
@@ -37,8 +35,9 @@ export function Header() {
     <header className={`site-header fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] ${clear ? 'is-clear' : ''}`}>
       <div className="container-bm flex h-[60px] items-center justify-between gap-4 sm:h-[72px]">
         <Link to="/" aria-label="Basil Media home" className={`flex items-center gap-2.5 no-underline ${clear ? 'text-basil-ink hover:text-basil-ink sm:text-white sm:hover:text-white' : 'text-basil-ink hover:text-basil-ink'}`}>
-          <img src={s.logo_url || '/logo.svg'} alt="" className="h-9 w-9 sm:h-10 sm:w-10" />
-          <span className="whitespace-nowrap font-sans text-[16px] font-semibold tracking-[-0.01em]">Basil Media</span>
+          {/* the original Basil Media logo only (blue; white while the header floats over the home film) */}
+          <img src="/brand/basil-media-logo.svg" alt="Basil Media" className={`h-11 w-auto sm:h-[58px] ${clear ? 'sm:hidden' : ''}`} />
+          {clear && <img src="/brand/basil-media-logo-white.svg" alt="" aria-hidden="true" className="hidden h-[58px] w-auto sm:block" />}
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
           {links.map(([to, label]) => (

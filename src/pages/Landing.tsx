@@ -71,10 +71,11 @@ export default function Landing() {
         <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, rgba(7,43,78,0.85) 0%, rgba(7,43,78,0.2) 45%, rgba(7,43,78,0.35) 100%)' }} />
         <motion.div style={{ y: markY, opacity: markO }} className="relative w-full px-5 pb-16 text-center sm:pb-24">
           <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE }}
-            className="m-0 leading-[0.9]" style={{ ...display, fontSize: 'clamp(60px, 12vw, 200px)' }}>Basil <em className="text-[#8CCBFA]">Media</em></motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.8 }} className="m-0 mt-4 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8CCBFA] sm:text-[13px]">
-            Film · Photography · Live streaming · Dar es Salaam
-          </motion.p>
+            className="m-0 leading-[0.9]" style={{ ...display, fontSize: 'clamp(60px, 12vw, 200px)' }}>Basil Media</motion.h1>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.8, ease: EASE }} className="mt-7 flex flex-wrap justify-center gap-3 sm:mt-9">
+            <a href="#book" className="inline-flex h-12 items-center gap-2 bg-white px-7 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#072B4E] no-underline transition hover:bg-[#8CCBFA] hover:text-[#072B4E]">Book us <ArrowRight size={16} /></a>
+            <Link to="/contact" className="inline-flex h-12 items-center gap-2 border border-white/70 px-7 text-[13px] font-semibold uppercase tracking-[0.14em] text-white no-underline transition hover:bg-white/10 hover:text-white">Contact us</Link>
+          </motion.div>
         </motion.div>
         <a href="#who" aria-label="Scroll down" className="absolute bottom-5 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/70 no-underline">
           Scroll <motion.span animate={{ y: [0, 8, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}><ChevronDown size={16} /></motion.span>
