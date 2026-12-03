@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { AuthProvider } from '@/lib/auth';
 import { I18nProvider } from '@/lib/i18n';
-import { PublicLayout } from '@/components/PublicLayout';
+import { PublicGate } from '@/pages/ComingSoon';
 import { NotFound } from '@/pages/NotFound';
 
 // Public pages load with the site, so moving between them is instant (no loading spinner).
@@ -37,7 +37,7 @@ export default function App() {
         <BrowserRouter>
           <Suspense fallback={<Spinner />}>
             <Routes>
-              <Route element={<PublicLayout />}>
+              <Route element={<PublicGate />}>
                 <Route index element={<Landing />} />
                 <Route path="services" element={<Services />} />
                 <Route path="our-work" element={<OurWork />} />
@@ -53,9 +53,9 @@ export default function App() {
                 <Route path="*" element={<NotFound />} />
               </Route>
               <Route path="login" element={<Login />} />
-              <Route path="g/:slug" element={<Gallery />} />
-              <Route path="s/:slug" element={<Showcase />} />
-              <Route path="d/:token" element={<DealRoom />} />
+              <Route element={<PublicGate bare />}><Route path="g/:slug" element={<Gallery />} /></Route>
+              <Route element={<PublicGate bare />}><Route path="s/:slug" element={<Showcase />} /></Route>
+              <Route element={<PublicGate bare />}><Route path="d/:token" element={<DealRoom />} /></Route>
               <Route path="sign/:token" element={<Sign />} />
               <Route path="verify/:id" element={<Verify />} />
               <Route path="admin/*" element={<OsRoutes />} />
