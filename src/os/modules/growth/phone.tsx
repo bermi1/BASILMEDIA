@@ -5,10 +5,8 @@ import { useSearchParams } from 'react-router-dom';
 import { matchPath } from 'react-router-dom';
 import { ChevronLeft, LifeBuoy } from 'lucide-react';
 import { BookingsInbox, Organisations, Pipeline } from './crm';
-import { ContractsList, EventsList, ProposalDoc, ProposalsList, TendersList } from './docs';
+import { ProposalDoc, ProposalsList } from './docs';
 import { ConcernsBoard, RequestBoard, RetainerDetail, RetainersAtRisk, RetainersList, useRetainerData } from './retainers';
-import { DealRoomAdmin, DealsList, ReferenceLibrary, ShowcaseBuilder, ShowcasesList } from './share';
-import { DecisionLog, MondayBriefing, Scoreboard } from './boss';
 import { GoLink, PageHead, Section, StackCtx } from './kit';
 
 const Titled = ({ title, sub, children }: { title: string; sub?: string; children: ReactNode }) => (
@@ -24,9 +22,6 @@ function resolve(to: string): ReactNode | null {
   let p;
   if ((p = m('/os/growth/proposals/:id'))) return <ProposalDoc id={p.id} />;
   if (m('/os/growth/proposals')) return <Titled title="Proposals" sub={lead ? 'Pick the lead and tap New proposal.' : undefined}><ProposalsList compact lead={lead} /></Titled>;
-  if (m('/os/growth/contracts')) return <Titled title="Contracts & MoU"><ContractsList /></Titled>;
-  if (m('/os/growth/tenders')) return <Titled title="Tenders"><TendersList /></Titled>;
-  if (m('/os/growth/events')) return <Titled title="Events"><EventsList /></Titled>;
   if (m('/os/growth/inbox')) return <Titled title="Inbox"><GrowthInbox /></Titled>;
   if (m('/os/growth/organisations')) return <Organisations />;
   if (m('/os/growth')) return <Titled title="Pipeline"><Pipeline compact /></Titled>;
@@ -34,14 +29,6 @@ function resolve(to: string): ReactNode | null {
   if (m('/os/retainers/concerns')) return <ConcernsBoard />;
   if ((p = m('/os/retainers/:id'))) return <RetainerDetail id={p.id} />;
   if (m('/os/retainers')) return <Titled title="Retainers"><RetainersList compact /></Titled>;
-  if ((p = m('/os/share/showcases/:id'))) return <ShowcaseBuilder id={p.id} />;
-  if (m('/os/share/showcases')) return <Titled title="Showcases"><ShowcasesList compact lead={lead} /></Titled>;
-  if ((p = m('/os/share/deals/:id'))) return <DealRoomAdmin id={p.id} />;
-  if (m('/os/share/deals')) return <Titled title="Deal rooms" sub={lead ? 'The lead is picked — tap Open deal room.' : undefined}><DealsList compact lead={lead} /></Titled>;
-  if (m('/os/share')) return <ReferenceLibrary />;
-  if (m('/os/boss/briefing')) return <MondayBriefing />;
-  if (m('/os/boss/scoreboard')) return <Scoreboard />;
-  if (m('/os/boss/decisions')) return <DecisionLog />;
   if (m('/os/boss/risk')) return <Titled title="Retainers at risk"><RetainersAtRisk /></Titled>;
   return null;
 }

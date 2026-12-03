@@ -107,8 +107,8 @@ export function useBoss() {
     ...red.map((p) => ({ tone: 'red' as Tone, text: `${p.name} is red · stage ${p.stage}`, link: '/os' })),
     ...overdueInv.slice(0, 3).map((i) => ({ tone: 'red' as Tone, text: `Invoice ${i.number} overdue · ${tshShort(i.amount)}`, link: '/os' })),
     ...openConcerns.map((c) => ({ tone: (c.severity === 'High' ? 'red' : 'amber') as Tone, text: `Client concern: ${c.subject}`, link: '/os/retainers/concerns' })),
-    ...renewals.map((c) => ({ tone: 'amber' as Tone, text: `${c.title} renews in ${daysBetween(c.end_date)} days`, link: '/os/growth/contracts' })),
-    ...tendersSoon.map((t) => ({ tone: 'amber' as Tone, text: `Tender closes ${dmy(t.closes_on)}: ${t.title}`, link: '/os/growth/tenders' })),
+    ...renewals.map((c) => ({ tone: 'amber' as Tone, text: `${c.title} renews in ${daysBetween(c.end_date)} days`, link: '/os/growth/proposals' })),
+    ...tendersSoon.map((t) => ({ tone: 'amber' as Tone, text: `Tender closes ${dmy(t.closes_on)}: ${t.title}`, link: '/os/growth/proposals' })),
     ...pipe.overdue.slice(0, 3).map((l) => ({ tone: 'amber' as Tone, text: `Overdue next action: ${l.title} (${crm.orgName(l.organisation_id)})`, link: '/os/growth' })),
     ...(newBookings.length ? [{ tone: 'blue' as Tone, text: `${newBookings.length} new website booking${newBookings.length > 1 ? 's' : ''} to convert`, link: '/os/growth/inbox' }] : []),
   ];
@@ -144,7 +144,7 @@ export function attention(b: BossData): { score: number; title: string; why: str
   }
   if (b.monthTarget && new Date().getDate() >= 15 && b.monthActual < b.monthTarget * 0.6) out.push({ score: 65, title: 'Revenue behind this month’s target', why: `${tshShort(b.monthActual)} of ${tshShort(b.monthTarget)} with half the month gone.`, link: '/os/boss/scoreboard' });
   for (const c of b.openConcerns) out.push({ score: c.severity === 'High' ? 68 : 40, title: `Answer the client concern “${c.subject}”`, why: `Open since ${dmy(c.created_at)} (${c.severity}).`, link: '/os/retainers/concerns' });
-  for (const t of b.tendersSoon) out.push({ score: 50 + (7 - daysBetween(t.closes_on)) * 3, title: `Go / no-go on tender “${t.title}”`, why: `Closes ${dmy(t.closes_on)} · ${tshShort(t.value_estimate)}.`, link: '/os/growth/tenders' });
+  for (const t of b.tendersSoon) out.push({ score: 50 + (7 - daysBetween(t.closes_on)) * 3, title: `Go / no-go on tender “${t.title}”`, why: `Closes ${dmy(t.closes_on)} · ${tshShort(t.value_estimate)}.`, link: '/os/growth/proposals' });
   return out.sort((a, b2) => b2.score - a.score).slice(0, 3);
 }
 

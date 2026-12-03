@@ -180,8 +180,6 @@ export function LeadSheet({ lead, orgs, onClose }: { lead: Lead | 'new' | null; 
             )}
             <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-3">
               <GoLink to={`/os/growth/proposals?lead=${l.id}`} className="btn-outline">Write proposal <ArrowRight size={14} /></GoLink>
-              <GoLink to={`/os/share/showcases?lead=${l.id}`} className="btn-outline">Build showcase <ArrowRight size={14} /></GoLink>
-              <GoLink to={`/os/share/deals?lead=${l.id}`} className="btn-outline">Open deal room <ArrowRight size={14} /></GoLink>
             </div>
             <span className="text-xs text-basil-muted">Owner {personName(people, l.owner_id)} · created {dmy(l.created_at)}</span>
           </div>

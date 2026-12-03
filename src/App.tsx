@@ -25,8 +25,6 @@ const OsRoutes = lazy(() => import('@/os/OsRoutes'));
 const PhoneApp = lazy(() => import('@/app/AppShell'));
 const Sign = lazy(() => import('@/pages/Sign'));
 const Verify = lazy(() => import('@/pages/Verify'));
-const Showcase = lazy(() => import('@/os/modules/growth/public').then((m) => ({ default: m.ShowcasePage })));
-const DealRoom = lazy(() => import('@/os/modules/growth/public').then((m) => ({ default: m.DealRoomPage })));
 
 const Spinner = () => <div className="flex min-h-[50vh] items-center justify-center"><Loader2 className="animate-spin text-basil" size={32} /></div>;
 
@@ -54,8 +52,6 @@ export default function App() {
               </Route>
               <Route path="login" element={<Login />} />
               <Route element={<PublicGate bare />}><Route path="g/:slug" element={<Gallery />} /></Route>
-              <Route element={<PublicGate bare />}><Route path="s/:slug" element={<Showcase />} /></Route>
-              <Route element={<PublicGate bare />}><Route path="d/:token" element={<DealRoom />} /></Route>
               <Route path="sign/:token" element={<Sign />} />
               <Route path="verify/:id" element={<Verify />} />
               <Route path="admin/*" element={<OsRoutes />} />

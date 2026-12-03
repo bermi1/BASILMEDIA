@@ -92,9 +92,6 @@ const SECTIONS: [keyof Proposal, string][] = [['who_we_are', 'Who We Are'], ['wh
 export function ProposalDoc({ id: idArg }: { id?: string } = {}) {
   const params = useParams();
   const id = idArg ?? params.id;
-  const go = useGo();
-  const { rows: contracts } = useTable<Contract>('contracts');
-  const { orgs } = useCrm();
   const { rows } = useTable<Proposal>('proposals', { eq: { id } });
   const p = rows[0];
   const { can } = useActing();
@@ -129,20 +126,6 @@ export function ProposalDoc({ id: idArg }: { id?: string } = {}) {
       toast((e as Error).message, 'error');
     }
   };
-  const contract = contracts.find((c) => c.lead_id && c.lead_id === p.lead_id && c.title === p.title);
-  const toContract = async () => {
-    try {
-      const start = todayIso();
-      const k = await insertRow<Contract>('contracts', {
-        number: `BM-C-${new Date().getFullYear()}-${String(contracts.length + 30).padStart(3, '0')}`, title: p.title, kind: 'Contract', organisation_id: p.organisation_id, client_id: orgs.find((o) => o.id === p.organisation_id)?.client_id ?? null, lead_id: p.lead_id,
-        value: t.total, start_date: start, end_date: isoPlus(90), status: 'awaiting_signature', instalments: DEFAULT_INST(start), renewal_notice_days: 90, signed_by_name: '', signed_at: null, signed_user_agent: '',
-      });
-      toast(`Contract ${k.number} created with 40/25/20/15 instalments`);
-      go('/os/growth/contracts');
-    } catch (e) {
-      toast((e as Error).message, 'error');
-    }
-  };
   const order: Proposal['status'][] = ['draft', 'awaiting_approval', 'sent', 'accepted'];
   const cur = p.status === 'approved' ? 1 : p.status === 'declined' ? 3 : order.indexOf(p.status);
   return (
@@ -153,7 +136,6 @@ export function ProposalDoc({ id: idArg }: { id?: string } = {}) {
           {editable && p.status === 'draft' && <button type="button" className="btn-primary" onClick={submit}>{draft.discount_pct > DISCOUNT_APPROVAL_PCT ? 'Ask boss to approve' : 'Mark as sent'}</button>}
           {p.status === 'approved' && <button type="button" className="btn-primary" onClick={() => save({ status: 'sent', sent_at: new Date().toISOString() })}>Mark as sent</button>}
           {p.status === 'sent' && <><button type="button" className="btn-primary" onClick={() => save({ status: 'accepted' })}>Client accepted</button><button type="button" className="btn-outline" onClick={() => save({ status: 'declined' })}>Declined</button></>}
-          {p.status === 'accepted' && (contract ? <GoLink to="/os/growth/contracts" className="btn-outline"><FileSignature size={16} />Contract {contract.number}</GoLink> : <button type="button" className="btn-primary" onClick={toContract}><FileSignature size={16} />Create contract</button>)}
           {p.status === 'awaiting_approval' && can('boss') && <><button type="button" className="btn-primary" onClick={() => decide(true)}>Approve</button><button type="button" className="btn-outline" onClick={() => decide(false)}>Send back</button></>}
           <PrintButton label="Print / PDF" />
         </div>

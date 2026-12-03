@@ -316,7 +316,7 @@ export function aggregate(src: Sources, v: Viewer): CalEvent[] {
     if (!a) continue;
     push({
       id: `growth:${s(g.id)}`, source: 'growth', title: s(g.title), start: a, end: b, allDay: true, location: s(g.location),
-      link: '/os/growth/events', linkLabel: 'Open growth events', people: ids(g.owner_id), meta: { Type: s(g.kind), 'Our role': s(g.role), Notes: s(g.notes) },
+      link: '/os/calendar', linkLabel: 'Open calendar', people: ids(g.owner_id), meta: { Type: s(g.kind), 'Our role': s(g.role), Notes: s(g.notes) },
     });
   }
 
@@ -350,7 +350,7 @@ export function aggregate(src: Sources, v: Viewer): CalEvent[] {
       if (!x.due_date || x.paid) return;
       push({
         id: `finance:contract:${s(k.id)}:${i}`, source: 'finance', title: `${x.label ?? 'Instalment'} (${x.pct ?? 0}%) · ${s(k.number)}`, start: x.due_date.slice(0, 10), end: x.due_date.slice(0, 10), allDay: true,
-        location: '', clientId: s(k.client_id) || null, link: '/os/growth/contracts', linkLabel: 'Open contracts', meta: { Contract: s(k.title), Client: clientName.get(s(k.client_id)) ?? '' },
+        location: '', clientId: s(k.client_id) || null, link: '/os/growth/proposals', linkLabel: 'Open proposals', meta: { Contract: s(k.title), Client: clientName.get(s(k.client_id)) ?? '' },
       });
     });
   }
