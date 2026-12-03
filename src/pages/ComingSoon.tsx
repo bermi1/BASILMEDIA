@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { PublicLayout } from '@/components/PublicLayout';
 
-export const SITE_LOCKED = true;
+export const SITE_LOCKED = false;
 
 function previewing() {
   try {
